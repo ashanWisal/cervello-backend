@@ -1,0 +1,9 @@
+# Ignore all markdown files by default
+*.md
+*.json
+test/
+scripts/
+
+# Ignore other non-source files
+/node_modules
+/dist
