@@ -97,5 +97,8 @@ async function bootstrap() {
   app.useGlobalInterceptors(new LoggingInterceptor());
 
   await app.listen(configService.get<string>('PORT') ?? 4040);
+  console.log(
+    `Application is running on: ${await app.getUrl()} in ${nodeEnv} mode`,
+  );
 }
 bootstrap();

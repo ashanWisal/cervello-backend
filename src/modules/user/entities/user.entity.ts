@@ -3,12 +3,15 @@ import {
   Entity,
   PrimaryGeneratedColumn,
   Column,
-  DeleteDateColumn,
   CreateDateColumn,
   BeforeInsert,
   BeforeUpdate,
+  UpdateDateColumn,
+  ManyToOne,
 } from 'typeorm';
-import { Utils } from '../../../utils/utils';
+import { Utils } from '../../../shared/classses/password';
+import { Origin } from './origin.entity';
+import { Role } from './role.entity';
 
 @Entity()
 export class User {
@@ -22,19 +25,29 @@ export class User {
   password: string;
 
   @Column()
-  companyPhone: string;
+  phone: string;
+
+  @Column()
+  full_name: string;
+
+  @Column()
+  date_of_birth: Date;
+
+  @Column()
+  gender: string;
+
+  // Social Security Number
+  @Column()
+  ssn: string;
 
   @Column()
   country: string;
 
-  // @Column('json')
-  // address: {
-  //   street: string;
-  //   city: string;
-  //   state: string;
-  //   postalCode: string;
-  //   country: string;
-  // };
+  @Column()
+  city: string;
+
+  @Column()
+  test: string;
 
   @BeforeInsert()
   @BeforeUpdate()
@@ -44,14 +57,15 @@ export class User {
     }
   }
 
-  // This will be changed with a reference of Role entity
-  // Role will specify if its customer or any other role
-  @Column()
-  role: string; // 'customer', 'carrier', etc.
+  @ManyToOne(() => Role, (role) => role.users)
+  role: Role;
 
-  @CreateDateColumn({ name: 'created_at' })
+  @ManyToOne(() => Origin, (origin) => origin.users)
+  origin: Origin;
+
+  @CreateDateColumn()
   createdAt: Date;
 
-  @DeleteDateColumn({ name: 'deleted_at', nullable: true })
-  deletedAt: Date;
+  @UpdateDateColumn()
+  updatedAt: Date;
 }
