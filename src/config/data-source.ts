@@ -13,7 +13,7 @@ export const AppDataSource = new DataSource({
   database: process.env.DB_NAME,
   entities: [path.join(__dirname, '..', '**/*.entity.{ts,js}')],
   synchronize: true,
-  migrations: [path.join(__dirname, '..', 'migrations/**/*.{ts,js}')],
+  migrations: [path.join(__dirname, '..', 'database/migrations/**/*.{ts,js}')],
   migrationsTableName: 'migrations',
   logging: true,
 });

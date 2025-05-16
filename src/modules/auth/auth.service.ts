@@ -1,8 +1,8 @@
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { UserService } from '../user/user.service';
 import { JwtService } from '@nestjs/jwt';
-import { Utils } from 'src/shared/classses/password';
 import { User } from '../user/entities/user.entity';
+import { comparePassword } from './helpers/password.helper';
 
 @Injectable()
 export class AuthService {
@@ -18,10 +18,7 @@ export class AuthService {
       throw new UnauthorizedException('Invalid credentials');
     }
 
-    const isPasswordValid = await Utils.comparePassword(
-      password,
-      user.password,
-    );
+    const isPasswordValid = await comparePassword(password, user.password);
 
     if (!isPasswordValid) {
       throw new UnauthorizedException('Invalid credentials');

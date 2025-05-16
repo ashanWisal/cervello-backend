@@ -1,29 +1,50 @@
-// role.entity.ts
+import { TableAlias } from 'src/database/enums/table-alias.enum';
 import {
-  Entity,
-  PrimaryGeneratedColumn,
   Column,
-  ManyToMany,
+  CreateDateColumn,
+  Entity,
   JoinTable,
+  ManyToMany,
+  OneToMany,
+  PrimaryGeneratedColumn,
+  UpdateDateColumn,
 } from 'typeorm';
-import { Permission } from './permission.entity';
 import { User } from '../../user/entities/user.entity';
+import { Permission } from './permission.entity';
 
-@Entity()
+@Entity(TableAlias.ROLE)
 export class Role {
   @PrimaryGeneratedColumn()
   id: number;
 
-  @Column({ unique: true })
+  @Column({ unique: true, length: 50 })
   name: string;
 
-  @Column({ nullable: true })
-  description: string;
+  @Column({ type: 'varchar', length: 255, nullable: true })
+  description?: string;
 
-  @ManyToMany(() => Permission, { eager: true })
-  @JoinTable()
+  @CreateDateColumn({ name: 'created_at' })
+  createdAt: Date;
+
+  @UpdateDateColumn({ name: 'updated_at' })
+  updatedAt: Date;
+
+  @ManyToMany(() => Permission, (permission) => permission.roles, {
+    cascade: true,
+  })
+  @JoinTable({
+    name: TableAlias.ROLE_PERMISSION,
+    joinColumn: {
+      name: 'role_id',
+      referencedColumnName: 'id',
+    },
+    inverseJoinColumn: {
+      name: 'permission_id',
+      referencedColumnName: 'id',
+    },
+  })
   permissions: Permission[];
 
-  @ManyToMany(() => User, (user) => user.role)
+  @OneToMany(() => User, (user) => user.role)
   users: User[];
 }

@@ -1,14 +1,12 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { Region } from './entities/region.entity';
 import { User } from './entities/user.entity';
-import { UserService } from './user.service';
 import { UserController } from './user.controller';
-import { Origin } from './entities/origin.entity';
-import { Role } from './entities/role.entity';
-import { Permission } from './entities/permissions.entity';
+import { UserService } from './user.service';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([User, Origin, Role, Permission])],
+  imports: [TypeOrmModule.forFeature([User, Region])],
   providers: [UserService],
   controllers: [UserController],
   exports: [UserService],

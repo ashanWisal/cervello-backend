@@ -1,71 +1,70 @@
-// src/users/entities/user.entity.ts
+import { TableAlias } from 'src/database/enums/table-alias.enum';
 import {
-  Entity,
-  PrimaryGeneratedColumn,
   Column,
   CreateDateColumn,
-  BeforeInsert,
-  BeforeUpdate,
-  UpdateDateColumn,
+  DeleteDateColumn,
+  Entity,
+  JoinColumn,
   ManyToOne,
+  PrimaryGeneratedColumn,
+  UpdateDateColumn,
 } from 'typeorm';
-import { Utils } from '../../../shared/classses/password';
-import { Origin } from './origin.entity';
-import { Role } from './role.entity';
+import { Region } from './region.entity';
+import { Role } from '../../roles/entities/role.entity';
 
-@Entity()
+@Entity(TableAlias.USER)
 export class User {
+  constructor(id: number = null) {
+    this.id = id;
+  }
+
   @PrimaryGeneratedColumn()
   id: number;
 
   @Column({ unique: true })
-  email: string;
+  email?: string;
 
   @Column()
-  password: string;
+  password?: string;
 
   @Column()
-  phone: string;
+  phone?: string;
 
   @Column()
-  full_name: string;
+  full_name?: string;
 
   @Column()
-  date_of_birth: Date;
+  date_of_birth?: Date;
 
   @Column()
-  gender: string;
+  gender?: string;
 
   // Social Security Number
   @Column()
-  ssn: string;
+  ssn?: string;
 
   @Column()
-  country: string;
+  country?: string;
 
   @Column()
-  city: string;
+  city?: string;
 
   @Column()
-  test: string;
-
-  @BeforeInsert()
-  @BeforeUpdate()
-  async hashPassword() {
-    if (this.password) {
-      this.password = await Utils.hashPassword(this.password);
-    }
-  }
-
-  @ManyToOne(() => Role, (role) => role.users)
-  role: Role;
-
-  @ManyToOne(() => Origin, (origin) => origin.users)
-  origin: Origin;
+  test?: string;
 
   @CreateDateColumn()
   createdAt: Date;
 
   @UpdateDateColumn()
   updatedAt: Date;
+
+  @DeleteDateColumn({ name: 'deleted_at' })
+  deleted_at: Date;
+
+  @ManyToOne(() => Role, (role) => role.users, { eager: false })
+  @JoinColumn({ name: 'role_id' })
+  role: Role;
+
+  @ManyToOne(() => Region, (region) => region.users)
+  region: Region;
 }

@@ -8,8 +8,8 @@ import {
 import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
-import * as bodyParser from 'body-parser';
-import * as bytes from 'bytes';
+// import * as bodyParser from 'body-parser';
+// import * as bytes from 'bytes';
 import { AppModule } from './app.module';
 import { Environment } from './config/environments.enum'; // Adjust path if necessary
 import { LoggingInterceptor } from './shared/interceptors/logging-interceptor/logging-interceptor.interceptor';
@@ -86,14 +86,14 @@ async function bootstrap() {
     credentials: true,
   });
 
-  app.use(bodyParser.json({ limit: bytes.parse('50mb') }));
-  app.use(
-    bodyParser.urlencoded({
-      limit: bytes.parse('50mb'),
-      extended: true,
-      parameterLimit: 50000,
-    }),
-  );
+  // app.use(bodyParser.json({ limit: bytes.parse('50mb') }));
+  // app.use(
+  //   bodyParser.urlencoded({
+  //     limit: bytes.parse('50mb'),
+  //     extended: true,
+  //     parameterLimit: 50000,
+  //   }),
+  // );
   app.useGlobalInterceptors(new LoggingInterceptor());
 
   await app.listen(configService.get<string>('PORT') ?? 4040);

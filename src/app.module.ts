@@ -7,7 +7,6 @@ import { AuthModule } from './modules/auth/auth.module';
 import { UserModule } from './modules/user/user.module';
 import { CustomerModule } from './modules/customer/customer.module';
 import { RolesModule } from './modules/roles/roles.module';
-import { Utils } from './shared/classses/password';
 
 @Module({
   imports: [
@@ -36,7 +35,5 @@ import { Utils } from './shared/classses/password';
 export class AppModule implements OnModuleInit {
   constructor(private readonly configService: ConfigService) {}
 
-  onModuleInit() {
-    Utils.initialize(this.configService); // Initialize Utils with ConfigService
-  }
+  onModuleInit() {}
 }
