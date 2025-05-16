@@ -3,10 +3,10 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
-import { AuthModule } from './modules/auth/auth.module';
-import { UserModule } from './modules/user/user.module';
-import { CustomerModule } from './modules/customer/customer.module';
-import { RolesModule } from './modules/roles/roles.module';
+import { AuthModule } from '@modules/auth/auth.module';
+import { UserModule } from '@modules/user/user.module';
+import { CustomerModule } from '@modules/customer/customer.module';
+import { RolesModule } from '@modules/roles/roles.module';
 
 @Module({
   imports: [

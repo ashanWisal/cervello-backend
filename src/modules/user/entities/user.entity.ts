@@ -1,4 +1,4 @@
-import { TableAlias } from 'src/database/enums/table-alias.enum';
+import { TableAlias } from '@database/enums/table-alias.enum';
 import {
   Column,
   CreateDateColumn,
@@ -10,7 +10,7 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 import { Region } from './region.entity';
-import { Role } from '../../roles/entities/role.entity';
+import { Role } from '@modules/roles/entities/role.entity';
 
 @Entity(TableAlias.USER)
 export class User {

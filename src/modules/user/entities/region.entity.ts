@@ -1,4 +1,4 @@
-import { TableAlias } from 'src/database/enums/table-alias.enum';
+import { TableAlias } from '@database/enums/table-alias.enum';
 import { Column, Entity, OneToMany, PrimaryGeneratedColumn } from 'typeorm';
 import { User } from './user.entity';
 
