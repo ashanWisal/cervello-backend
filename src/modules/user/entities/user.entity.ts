@@ -10,7 +10,7 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 import { Region } from './region.entity';
-import { Role } from '@modules/roles/entities/role.entity';
+import { Role } from '@app/modules/role/entities/role.entity';
 
 @Entity(TableAlias.USER)
 export class User {

@@ -6,7 +6,7 @@ import { AppService } from './app.service';
 import { AuthModule } from '@modules/auth/auth.module';
 import { UserModule } from '@modules/user/user.module';
 import { CustomerModule } from '@modules/customer/customer.module';
-import { RolesModule } from '@modules/roles/roles.module';
+import { RoleModule } from '@app/modules/role/role.module';
 
 @Module({
   imports: [
@@ -27,7 +27,7 @@ import { RolesModule } from '@modules/roles/roles.module';
     AuthModule,
     UserModule,
     CustomerModule,
-    RolesModule,
+    RoleModule,
   ],
   controllers: [AppController],
   providers: [AppService],
