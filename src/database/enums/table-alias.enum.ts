@@ -6,4 +6,5 @@ export enum TableAlias {
   REGION = 'regions',
   DOCUMENT = 'documents',
   ADMIN = 'admins',
+  CUSTOMER = 'customers',
 }
