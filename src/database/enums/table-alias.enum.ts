@@ -5,4 +5,5 @@ export enum TableAlias {
   ROLE_PERMISSION = 'role_has_permissions',
   REGION = 'regions',
   DOCUMENT = 'documents',
+  ADMIN = 'admins',
 }
