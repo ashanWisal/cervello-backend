@@ -54,10 +54,12 @@ export class CreateAdminTable1747644571951 implements MigrationInterface {
   public async down(queryRunner: QueryRunner): Promise<void> {
     const table = await queryRunner.getTable(this.tableName);
     if (table) {
-      for (const foreignKey of table.foreignKeys) {
+      for (const foreignKey of table.foreignKeys?.filter((fk) =>
+        ['user_id', 'added_by'].includes(fk.name),
+      )) {
         await queryRunner.dropForeignKey(this.tableName, foreignKey);
       }
+      await queryRunner.dropTable(table, true);
     }
-    await queryRunner.dropTable(this.tableName);
   }
 }
