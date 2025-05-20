@@ -8,6 +8,8 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
+import { DriverModule } from './modules/driver/driver.module';
+import { JobModule } from './modules/job/job.module';
 
 @Module({
   imports: [
@@ -30,6 +32,8 @@ import { AppService } from './app.service';
     CustomerModule,
     RoleModule,
     DocumentModule,
+    DriverModule,
+    JobModule,
   ],
   controllers: [AppController],
   providers: [AppService],

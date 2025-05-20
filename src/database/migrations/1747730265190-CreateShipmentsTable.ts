@@ -1,0 +1,119 @@
+import { DefaultStatusEnum } from '@app/shared/enums/default-status.enum';
+import {
+  MigrationInterface,
+  QueryRunner,
+  Table,
+  TableForeignKey,
+} from 'typeorm';
+
+export class CreateShipmentsTable1747730265190 implements MigrationInterface {
+  private readonly tableName = 'shipments';
+
+  public async up(queryRunner: QueryRunner): Promise<void> {
+    await queryRunner.createTable(
+      new Table({
+        name: this.tableName,
+        columns: [
+          {
+            name: 'id',
+            type: 'int',
+            isPrimary: true,
+            isGenerated: true,
+            generationStrategy: 'increment',
+          },
+
+          { name: 'pickup_location_id', type: 'int', isNullable: false },
+          { name: 'reference_number', type: 'varchar', isNullable: true },
+          { name: 'pickup_country', type: 'varchar', isNullable: true },
+          { name: 'pickup_location', type: 'varchar', isNullable: true },
+          { name: 'drop_off_location', type: 'varchar', isNullable: true },
+          { name: 'drop_off_country', type: 'varchar', isNullable: true },
+          { name: 'pickup_company_name', type: 'varchar', isNullable: true },
+          { name: 'drop_off_company_name', type: 'varchar', isNullable: true },
+          { name: 'total_pieces', type: 'int', isNullable: true },
+          {
+            name: 'total_weight',
+            type: 'decimal',
+            precision: 10,
+            scale: 2,
+            isNullable: true,
+          },
+          {
+            name: 'total_volume',
+            type: 'decimal',
+            precision: 10,
+            scale: 2,
+            isNullable: true,
+          },
+          {
+            name: 'loading_meters',
+            type: 'decimal',
+            precision: 10,
+            scale: 2,
+            isNullable: true,
+          },
+          { name: 'pickup_date', type: 'timestamp', isNullable: true },
+          {
+            name: 'quote_amount',
+            type: 'decimal',
+            precision: 10,
+            scale: 2,
+            isNullable: true,
+          },
+          {
+            name: 'accessorial_charges',
+            type: 'decimal',
+            precision: 10,
+            scale: 2,
+            isNullable: true,
+          },
+          {
+            name: 'is_quotation_accepted',
+            type: 'boolean',
+            isNullable: false,
+            default: false,
+          },
+          {
+            name: 'is_negotiating',
+            type: 'enum',
+            enum: Object.keys(DefaultStatusEnum),
+            isNullable: false,
+          },
+          {
+            name: 'created_at',
+            type: 'timestamp',
+            default: 'CURRENT_TIMESTAMP',
+          },
+          {
+            name: 'updated_at',
+            type: 'timestamp',
+            default: 'CURRENT_TIMESTAMP',
+            onUpdate: 'CURRENT_TIMESTAMP',
+          },
+          { name: 'deleted_at', type: 'timestamp', isNullable: true },
+        ],
+      }),
+    );
+
+    await queryRunner.createForeignKeys(this.tableName, [
+      new TableForeignKey({
+        columnNames: ['pickup_location_id'],
+        referencedColumnNames: ['id'],
+        referencedTableName: 'regions',
+        onDelete: 'CASCADE',
+      }),
+    ]);
+  }
+
+  public async down(queryRunner: QueryRunner): Promise<void> {
+    const table = await queryRunner.getTable(this.tableName);
+    if (table) {
+      for (const foreignKey of table.foreignKeys?.filter((fk) =>
+        ['pickup_location_id'].includes(fk.name),
+      )) {
+        await queryRunner.dropForeignKey(this.tableName, foreignKey);
+      }
+      await queryRunner.dropTable(table, true);
+    }
+  }
+}
