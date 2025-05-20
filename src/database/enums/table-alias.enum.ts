@@ -15,7 +15,7 @@ export enum TableAlias {
   LICENSE = 'licenses',
   EMPLOYMENT_ELIGIBILITY_QUESTION = 'employment_eligibility_questions',
   DRUG_TEST = 'drug_tests',
-  PAST_EMPLOYMENT_EXPERIENCES = 'past_employment_experiences',
+  employment_experiences = 'employment_experiences',
   SHIPMENT = 'shipments',
   SHIPMENT_CATEGORY = 'shipment_categories',
   SHIPMENT_TYPE = 'shipment_types',

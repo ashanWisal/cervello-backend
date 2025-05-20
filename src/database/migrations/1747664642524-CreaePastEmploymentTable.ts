@@ -8,7 +8,7 @@ import {
 export class CreaePastEmploymentTable1747665162094
   implements MigrationInterface
 {
-  private readonly tableName = 'past_employment_experiences';
+  private readonly tableName = 'employment_experiences';
 
   public async up(queryRunner: QueryRunner): Promise<void> {
     await queryRunner.createTable(

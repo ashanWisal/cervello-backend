@@ -25,7 +25,7 @@ export class AddPastExperiecneInQuoteManager1747744045694
       new TableForeignKey({
         columnNames: ['past_employment_experience_id'],
         referencedColumnNames: ['id'],
-        referencedTableName: 'past_employment_experiences',
+        referencedTableName: 'employment_experiences',
         onDelete: 'SET NULL',
       }),
     );

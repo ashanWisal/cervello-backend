@@ -92,7 +92,7 @@ export class CreateHrTable1747665997019 implements MigrationInterface {
       new TableForeignKey({
         columnNames: ['past_employment_experience_id'],
         referencedColumnNames: ['id'],
-        referencedTableName: 'past_employment_experiences',
+        referencedTableName: 'employment_experiences',
         onDelete: 'SET NULL',
       }),
       new TableForeignKey({
