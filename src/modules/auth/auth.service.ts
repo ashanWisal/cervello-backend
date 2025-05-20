@@ -1,7 +1,7 @@
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { UserService } from '../user/user.service';
 import { JwtService } from '@nestjs/jwt';
-import { User } from '../user/entities/user.entity';
+import { UserEntity } from '../user/entities/user.entity';
 import { comparePassword } from './helpers/password.helper';
 
 @Injectable()
@@ -30,7 +30,7 @@ export class AuthService {
     return result;
   }
 
-  async login(user: User) {
+  async login(user: UserEntity) {
     const payload = {
       email: user.email,
       sub: user.id,
@@ -56,6 +56,6 @@ export class AuthService {
     // Generate token
     const { password: _, ...result } = newUser;
     console.log({ password: _, ...result });
-    return this.login(result as User);
+    return this.login(result as UserEntity);
   }
 }

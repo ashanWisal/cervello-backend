@@ -1,7 +1,7 @@
 import { Controller, Post, Body } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { AuthService } from './auth.service';
-import { User } from '../user/entities/user.entity';
+import { UserEntity } from '../user/entities/user.entity';
 
 @ApiTags('auth')
 @Controller('auth')
@@ -12,7 +12,7 @@ export class AuthController {
   async login(@Body() loginDto: { email: string; password: string }) {
     const { email, password } = loginDto;
     const user = await this.authService.validateUser(email, password);
-    return this.authService.login(user as User);
+    return this.authService.login(user as UserEntity);
   }
 
   @Post('signup')

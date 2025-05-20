@@ -9,7 +9,7 @@ import {
 } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { UserService } from './user.service';
-import { User } from './entities/user.entity';
+import { UserEntity } from './entities/user.entity';
 
 @ApiTags('user')
 @Controller('user')
@@ -17,25 +17,25 @@ export class UserController {
   constructor(private readonly userService: UserService) {}
 
   @Get()
-  async findAll(): Promise<User[]> {
+  async findAll(): Promise<UserEntity[]> {
     return this.userService.findAll();
   }
 
   @Get(':id')
-  async findOne(@Param('id') id: number): Promise<User> {
+  async findOne(@Param('id') id: number): Promise<UserEntity> {
     return this.userService.findOne(id);
   }
 
   @Post()
-  async create(@Body() user: Partial<User>): Promise<User> {
+  async create(@Body() user: Partial<UserEntity>): Promise<UserEntity> {
     return this.userService.create(user);
   }
 
   @Put(':id')
   async update(
     @Param('id') id: number,
-    @Body() user: Partial<User>,
-  ): Promise<User> {
+    @Body() user: Partial<UserEntity>,
+  ): Promise<UserEntity> {
     return this.userService.update(id, user);
   }
 
