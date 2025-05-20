@@ -1,4 +1,4 @@
-import { ApplicationStatusEnum } from '@app/shared/enums/application-status.enum';
+import { ApplicationStatusEnum } from '@app/modules/job/enums/application-status.enum';
 import {
   MigrationInterface,
   QueryRunner,
