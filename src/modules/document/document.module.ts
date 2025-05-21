@@ -4,9 +4,11 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { DocumentController } from './controllers/document.controller';
 import { DocumentService } from './services/document.service';
 import { S3Service } from './services/s3.service';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { DocumentEntity } from './entities/document.entity';
 
 @Module({
-  imports: [ConfigModule],
+  imports: [ConfigModule, TypeOrmModule.forFeature([DocumentEntity])],
   providers: [
     {
       provide: S3Client,
