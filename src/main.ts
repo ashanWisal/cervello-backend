@@ -1,9 +1,10 @@
 import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
-import passport from 'passport';
+// import * as passport from 'passport';
 import { AppModule } from './app.module';
 import { setupApp } from './config/app.config';
 import { setupSwagger } from './config/swagger/swagger.config';
+import passport from 'passport'; // ✅ fix eslint error
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule, {
