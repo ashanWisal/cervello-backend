@@ -1,0 +1,124 @@
+import { TableAlias } from '@app/database/enums/table-alias.enum';
+import { UserEntity } from '@app/modules/user/entities/user.entity';
+import { Injectable } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository, SelectQueryBuilder } from 'typeorm';
+import { Documentable } from '../classes/documentable.interface';
+import { UpsertDocumentDto } from '../dto/upsert-document.dto';
+import { DocumentEntity } from '../entities/document.entity';
+import { S3Service } from './s3.service';
+
+@Injectable()
+export class DocumentService {
+  constructor(
+    @InjectRepository(DocumentEntity)
+    private readonly documentRepository: Repository<DocumentEntity>,
+    private readonly s3Service: S3Service,
+  ) {}
+
+  private qb(params?: {
+    user_id?: number;
+    id?: number;
+    documentable?: Documentable;
+  }): SelectQueryBuilder<DocumentEntity> {
+    const query = this.documentRepository.createQueryBuilder(
+      TableAlias.DOCUMENT,
+    );
+
+    if (params?.user_id) {
+      query.where('user_id = :user_id', { user_id: params.user_id });
+    }
+    if (params?.id) {
+      query.andWhere('id = :id', { id: params.id });
+    }
+    if (params?.documentable) {
+      query
+        .andWhere('documentable_type = :documentableType', {
+          documentableType: params.documentable.documentable_type,
+        })
+        .andWhere('documentable_id = :documentableId', {
+          documentableId: params.documentable.documentable_id,
+        });
+    }
+
+    return query;
+  }
+
+  async list(user_id: number, documentable: Documentable, withPath = false) {
+    const documents = await this.qb({ user_id, documentable }).getMany();
+    if (withPath) {
+      documents.forEach(
+        async (document) =>
+          (document.path = await this.s3Service.getSignedUrl(document.path)),
+      );
+    }
+    return documents;
+  }
+
+  async findByType(
+    user_id: number,
+    documentable: Documentable,
+    type: string,
+    withPath = false,
+  ) {
+    const document = await this.qb({ user_id, documentable })
+      .andWhere('document.type = :type', { type })
+      .getOne();
+    if (document && withPath) {
+      document.path = await this.s3Service.getSignedUrl(document.path);
+    }
+    return document;
+  }
+
+  async getSignedUrl(user_id: number, id: number) {
+    const document = await this.qb({ user_id, id }).getOne();
+
+    if (!document) return null;
+
+    document.path = await this.s3Service.getSignedUrl(document.path);
+    return document;
+  }
+
+  async upsert(
+    user_id: number,
+    documentable: Documentable,
+    type: string,
+    dto: UpsertDocumentDto,
+  ): Promise<DocumentEntity | null> {
+    let document = await this.findByType(user_id, documentable, type);
+
+    if (!document) {
+      document = new DocumentEntity();
+      document.type = type;
+      document.user = user_id ? new UserEntity(user_id) : undefined;
+      document.documentable_id = documentable.documentable_id;
+      document.documentable_type = documentable.documentable_type;
+    }
+
+    document.name = dto.name;
+    document.description = dto.description;
+
+    if (dto.file_base64 && dto.mime_type) {
+      if (document.path) await this.s3Service.deleteObject(document.path);
+      document.path = await this.s3Service.uploadBase64File(
+        dto.file_base64,
+        dto.mime_type,
+      );
+    } else if (!document.id) {
+      return null;
+    }
+
+    return await this.documentRepository.save(document);
+  }
+
+  async remove(user_id: number, documentable: Documentable, type: string) {
+    const document = await this.qb({ user_id, documentable })
+      .andWhere('document.type = :type', { type })
+      .getOne();
+
+    if (document) {
+      await this.s3Service.deleteObject(document.path);
+      await this.documentRepository.delete(document.id);
+    }
+  }
+}

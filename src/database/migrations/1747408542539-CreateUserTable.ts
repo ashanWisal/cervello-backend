@@ -86,6 +86,7 @@ export class CreateUserTable1747408542539 implements MigrationInterface {
             type: 'timestamp',
             isNullable: false,
             default: 'CURRENT_TIMESTAMP',
+            onUpdate: 'CURRENT_TIMESTAMP',
           },
           {
             name: 'deleted_at',

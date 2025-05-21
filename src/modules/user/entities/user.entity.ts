@@ -11,13 +11,13 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
-import { Region } from './region.entity';
 
 import { Customer } from 'src/modules/customer/entities/customer.entity';
+import { RegionEntity } from './region.entity';
 
 @Entity(TableAlias.USER)
-export class User {
-  constructor(id: number = null) {
+export class UserEntity {
+  constructor(id?: number) {
     this.id = id;
   }
 
@@ -75,6 +75,7 @@ export class User {
   @JoinColumn({ name: 'role_id' })
   role: Role;
 
-  @ManyToOne(() => Region, (region) => region.users)
-  region: Region;
+  @ManyToOne(() => RegionEntity, (region) => region.users)
+  @JoinColumn({ name: 'region_id' })
+  region: RegionEntity;
 }

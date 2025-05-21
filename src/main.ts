@@ -1,35 +1,28 @@
-import {
-  BadRequestException,
-  NestApplicationOptions,
-  ValidationError,
-  ValidationPipe,
-  VersioningType,
-} from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
-import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
-// import * as bodyParser from 'body-parser';
-// import * as bytes from 'bytes';
+import passport from 'passport';
 import { AppModule } from './app.module';
-import { Environment } from './config/environments.enum'; // Adjust path if necessary
-import { LoggingInterceptor } from './shared/interceptors/logging-interceptor/logging-interceptor.interceptor';
+import { setupApp } from './config/app.config';
+import { setupSwagger } from './config/swagger/swagger.config';
 
 async function bootstrap() {
-  const appOptions: NestApplicationOptions = {
-    cors: true, // Enable CORS
-    bodyParser: false, // Disable built-in body parser
-  };
-
-  const app = await NestFactory.create(AppModule, appOptions);
+  const app = await NestFactory.create(AppModule, {
+    cors: true,
+    bodyParser: false,
+  });
 
   const configService = app.get(ConfigService);
 
-  // Fetch NODE_ENV from .env and ensure it matches the enum
-  const nodeEnv = configService.get<string>('NODE_ENV');
-  if (!Object.values(Environment).includes(nodeEnv as Environment)) {
-    throw new Error(`Invalid NODE_ENV value: ${nodeEnv}`);
+  app.use(passport.initialize());
+  app.use(passport.session());
+
+  await setupApp(app, configService);
+
+  if (configService.get<string>('NODE_ENV') !== 'production') {
+    setupSwagger(app);
   }
 
+<<<<<<< HEAD
   app.setGlobalPrefix('api');
 
   if (configService.get<string>('ENABLE_VERSIONING') === 'true') {
@@ -97,8 +90,11 @@ async function bootstrap() {
   app.useGlobalInterceptors(new LoggingInterceptor());
 
   await app.listen(configService.get<string>('PORT') ?? 4040);
+=======
+  await app.listen(configService.get<number>('PORT') ?? 4040);
+>>>>>>> 87ae30dc23ac273e4b271b367bd87420226e7dc0
   console.log(
-    `Application is running on: ${await app.getUrl()} in ${nodeEnv} mode`,
+    `[Nest] Application is running on: http://localhost:${configService.get<number>('PORT') ?? 4040}`,
   );
 }
 bootstrap();

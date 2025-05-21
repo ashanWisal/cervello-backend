@@ -9,7 +9,7 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
-import { User } from '@modules/user/entities/user.entity';
+import { UserEntity } from '@modules/user/entities/user.entity';
 import { Permission } from './permission.entity';
 
 @Entity(TableAlias.ROLE)
@@ -45,6 +45,6 @@ export class Role {
   })
   permissions: Permission[];
 
-  @OneToMany(() => User, (user) => user.role)
-  users: User[];
+  @OneToMany(() => UserEntity, (user) => user.role)
+  users: UserEntity[];
 }

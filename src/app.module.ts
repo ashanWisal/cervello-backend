@@ -1,12 +1,16 @@
+import { AuthModule } from '@modules/auth/auth.module';
+import { CustomerModule } from '@modules/customer/customer.module';
+import { DocumentModule } from '@modules/document/document.module';
+import { RoleModule } from '@modules/role/role.module';
+import { UserModule } from '@modules/user/user.module';
 import { Module, OnModuleInit } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
-import { AuthModule } from '@modules/auth/auth.module';
-import { UserModule } from '@modules/user/user.module';
-import { CustomerModule } from '@modules/customer/customer.module';
-import { RoleModule } from '@app/modules/role/role.module';
+import { DriverModule } from './modules/driver/driver.module';
+import { JobModule } from './modules/job/job.module';
+import { ShipmentModule } from './modules/shipment/shipment.module';
 
 @Module({
   imports: [
@@ -28,6 +32,10 @@ import { RoleModule } from '@app/modules/role/role.module';
     UserModule,
     CustomerModule,
     RoleModule,
+    DocumentModule,
+    DriverModule,
+    JobModule,
+    ShipmentModule,
   ],
   controllers: [AppController],
   providers: [AppService],
