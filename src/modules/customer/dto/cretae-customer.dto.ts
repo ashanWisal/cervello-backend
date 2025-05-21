@@ -8,7 +8,6 @@ import {
   IsOptional,
   IsNotEmpty,
   IsNumber,
-  isEnum,
 } from 'class-validator';
 import { UserRoleEnum } from 'src/modules/user/Enums/user-roles.enum';
 
