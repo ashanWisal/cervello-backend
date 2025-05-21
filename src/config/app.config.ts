@@ -2,10 +2,12 @@
 import { LoggingInterceptor } from '@app/shared/interceptors/logging-interceptor.interceptor';
 import { INestApplication } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import bodyParser from 'body-parser';
-import * as bytes from 'bytes';
+// import * as bodyParser from 'body-parser';
+// import * as bytes from 'bytes';
 import helmet from 'helmet';
 import { setupValidation } from './validation.config';
+import bodyParser from 'body-parser'; // ✅ fix eslint error
+import bytes from 'bytes'; // ✅ if using bytes, same rule applies
 
 export async function setupApp(
   app: INestApplication,
@@ -47,9 +49,9 @@ configuration option does: */
   bodies that are URL-encoded. */
   app.use(
     bodyParser.urlencoded({
-      limit: bytes.parse('50mb'),
+      // limit: bytes.parse('50mb'),
       extended: true,
-      parameterLimit: 50000,
+      // parameterLimit: 50000,
     }),
   );
 
