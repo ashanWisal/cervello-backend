@@ -58,7 +58,6 @@ export class UserEntity {
   @Column()
   test?: string;
 
-  
   @OneToMany(() => Customer, (customer) => customer.user)
   customers: Customer[];
 

@@ -1,47 +1,40 @@
 // src/user/dto/create-user.dto.ts
 
 import { Transform } from 'class-transformer';
-import {
-    IsDate,
-    IsDateString,
-    IsEmail,
-    IsNumber,
-    IsString,
-} from 'class-validator';
+import { IsDateString, IsEmail, IsNumber, IsString } from 'class-validator';
 
 export class CreateUserDto {
- @IsNumber()
- @Transform(({ value }) => Number(value))
- role_id: number;
+  @IsNumber()
+  @Transform(({ value }) => Number(value))
+  role_id: number;
 
- @IsNumber()
- region_id: number;
+  @IsNumber()
+  region_id: number;
 
- @IsEmail()
- email: string;
+  @IsEmail()
+  email: string;
 
- @IsString()
- password: string
+  @IsString()
+  password: string;
 
- @IsString()
- phone: string;
+  @IsString()
+  phone: string;
 
- @IsString()
- full_name: string;
+  @IsString()
+  full_name: string;
 
- @IsDateString()
- date_of_birth: string;
+  @IsDateString()
+  date_of_birth: string;
 
- @IsString()
- gender: string;
+  @IsString()
+  gender: string;
 
- @IsString()
- ssn: string;
+  @IsString()
+  ssn: string;
 
- @IsString()
- country: string;
+  @IsString()
+  country: string;
 
- @IsString()
- city: string;
-
+  @IsString()
+  city: string;
 }

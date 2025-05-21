@@ -8,10 +8,12 @@ export class CustomerController {
   constructor(private readonly customerService: CustomerService) {}
 
   @Post()
-  async create(@Body() createCustomerDto: CreateCustomerDto): Promise<{ message: string; customer: Customer }> {
+  async create(
+    @Body() createCustomerDto: CreateCustomerDto,
+  ): Promise<{ message: string; customer: Customer }> {
     const { customer } = await this.customerService.create(createCustomerDto);
 
-     return {
+    return {
       message: 'Customer registered successfully',
       customer,
     };

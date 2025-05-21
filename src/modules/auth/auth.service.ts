@@ -3,7 +3,6 @@ import { JwtService } from '@nestjs/jwt';
 import { UserService } from '../user/user.service';
 import { UserEntity } from '../user/entities/user.entity';
 import { comparePassword } from './helpers/password.helper';
-import { Role } from '../role/entities/role.entity';
 import { CreateUserDto } from '../user/dto/create-user.dto';
 
 @Injectable()
@@ -45,10 +44,12 @@ export class AuthService {
     };
   }
 
-  async register( createUserDto: CreateUserDto) {
+  async register(createUserDto: CreateUserDto) {
     // Check if user already exists
     console.log('createUserDto', createUserDto);
-    const existingUser = await this.userService.findByEmail(createUserDto?.email);
+    const existingUser = await this.userService.findByEmail(
+      createUserDto?.email,
+    );
     if (existingUser) {
       throw new UnauthorizedException('User already exists');
     }
@@ -59,9 +60,8 @@ export class AuthService {
     // Generate token
     const { password: _, ...result } = newUser;
 
-    
     console.log({ password: _, ...result });
-    
+
     return this.login(result as UserEntity);
   }
 }

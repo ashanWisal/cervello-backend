@@ -17,9 +17,7 @@ export class AuthController {
   }
 
   @Post('signup')
-  async signup(
-    @Body() signupDto: CreateUserDto,
-  ) {
+  async signup(@Body() signupDto: CreateUserDto) {
     console.log('signupDto', signupDto);
     return this.authService.register(signupDto);
   }
