@@ -53,31 +53,31 @@ async function bootstrap() {
   }
 
   // Global Validation Pipe Setup with optimized options
-  app.useGlobalPipes(
-    new ValidationPipe({
-      transform: true, // Automatically transforms payloads to DTO instances
-      whitelist: true, // Remove properties that are not in the DTO class
-      forbidNonWhitelisted: true, // Throw an error if properties not defined in DTO are passed
-      skipMissingProperties: false, // Don't ignore missing required properties
-      exceptionFactory: (validationErrors: ValidationError[] = []) => {
-        // Custom exception factory for better error messages
-        const errorMessages = validationErrors.map((error) => {
-          return {
-            property: error.property,
-            constraints: error.constraints,
-          };
-        });
-        return new BadRequestException({
-          statusCode: 400,
-          message: 'Validation failed',
-          errors: errorMessages,
-        });
-      },
-      transformOptions: {
-        enableImplicitConversion: true, // Allow automatic conversion of primitive types
-      },
-    }),
-  );
+  // app.useGlobalPipes(
+  //   new ValidationPipe({
+  //     transform: true, // Automatically transforms payloads to DTO instances
+  //     whitelist: true, // Remove properties that are not in the DTO class
+  //     forbidNonWhitelisted: true, // Throw an error if properties not defined in DTO are passed
+  //     skipMissingProperties: false, // Don't ignore missing required properties
+  //     exceptionFactory: (validationErrors: ValidationError[] = []) => {
+  //       // Custom exception factory for better error messages
+  //       const errorMessages = validationErrors.map((error) => {
+  //         return {
+  //           property: error.property,
+  //           constraints: error.constraints,
+  //         };
+  //       });
+  //       return new BadRequestException({
+  //         statusCode: 400,
+  //         message: 'Validation failed',
+  //         errors: errorMessages,
+  //       });
+  //     },
+  //     transformOptions: {
+  //       enableImplicitConversion: true, // Allow automatic conversion of primitive types
+  //     },
+  //   }),
+  // );
 
   app.enableCors({
     origin: '*', // Allow all origins (you can replace '*' with a specific domain or an array of domains)

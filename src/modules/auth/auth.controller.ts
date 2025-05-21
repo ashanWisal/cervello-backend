@@ -2,6 +2,8 @@ import { Controller, Post, Body } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { AuthService } from './auth.service';
 import { User } from '../user/entities/user.entity';
+import { Role } from '../role/entities/role.entity';
+import { CreateUserDto } from '../user/dto/create-user.dto';
 
 @ApiTags('auth')
 @Controller('auth')
@@ -17,8 +19,9 @@ export class AuthController {
 
   @Post('signup')
   async signup(
-    @Body() signupDto: { email: string; password: string; name: string },
+    @Body() signupDto: CreateUserDto,
   ) {
+    console.log('signupDto', signupDto);
     return this.authService.register(signupDto);
   }
 }

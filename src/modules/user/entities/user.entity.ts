@@ -1,3 +1,4 @@
+import { Role } from '@app/modules/role/entities/role.entity';
 import { TableAlias } from '@database/enums/table-alias.enum';
 import {
   Column,
@@ -6,11 +7,13 @@ import {
   Entity,
   JoinColumn,
   ManyToOne,
+  OneToMany,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
 import { Region } from './region.entity';
-import { Role } from '@app/modules/role/entities/role.entity';
+
+import { Customer } from 'src/modules/customer/entities/customer.entity';
 
 @Entity(TableAlias.USER)
 export class User {
@@ -31,10 +34,13 @@ export class User {
   phone?: string;
 
   @Column()
+  user_type?: string;
+
+  @Column()
   full_name?: string;
 
   @Column()
-  date_of_birth?: Date;
+  date_of_birth?: string;
 
   @Column()
   gender?: string;
@@ -51,6 +57,10 @@ export class User {
 
   @Column()
   test?: string;
+
+  
+  @OneToMany(() => Customer, (customer) => customer.user)
+  customers: Customer[];
 
   @CreateDateColumn()
   createdAt: Date;

@@ -1,8 +1,10 @@
 import { Injectable, UnauthorizedException } from '@nestjs/common';
-import { UserService } from '../user/user.service';
 import { JwtService } from '@nestjs/jwt';
 import { User } from '../user/entities/user.entity';
+import { UserService } from '../user/user.service';
 import { comparePassword } from './helpers/password.helper';
+import { Role } from '../role/entities/role.entity';
+import { CreateUserDto } from '../user/dto/create-user.dto';
 
 @Injectable()
 export class AuthService {
@@ -32,9 +34,9 @@ export class AuthService {
 
   async login(user: User) {
     const payload = {
-      email: user.email,
-      sub: user.id,
-      roles: user.role,
+      email: user?.email,
+      sub: user?.id,
+      roles: user?.role,
     };
 
     return {
@@ -43,19 +45,24 @@ export class AuthService {
     };
   }
 
-  async register(userData: { email: string; password: string; name: string }) {
+  async register( createUserDto: CreateUserDto) {
     // Check if user already exists
-    const existingUser = await this.userService.findByEmail(userData.email);
+    console.log('createUserDto', createUserDto);
+    const existingUser = await this.userService.findByEmail(createUserDto?.email);
     if (existingUser) {
       throw new UnauthorizedException('User already exists');
     }
 
     // Create new user
-    const newUser = await this.userService.create(userData);
+    const newUser = await this.userService.create(createUserDto);
 
     // Generate token
     const { password: _, ...result } = newUser;
+
+    
     console.log({ password: _, ...result });
     return this.login(result as User);
-  }
+    
+  
+}
 }
