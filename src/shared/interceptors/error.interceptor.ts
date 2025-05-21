@@ -13,6 +13,7 @@ export class ErrorInterceptor implements NestInterceptor {
   intercept(_context: ExecutionContext, next: CallHandler): Observable<any> {
     return next.handle().pipe(
       catchError((err) => {
+        console.error('err', err);
         const status =
           err instanceof HttpException
             ? err.getStatus()

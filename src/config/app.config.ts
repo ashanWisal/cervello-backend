@@ -1,4 +1,4 @@
-// import { ErrorInterceptor } from '@app/shared/interceptors/error.interceptor';
+import { ErrorInterceptor } from '@app/shared/interceptors/error.interceptor';
 import { LoggingInterceptor } from '@app/shared/interceptors/logging-interceptor.interceptor';
 import { INestApplication } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
@@ -67,5 +67,5 @@ configuration option does: */
   request-response cycle in the application. This interceptor can be used to log errors, modify
   error responses, or perform any other error-handling logic that is needed globally across the
   application. */
-  // app.useGlobalInterceptors(new ErrorInterceptor());
+  app.useGlobalInterceptors(new ErrorInterceptor());
 }
