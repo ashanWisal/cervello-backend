@@ -1,9 +1,9 @@
 import { ConfigService } from '@nestjs/config';
+import { JwtAuthGuard } from './modules/auth/gaurds/auth.gaurd';
 import { NestFactory, Reflector } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { setupApp } from './config/app.config';
 import { setupSwagger } from './config/swagger/swagger.config';
-import { JwtAuthGuard } from './modules/auth/gaurds/auth.gaurd';
 import { VersioningType } from '@nestjs/common';
 import { Environment } from './config/environments.enum';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';

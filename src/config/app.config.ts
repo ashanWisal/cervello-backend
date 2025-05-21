@@ -1,14 +1,15 @@
 import { ErrorInterceptor } from '@app/shared/interceptors/error.interceptor';
+// import * as bodyParser from 'body-parser';
+// import * as bytes from 'bytes';
+import { SuccessInterceptor } from '@app/shared/interceptors/success..interceptor';
+// import { ErrorInterceptor } from '@app/shared/interceptors/error.interceptor';
 import { LoggingInterceptor } from '@app/shared/interceptors/logging-interceptor.interceptor';
 import { INestApplication } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-// import * as bodyParser from 'body-parser';
-// import * as bytes from 'bytes';
+import bodyParser from 'body-parser';
+import * as bytes from 'bytes';
 import helmet from 'helmet';
 import { setupValidation } from './validation.config';
-import bodyParser from 'body-parser'; // ✅ fix eslint error
-import bytes from 'bytes'; // ✅ if using bytes, same rule applies
-import { SuccessInterceptor } from '@app/shared/interceptors/success..interceptor';
 
 export async function setupApp(
   app: INestApplication,
@@ -53,6 +54,9 @@ configuration option does: */
       // limit: bytes.parse('50mb'),
       extended: true,
       // parameterLimit: 50000,
+      limit: bytes.parse('50mb'),
+      extended: true,
+      parameterLimit: 50000,
     }),
   );
 
@@ -72,4 +76,5 @@ configuration option does: */
   error responses, or perform any other error-handling logic that is needed globally across the
   application. */
   app.useGlobalInterceptors(new ErrorInterceptor());
+  // app.useGlobalInterceptors(new ErrorInterceptor());
 }
