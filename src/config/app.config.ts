@@ -6,10 +6,12 @@ import { SuccessInterceptor } from '@app/shared/interceptors/success..intercepto
 import { LoggingInterceptor } from '@app/shared/interceptors/logging-interceptor.interceptor';
 import { INestApplication } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import bodyParser from 'body-parser';
-import * as bytes from 'bytes';
+// import * as bodyParser from 'body-parser';
+// import * as bytes from 'bytes';
 import helmet from 'helmet';
 import { setupValidation } from './validation.config';
+import bodyParser from 'body-parser'; // ✅ fix eslint error
+import bytes from 'bytes'; // ✅ if using bytes, same rule applies
 
 export async function setupApp(
   app: INestApplication,
@@ -56,7 +58,7 @@ configuration option does: */
       // parameterLimit: 50000,
       limit: bytes.parse('50mb'),
       extended: true,
-      parameterLimit: 50000,
+      // parameterLimit: 50000,
     }),
   );
 

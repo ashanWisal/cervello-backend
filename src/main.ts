@@ -1,12 +1,13 @@
 import { ConfigService } from '@nestjs/config';
-import { JwtAuthGuard } from './modules/auth/gaurds/auth.gaurd';
 import { NestFactory, Reflector } from '@nestjs/core';
+import { JwtAuthGuard } from './modules/auth/gaurds/auth.gaurd';
+// import * as passport from 'passport';
+import { VersioningType } from '@nestjs/common';
+import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { AppModule } from './app.module';
 import { setupApp } from './config/app.config';
-import { setupSwagger } from './config/swagger/swagger.config';
-import { VersioningType } from '@nestjs/common';
 import { Environment } from './config/environments.enum';
-import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import { setupSwagger } from './config/swagger/swagger.config';
 import { LoggingInterceptor } from './shared/interceptors/logging-interceptor.interceptor';
 
 async function bootstrap() {
