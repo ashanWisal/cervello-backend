@@ -1,4 +1,4 @@
-import { UserRoleEnum } from '@app/modules/user/enums/user-roles.enum';
+import { UserRoleEnum } from '@app/modules/user/Enums/user-roles.enum';
 import { LicenseTypeEnum } from '@app/shared/enums/license-type.enum';
 import {
   MigrationInterface,
