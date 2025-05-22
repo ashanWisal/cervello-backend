@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { UserRoleEnum } from '../user/Enums/user-roles.enum';
+import { UserRoleEnum } from '../user/enums/user-roles.enum';
 import { Role } from './entities/role.entity';
 
 @Injectable()

@@ -9,7 +9,7 @@ import {
   IsNotEmpty,
   IsNumber,
 } from 'class-validator';
-import { UserRoleEnum } from 'src/modules/user/Enums/user-roles.enum';
+import { UserRoleEnum } from 'src/modules/user/enums/user-roles.enum';
 
 export class CreateCustomerDto {
   @IsNumber()
