@@ -15,7 +15,7 @@ async function bootstrap() {
   const configService = app.get(ConfigService);
 
   app.use(passport.initialize());
-  app.use(passport.session());
+  // app.use(passport.session());
 
   await setupApp(app, configService);
 

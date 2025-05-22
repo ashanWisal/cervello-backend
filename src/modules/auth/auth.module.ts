@@ -1,9 +1,17 @@
-import { Module } from '@nestjs/common';
+// import * as passport from 'passport';
+// import * as session from 'express-session';
+import {
+  // MiddlewareConsumer,
+  Module,
+  NestModule,
+  // RequestMethod,
+} from '@nestjs/common';
 import { JwtModule } from '@nestjs/jwt';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
 import { UserModule } from '../user/user.module';
+// import { SessionSerializer } from './serializer/session.serializer';
 
 @Module({
   imports: [
@@ -18,6 +26,24 @@ import { UserModule } from '../user/user.module';
     }),
   ],
   controllers: [AuthController],
-  providers: [AuthService],
+  providers: [
+    AuthService,
+    // SessionSerializer
+  ],
 })
-export class AuthModule {}
+export class AuthModule implements NestModule {
+  configure() {
+    // consumer: MiddlewareConsumer
+    // consumer
+    //   .apply(
+    //     session({
+    //       secret: 'your_secret',
+    //       resave: false,
+    //       saveUninitialized: false,
+    //     }),
+    //     passport.initialize(),
+    //     passport.session(),
+    //   )
+    //   .forRoutes('*'); // or more specific routes
+  }
+}
