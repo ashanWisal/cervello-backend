@@ -1,5 +1,6 @@
 // src/customer/dto/create-customer.dto.ts
 
+import { UserRoleEnum } from '@app/modules/user/Enums/user-roles.enum';
 import {
   IsString,
   IsEmail,
@@ -10,7 +11,6 @@ import {
   IsNumber,
   isEnum,
 } from 'class-validator';
-import { UserRoleEnum } from 'src/modules/user/Enums/user-roles.enum';
 
 export class CreateCustomerDto {
   @IsNumber()
