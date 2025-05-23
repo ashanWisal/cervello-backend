@@ -55,13 +55,13 @@ export class AuthService {
     }
 
     // Create new user
-    const newUser = await this.userService.create(createUserDto);
+    // const newUser = await this.userService.create(createUserDto);
 
     // Generate token
-    const { password: _, ...result } = newUser;
+    // const { password: _, ...result } = newUser;
 
-    console.log({ password: _, ...result });
+    console.log({ createUserDto });
 
-    return this.login(result as UserEntity);
+    // return this.login(result as UserEntity);
   }
 }

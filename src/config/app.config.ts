@@ -8,6 +8,7 @@ import helmet from 'helmet';
 import { setupValidation } from './validation.config';
 import bodyParser from 'body-parser'; // ✅ fix eslint error
 import bytes from 'bytes'; // ✅ if using bytes, same rule applies
+import { SuccessInterceptor } from '@app/shared/interceptors/success..interceptor';
 
 export async function setupApp(
   app: INestApplication,
@@ -59,6 +60,9 @@ configuration option does: */
   NestJS application. Interceptors in NestJS are classes that can process requests before they reach
   the route handlers and responses before they are sent back to the client. */
   app.useGlobalInterceptors(new LoggingInterceptor());
+
+  // A Global interceptor which will handle and transform all the success responses
+  app.useGlobalInterceptors(new SuccessInterceptor());
 
   /* `app.useGlobalInterceptors(new ErrorInterceptor());` is setting up a global interceptor in the
   NestJS application. Interceptors in NestJS are classes that can process requests before they reach

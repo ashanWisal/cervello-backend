@@ -1,3 +1,4 @@
+// error.interceptor.ts
 import {
   CallHandler,
   ExecutionContext,
@@ -10,32 +11,45 @@ import { Observable, catchError, throwError } from 'rxjs';
 
 @Injectable()
 export class ErrorInterceptor implements NestInterceptor {
-  intercept(_context: ExecutionContext, next: CallHandler): Observable<any> {
+  intercept(context: ExecutionContext, next: CallHandler): Observable<any> {
     return next.handle().pipe(
       catchError((err: unknown) => {
-        console.error('Caught error:', err);
+        const timestamp = new Date().toISOString();
+        const response = context.switchToHttp().getResponse();
 
-        // Ensure err is always treated as an object
+        // Handle different error types
         const isHttpException = err instanceof HttpException;
-        const isError = err instanceof Error;
-
         const status = isHttpException
           ? err.getStatus()
           : HttpStatus.INTERNAL_SERVER_ERROR;
 
-        const errorResponse = isHttpException
-          ? err.getResponse()
-          : isError
-            ? { message: err.message, stack: err.stack }
-            : { message: typeof err === 'string' ? err : 'Unexpected error' };
+        let message = 'Internal server error';
+        let errorDetails: any = null;
 
-        // Wrap in HttpException with safe structure
+        if (isHttpException) {
+          const exceptionResponse = err.getResponse();
+          message = (exceptionResponse as any).message || err.message;
+          errorDetails = (exceptionResponse as any).error || exceptionResponse;
+        } else if (err instanceof Error) {
+          message = err.message;
+          errorDetails = { stack: err.stack };
+        } else {
+          errorDetails = err;
+        }
+
+        // Format error response
+        response.status(status);
+
         return throwError(
           () =>
             new HttpException(
               {
+                success: false,
+                message,
+                data: null,
+                error: errorDetails,
                 statusCode: status,
-                error: errorResponse,
+                timestamp,
               },
               status,
             ),
