@@ -1,6 +1,6 @@
 // src/customer/dto/create-customer.dto.ts
 
-import { UserRoleEnum } from '@app/modules/user/Enums/user-roles.enum';
+import { UserRoleEnum } from '@app/modules/user/enums/user-roles.enum';
 import {
   IsString,
   IsEmail,
