@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { Customer } from './entities/customer.entity';
-import { CreateCustomerDto } from './dto/cretae-customer.dto';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import { CreateCustomerDto } from './dto/create-customer.dto';
 
 @Injectable()
 export class CustomerService {
@@ -10,17 +10,35 @@ export class CustomerService {
     @InjectRepository(Customer)
     private readonly customerRepository: Repository<Customer>,
   ) {}
-  async create(
-    createCustomerDto: CreateCustomerDto,
-  ): Promise<{ customer: Customer }> {
-    if (createCustomerDto.billing_same_as_location) {
-      createCustomerDto.billing_location = createCustomerDto.location;
-    }
+  async create(createCustomerDto: CreateCustomerDto): Promise<Customer> {
+    const billingLocation = createCustomerDto.billing_same_as_location
+      ? createCustomerDto.location
+      : createCustomerDto.billing_location;
 
-    const customer = await this.customerRepository.save(
-      this.customerRepository.create(createCustomerDto),
-    );
+    const customer = this.customerRepository.create({
+      ...createCustomerDto,
+      billing_location: billingLocation,
+      user: { id: createCustomerDto.user_id },
+    });
+    return this.customerRepository.save(customer);
+  }
 
-    return { customer };
+  async findAll(): Promise<Customer[]> {
+    return this.customerRepository.find({
+      relations: ['user', 'role'],
+    });
+  }
+
+  async findOne(id: number): Promise<Customer> {
+    return this.customerRepository.findOne({ where: { id } });
+  }
+
+  async update(id: number, customer: Partial<Customer>): Promise<Customer> {
+    await this.customerRepository.update(id, customer);
+    return this.findOne(id);
+  }
+
+  async remove(id: number): Promise<void> {
+    await this.customerRepository.delete(id);
   }
 }
