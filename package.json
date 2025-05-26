@@ -23,7 +23,8 @@
     "migration:generate": "npm run typeorm -- migration:generate -d ./src/config/data-source.ts ./src/migrations/$npm_config_name-migration",
     "migration:create": "npm run typeorm -- migration:create ./src/database/migrations/$npm_config_name",
     "migration:run": "npm run typeorm -- migration:run -d ./src/config/data-source.ts",
-    "migration:revert": "npm run typeorm -- migration:revert -d ./src/config/data-source.ts"
+    "migration:revert": "npm run typeorm -- migration:revert -d ./src/config/data-source.ts",
+    "seed": "ts-node -r tsconfig-paths/register src/database/seed.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.812.0",
@@ -89,7 +90,7 @@
     "supertest": "^7.0.0",
     "ts-jest": "^29.1.0",
     "ts-loader": "^9.4.3",
-    "ts-node": "^10.9.1",
+    "ts-node": "^10.9.2",
     "tsconfig-paths": "^4.2.0",
     "typescript": "^5.1.3"
   },
