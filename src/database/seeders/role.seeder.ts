@@ -6,12 +6,12 @@ export const seedRoles = async (dataSource: DataSource) => {
   const roleRepository = dataSource.getRepository(Role);
 
   const roles = [
-    'super admin',
+    'super-admin',
     'admin',
     'customer',
     'driver',
     'dispatcher',
-    'quote manager',
+    'quote-manager',
     'hr',
   ];
 
