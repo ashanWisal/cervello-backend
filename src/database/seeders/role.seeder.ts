@@ -5,19 +5,12 @@ import { DataSource } from 'typeorm';
 
 export const seedRoles = async (dataSource: DataSource) => {
   const roleRepository = dataSource.getRepository(Role);
+  const roles = Object.values(UserRoleEnum);
 
-  const roles = [
-    UserRoleEnum.SUPER_ADMIN,
-    UserRoleEnum.ADMIN,
-    UserRoleEnum.CUSTOMER,
-    UserRoleEnum.DRIVER,
-    UserRoleEnum.DISPATCHER,
-    UserRoleEnum.QUOTE_MANAGER,
-    UserRoleEnum.HR,
-  ];
-
-  for (const roleName of roles) {
+  for (let i = 0; i < roles.length; i++) {
+    const roleName = roles[i];
     const exists = await roleRepository.findOneBy({ name: roleName });
+
     if (!exists) {
       await roleRepository.save({ name: roleName });
       console.log(`Role "${roleName}" seeded`);
