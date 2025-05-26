@@ -1,4 +1,4 @@
-import { UserEntity } from '@app/modules/user/entities/user.entity';
+import { User } from '@app/modules/user/entities/user.entity';
 import { TableAlias } from '@database/enums/table-alias.enum';
 import {
   Column,
@@ -21,9 +21,9 @@ export class DocumentEntity {
 
   @Column({ type: 'int', nullable: true })
   private user_id?: number;
-  @ManyToOne(() => UserEntity)
+  @ManyToOne(() => User)
   @JoinColumn({ name: 'user_id' })
-  user?: UserEntity;
+  user?: User;
 
   @Column({ nullable: true })
   documentable_id?: number;

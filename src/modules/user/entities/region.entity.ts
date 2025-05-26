@@ -1,6 +1,6 @@
 import { TableAlias } from '@database/enums/table-alias.enum';
 import { Column, Entity, OneToMany, PrimaryGeneratedColumn } from 'typeorm';
-import { UserEntity } from './user.entity';
+import { User } from './user.entity';
 
 @Entity(TableAlias.REGION)
 export class RegionEntity {
@@ -10,6 +10,6 @@ export class RegionEntity {
   @Column({ unique: true })
   name: string;
 
-  @OneToMany(() => UserEntity, (user) => user.region)
-  users: UserEntity[];
+  @OneToMany(() => User, (user) => user.region)
+  users: User[];
 }

@@ -1,5 +1,5 @@
 import { TableAlias } from '@app/database/enums/table-alias.enum';
-import { UserEntity } from '@app/modules/user/entities/user.entity';
+import { User } from '@app/modules/user/entities/user.entity';
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, SelectQueryBuilder } from 'typeorm';
@@ -90,7 +90,7 @@ export class DocumentService {
     if (!document) {
       document = new DocumentEntity();
       document.type = type;
-      document.user = user_id ? new UserEntity(user_id) : undefined;
+      document.user = user_id ? new User(user_id) : undefined;
       document.documentable_id = documentable.documentable_id;
       document.documentable_type = documentable.documentable_type;
     }

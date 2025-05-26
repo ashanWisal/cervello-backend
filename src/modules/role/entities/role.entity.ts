@@ -9,8 +9,9 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
-import { UserEntity } from '@modules/user/entities/user.entity';
+import { User } from '@modules/user/entities/user.entity';
 import { Permission } from './permission.entity';
+import { UserRoleEnum } from '@app/modules/user/Enums/user-roles.enum';
 
 @Entity(TableAlias.ROLE)
 export class Role {
@@ -18,7 +19,7 @@ export class Role {
   id: number;
 
   @Column({ unique: true, length: 50 })
-  name: string;
+  name: UserRoleEnum;
 
   @Column({ type: 'varchar', length: 255, nullable: true })
   description?: string;
@@ -45,6 +46,6 @@ export class Role {
   })
   permissions: Permission[];
 
-  @OneToMany(() => UserEntity, (user) => user.role)
-  users: UserEntity[];
+  @OneToMany(() => User, (user) => user.role)
+  users: User[];
 }

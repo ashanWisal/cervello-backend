@@ -1,22 +1,22 @@
 import { Role } from '@app/modules/role/entities/role.entity';
 import { TableAlias } from '@database/enums/table-alias.enum';
 import {
+  BeforeInsert,
+  BeforeUpdate,
   Column,
   CreateDateColumn,
   DeleteDateColumn,
   Entity,
   JoinColumn,
   ManyToOne,
-  OneToMany,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
-
-import { Customer } from 'src/modules/customer/entities/customer.entity';
+import { hashPassword } from '@app/modules/auth/helpers/password.helper';
 import { RegionEntity } from './region.entity';
 
 @Entity(TableAlias.USER)
-export class UserEntity {
+export class User {
   constructor(id?: number) {
     this.id = id;
   }
@@ -25,16 +25,13 @@ export class UserEntity {
   id: number;
 
   @Column({ unique: true })
-  email?: string;
+  email: string;
 
   @Column()
   password?: string;
 
   @Column()
   phone?: string;
-
-  @Column()
-  user_type?: string;
 
   @Column()
   full_name?: string;
@@ -50,21 +47,12 @@ export class UserEntity {
   ssn?: string;
 
   @Column()
-  country?: string;
-
-  @Column()
   city?: string;
 
-  @Column()
-  test?: string;
-
-  @OneToMany(() => Customer, (customer) => customer.user)
-  customers: Customer[];
-
-  @CreateDateColumn()
+  @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;
 
-  @UpdateDateColumn()
+  @UpdateDateColumn({ name: 'updated_at' })
   updatedAt: Date;
 
   @DeleteDateColumn({ name: 'deleted_at' })
@@ -77,4 +65,13 @@ export class UserEntity {
   @ManyToOne(() => RegionEntity, (region) => region.users)
   @JoinColumn({ name: 'region_id' })
   region: RegionEntity;
+
+  @BeforeInsert()
+  @BeforeUpdate()
+  async hashPasswords() {
+    if (this.password) {
+      this.password = await hashPassword(this.password);
+      console.log('Hashed:', this.password); // ✅ Debug line
+    }
+  }
 }
