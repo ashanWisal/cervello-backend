@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Role } from './entities/role.entity';
@@ -17,6 +17,12 @@ export class RolesService {
 
   async create(createRoleDto: CreateRoleDto): Promise<Role> {
     const { name, description, permissions } = createRoleDto;
+
+    const isUnique = await this.checkUniqueRoleName(name);
+    if (!isUnique) {
+      throw new BadRequestException(`Role with name '${name}' already exists`);
+    }
+
     const permissionEntities =
       await this.permissionService.findByIds(permissions);
 
@@ -28,7 +34,10 @@ export class RolesService {
     return this.roleRepository.save(role);
   }
   async getRole(roleName: UserRoleEnum): Promise<Role | null> {
-    return await this.roleRepository.findOneBy({ name: roleName });
+    return await this.roleRepository
+      .createQueryBuilder('role')
+      .where('role.name = :name', { name: roleName })
+      .getOne();
   }
 
   async findAll(): Promise<Role[]> {
@@ -47,9 +56,11 @@ export class RolesService {
   }
 
   async update(id: number, updateRoleDto: UpdateRoleDto): Promise<Role> {
-    const role = await this.roleRepository.findOneOrFail({ where: { id } });
+    const role = await this.roleRepository
+      .createQueryBuilder('role')
+      .where('role.id = :id', { id })
+      .getOneOrFail();
 
-    if (updateRoleDto.name) role.name = updateRoleDto.name;
     if (updateRoleDto.description) role.description = updateRoleDto.description;
 
     if (updateRoleDto.permissions) {
@@ -63,5 +74,10 @@ export class RolesService {
 
   async remove(id: number): Promise<void> {
     await this.roleRepository.delete(id);
+  }
+
+  async checkUniqueRoleName(name: string): Promise<boolean> {
+    const role = await this.getRole(name as UserRoleEnum);
+    return !role;
   }
 }

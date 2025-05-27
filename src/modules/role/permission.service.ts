@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, In } from 'typeorm';
+import { Repository } from 'typeorm';
 import { Permission } from './entities/permission.entity';
 
 @Injectable()
@@ -11,12 +11,16 @@ export class PermissionService {
   ) {}
 
   async findByIds(ids: number[]): Promise<Permission[]> {
-    return this.permissionRepository.find({
-      where: { id: In(ids) },
-    });
+    return await this.permissionRepository
+      .createQueryBuilder('permission')
+      .where('permission.id IN (:...ids)', { ids })
+      .getMany();
   }
 
   async findAll(): Promise<Permission[]> {
-    return this.permissionRepository.find();
+    return this.permissionRepository
+      .createQueryBuilder('permission')
+      .orderBy('permission.id', 'DESC')
+      .getMany();
   }
 }
