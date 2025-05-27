@@ -56,12 +56,26 @@ export class RolesService {
   }
 
   async update(id: number, updateRoleDto: UpdateRoleDto): Promise<Role> {
-    const role = await this.roleRepository
+    let role = await this.roleRepository
       .createQueryBuilder('role')
       .where('role.id = :id', { id })
-      .getOneOrFail();
+      .getOne();
 
-    if (updateRoleDto.description) role.description = updateRoleDto.description;
+    if (!role) {
+      role = new Role();
+    }
+
+    if (updateRoleDto.name) {
+      const isUnique = await this.checkUniqueRoleName(updateRoleDto.name);
+      if (!isUnique && role.name !== updateRoleDto.name) {
+        throw new Error('Role name must be unique');
+      }
+      role.name = updateRoleDto.name;
+    }
+
+    if (updateRoleDto.description) {
+      role.description = updateRoleDto.description;
+    }
 
     if (updateRoleDto.permissions) {
       role.permissions = await this.permissionService.findByIds(
