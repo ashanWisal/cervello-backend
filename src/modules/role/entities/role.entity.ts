@@ -18,7 +18,7 @@ export class Role {
   @PrimaryGeneratedColumn()
   id: number;
 
-  @Column({ unique: true, length: 50 })
+  @Column({ unique: true })
   name: UserRoleEnum;
 
   @Column({ type: 'varchar', length: 255, nullable: true })

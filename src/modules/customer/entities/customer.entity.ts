@@ -8,7 +8,6 @@ import {
   OneToOne,
 } from 'typeorm';
 
-
 @Entity()
 export class Customer {
   @PrimaryGeneratedColumn()

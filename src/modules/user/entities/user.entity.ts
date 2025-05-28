@@ -11,7 +11,6 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 import { RegionEntity } from './region.entity';
-import { Customer } from 'src/modules/customer/entities/customer.entity';
 
 @Entity(TableAlias.USER)
 export class User {

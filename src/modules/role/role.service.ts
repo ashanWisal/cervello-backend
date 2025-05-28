@@ -27,7 +27,7 @@ export class RolesService {
       await this.permissionService.findByIds(permissions);
 
     const role = this.roleRepository.create({
-      name,
+      name: name as UserRoleEnum,
       description,
       permissions: permissionEntities,
     });
@@ -70,7 +70,7 @@ export class RolesService {
       if (!isUnique && role.name !== updateRoleDto.name) {
         throw new Error('Role name must be unique');
       }
-      role.name = updateRoleDto.name;
+      role.name = updateRoleDto.name as UserRoleEnum;
     }
 
     if (updateRoleDto.description) {

@@ -3,8 +3,10 @@ import {
   Get,
   Param,
   Put,
+  Body,
+  Controller,
+  Post,
 } from '@nestjs/common';
-import { Body, Controller, Post } from '@nestjs/common';
 import { CustomerService } from './customer.service';
 import { CreateCustomerDto } from './dto/cretae-customer.dto';
 import { Customer } from './entities/customer.entity';
