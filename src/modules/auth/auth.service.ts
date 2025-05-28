@@ -29,7 +29,6 @@ export class AuthService {
       console.log({ _ });
       return result;
     } catch (error) {
-      console.error('Error in validateUser:', error.message);
       throw new UnauthorizedException(error.message || 'Validation failed');
     }
   }
@@ -53,7 +52,6 @@ export class AuthService {
         refresh_token: refreshToken,
       };
     } catch (error) {
-      console.error('Error in login:', error.message);
       throw new UnauthorizedException(error.message || 'Login failed');
     }
   }
@@ -75,7 +73,6 @@ export class AuthService {
 
       return result;
     } catch (error) {
-      console.error('Error in register:', error.message);
       throw new UnauthorizedException(error.message || 'Registration failed');
     }
   }
@@ -88,19 +85,16 @@ export class AuthService {
         throw new UnauthorizedException('User with this email does not exist');
       }
 
-      const resetToken = this.jwtService.sign(
-        { email: user.email, id: user.id },
-        { expiresIn: '1h' },
-      );
+      // const resetToken = this.jwtService.sign(
+      //   { email: user.email, id: user.id },
+      //   { expiresIn: '1h' },
+      // );
 
       // Here you would typically send the resetToken via email to the user
       // For example: await this.emailService.sendPasswordResetEmail(user.email, resetToken);
 
-      console.log(`Password reset token for ${email}: ${resetToken}`);
-
       return { message: 'Password reset token sent to your email' };
     } catch (error) {
-      console.error('Error in forgotPassword:', error.message);
       throw new UnauthorizedException(
         error.message || 'Forgot password failed',
       );
@@ -131,7 +125,6 @@ export class AuthService {
 
       return { message: 'Password has been successfully reset' };
     } catch (error) {
-      console.error('Error in resetPassword:', error.message);
       throw new UnauthorizedException(error.message || 'Reset password failed');
     }
   }

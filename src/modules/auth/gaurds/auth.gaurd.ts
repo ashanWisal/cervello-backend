@@ -50,10 +50,10 @@ export class JwtAuthGuard extends AuthGuard('jwt') {
       throw new ForbiddenException('User role not found');
     }
 
-    const hasRequiredRole = requiredRoles.includes(user.role);
+    const hasRequiredRole = requiredRoles.includes(user?.role);
     if (!hasRequiredRole) {
       throw new ForbiddenException(
-        `Access denied. Required roles: ${requiredRoles.join(', ')}. User role: ${user.role}`,
+        `Access denied. Required roles: ${requiredRoles?.join(', ')}. User role: ${user?.role}`,
       );
     }
 
