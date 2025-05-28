@@ -10,14 +10,7 @@ import { AppService } from './app.service';
 import { DriverModule } from './modules/driver/driver.module';
 import { JobModule } from './modules/job/job.module';
 import { ShipmentModule } from './modules/shipment/shipment.module';
-import {
-  MiddlewareConsumer,
-  Module,
-  NestModule,
-  OnModuleInit,
-  RequestMethod,
-} from '@nestjs/common';
-import { AuthMiddleware } from './shared/middlewares/auth.middleware';
+import { Module, OnModuleInit } from '@nestjs/common';
 
 @Module({
   imports: [
@@ -47,20 +40,20 @@ import { AuthMiddleware } from './shared/middlewares/auth.middleware';
   controllers: [AppController],
   providers: [AppService],
 })
-export class AppModule implements NestModule, OnModuleInit {
+export class AppModule implements OnModuleInit {
   constructor(private readonly configService: ConfigService) {}
 
   onModuleInit() {}
 
-  configure(consumer: MiddlewareConsumer) {
-    consumer
-      .apply(AuthMiddleware)
-      .exclude(
-        { path: 'auth', method: RequestMethod.POST },
-        { path: 'auth', method: RequestMethod.GET },
-        'auth/login',
-        'auth/signup',
-      )
-      .forRoutes('*');
-  }
+  // configure(consumer: MiddlewareConsumer) {
+  // consumer
+  //   .apply(AuthMiddleware)
+  //   .exclude(
+  //     { path: 'auth', method: RequestMethod.POST },
+  //     { path: 'auth', method: RequestMethod.GET },
+  //     'auth/login',
+  //     'auth/signup',
+  //   )
+  //   .forRoutes('*');
+  // }
 }

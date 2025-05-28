@@ -1,8 +1,6 @@
 import { Role } from '@app/modules/role/entities/role.entity';
 import { TableAlias } from '@database/enums/table-alias.enum';
 import {
-  BeforeInsert,
-  BeforeUpdate,
   Column,
   CreateDateColumn,
   DeleteDateColumn,
@@ -12,7 +10,6 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
-import { hashPassword } from '@app/modules/auth/helpers/password.helper';
 import { RegionEntity } from './region.entity';
 
 @Entity(TableAlias.USER)
@@ -29,6 +26,12 @@ export class User {
 
   @Column()
   password?: string;
+
+  @Column()
+  role_id: number;
+
+  @Column({ nullable: true })
+  region_id?: number;
 
   @Column()
   phone?: string;
@@ -58,20 +61,11 @@ export class User {
   @DeleteDateColumn({ name: 'deleted_at' })
   deleted_at: Date;
 
-  @ManyToOne(() => Role, (role) => role.users, { eager: false })
+  @ManyToOne(() => Role, (role) => role.users, { eager: true })
   @JoinColumn({ name: 'role_id' })
   role: Role;
 
   @ManyToOne(() => RegionEntity, (region) => region.users)
   @JoinColumn({ name: 'region_id' })
   region: RegionEntity;
-
-  @BeforeInsert()
-  @BeforeUpdate()
-  async hashPasswords() {
-    if (this.password) {
-      this.password = await hashPassword(this.password);
-      console.log('Hashed:', this.password); // ✅ Debug line
-    }
-  }
 }
