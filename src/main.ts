@@ -1,10 +1,9 @@
 import { ConfigService } from '@nestjs/config';
-import { NestFactory } from '@nestjs/core';
-// import * as passport from 'passport';
+import { NestFactory, Reflector } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { setupApp } from './config/app.config';
 import { setupSwagger } from './config/swagger/swagger.config';
-import passport from 'passport'; // ✅ fix eslint error
+import { JwtAuthGuard } from './modules/auth/gaurds/auth.gaurd';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule, {
@@ -14,8 +13,18 @@ async function bootstrap() {
 
   const configService = app.get(ConfigService);
 
-  app.use(passport.initialize());
+  // app.use(passport.initialize());
+  // app.use(
+  //   session({
+  //     secret: configService.get<string>('JWT_SECRET_KEY'),
+  //     resave: true,
+  //     saveUninitialized: true,
+  //   }),
+  // );
   // app.use(passport.session());
+  // Apply JWT guard globally
+  const reflector = app.get(Reflector);
+  app.useGlobalGuards(new JwtAuthGuard(reflector));
 
   await setupApp(app, configService);
 

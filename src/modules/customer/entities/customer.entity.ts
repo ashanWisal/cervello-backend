@@ -1,11 +1,11 @@
 // src/customer/entities/customer.entity.ts
-import { UserEntity } from '@app/modules/user/entities/user.entity';
+import { User } from '@app/modules/user/entities/user.entity';
 import {
   Entity,
   PrimaryGeneratedColumn,
   Column,
-  ManyToOne,
   JoinColumn,
+  OneToOne,
 } from 'typeorm';
 
 @Entity()
@@ -13,9 +13,9 @@ export class Customer {
   @PrimaryGeneratedColumn()
   id: number;
 
-  @ManyToOne(() => UserEntity, (user) => user.customers, { eager: true })
-  @JoinColumn({ name: 'user_id' })
-  user: UserEntity;
+  @OneToOne(() => User, (user) => user.id)
+  @JoinColumn()
+  user_id: User;
 
   @Column()
   usdot: string;

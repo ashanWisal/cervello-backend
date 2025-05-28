@@ -2,23 +2,49 @@ import { Controller, Post, Body } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { AuthService } from './auth.service';
 import { CreateUserDto } from '../user/dto/create-user.dto';
-import { UserEntity } from '../user/entities/user.entity';
+import { Public } from '@app/shared/helpers/roles.access';
 
 @ApiTags('auth')
 @Controller('auth')
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
+  @Public()
   @Post('login')
   async login(@Body() loginDto: { email: string; password: string }) {
     const { email, password } = loginDto;
-    const user = await this.authService.validateUser(email, password);
-    return this.authService.login(user as UserEntity);
+    return this.authService.login(email, password);
   }
 
+  @Public()
   @Post('signup')
   async signup(@Body() signupDto: CreateUserDto) {
-    console.log('signupDto', signupDto);
     return this.authService.register(signupDto);
+  }
+
+  @Public()
+  @Post('forgot-password')
+  async forgotPassword(@Body() forgotPasswordDto: { email: string }) {
+    const { email } = forgotPasswordDto;
+    return this.authService.forgotPassword(email);
+  }
+
+  @Public()
+  @Post('reset-password')
+  async resetPassword(
+    @Body()
+    body: {
+      token: string;
+      oldPassword: string;
+      newPassword: string;
+      confirmPassword: string;
+    },
+  ) {
+    return this.authService.resetPassword(
+      body.token,
+      body.oldPassword,
+      body.newPassword,
+      body.confirmPassword,
+    );
   }
 }

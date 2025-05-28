@@ -1,37 +1,175 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { UserEntity } from './entities/user.entity';
+import { User } from './entities/user.entity';
+import { hashPassword } from '@app/modules/auth/helpers/password.helper';
+
+import * as bcrypt from 'bcrypt';
 
 @Injectable()
 export class UserService {
   constructor(
-    @InjectRepository(UserEntity)
-    private readonly userRepository: Repository<UserEntity>,
+    @InjectRepository(User)
+    private readonly userRepository: Repository<User>,
   ) {}
 
-  async findAll(): Promise<UserEntity[]> {
-    return this.userRepository.find();
+  async findAll(): Promise<User[]> {
+    try {
+      return await this.userRepository.createQueryBuilder('user').getMany();
+    } catch (error) {
+      throw new Error('Failed to fetch users' + error);
+    }
   }
 
-  async findByEmail(email: string): Promise<UserEntity> {
-    return this.userRepository.findOne({ where: { email } });
+  async findByEmail(email: string): Promise<User> {
+    try {
+      const user = await this.userRepository
+        .createQueryBuilder('user')
+        .leftJoinAndSelect('user.role', 'role')
+        .leftJoinAndSelect('user.region', 'region')
+        .where('user.email = :email', { email })
+        .select(['user', 'role.name', 'region.name'])
+        .getOne();
+      return user;
+    } catch (error) {
+      throw new Error('Failed to fetch user by email' + error);
+    }
   }
 
-  async findOne(id: number): Promise<UserEntity> {
-    return this.userRepository.findOne({ where: { id } });
+  async findOne(id: number): Promise<User> {
+    try {
+      const user = await this.userRepository
+        .createQueryBuilder('user')
+        .where('user.id = :id', { id })
+        .getOne();
+      if (!user) {
+        throw new Error('User not found');
+      }
+      return user;
+    } catch (error) {
+      throw new Error('Failed to fetch user by ID' + error);
+    }
   }
 
-  async create(user: Partial<UserEntity>): Promise<UserEntity> {
-    return this.userRepository.save(user);
+  async create(userData: Partial<User>): Promise<User> {
+    try {
+      const user = this.userRepository.create(userData);
+      return await this.userRepository.save(user);
+    } catch (error) {
+      throw new Error('Failed to create user' + error);
+    }
   }
 
-  async update(id: number, user: Partial<UserEntity>): Promise<UserEntity> {
-    await this.userRepository.update(id, user);
-    return this.findOne(id);
+  async register(userData: Partial<User>): Promise<User> {
+    try {
+      if (!userData.password) {
+        throw new Error('Password is required for registration');
+      }
+      const hashedPassword = await hashPassword(userData.password);
+      const user = this.userRepository.create({
+        ...userData,
+        password: hashedPassword,
+      });
+      return await this.userRepository.save(user);
+    } catch (error) {
+      throw new Error('Failed to register user' + error);
+    }
+  }
+
+  async update(id: number, userData: Partial<User>): Promise<User> {
+    try {
+      const existingUser = await this.findOne(id);
+      if (!existingUser) {
+        throw new Error('User not found');
+      }
+
+      const updatedUser = this.userRepository.merge(existingUser, userData);
+      return await this.userRepository.save(updatedUser);
+    } catch (error) {
+      throw new Error('Failed to update user' + error);
+    }
   }
 
   async remove(id: number): Promise<void> {
-    await this.userRepository.delete(id);
+    try {
+      const user = await this.findOne(id);
+      if (!user) {
+        throw new Error('User not found');
+      }
+      await this.userRepository.delete(id);
+    } catch (error) {
+      throw new Error('Failed to delete user' + error);
+    }
+  }
+
+  // Authorized and unauthorized password update methods
+  async updatePassword(
+    id: number,
+    oldPassword: string,
+    newPassword: string,
+    confirmPassword: string,
+  ): Promise<void> {
+    try {
+      const user = await this.findOne(id);
+      if (!user) {
+        throw new Error('User not found');
+      }
+
+      if (newPassword !== confirmPassword) {
+        throw new Error('New password and confirm password do not match');
+      }
+
+      const isOldPasswordValid = await bcrypt.compare(
+        oldPassword,
+        user.password,
+      );
+      if (!isOldPasswordValid) {
+        throw new Error('Old password is incorrect');
+      }
+
+      const hashedPassword = await hashPassword(newPassword);
+      user.password = hashedPassword;
+      await this.userRepository.save(user);
+    } catch (error) {
+      throw new Error('Failed to update password' + error);
+    }
+  }
+
+  async adminUpdatePassword(id: number, newPassword: string): Promise<void> {
+    try {
+      const user = await this.findOne(id);
+      if (!user) {
+        throw new Error('User not found');
+      }
+
+      const hashedPassword = await hashPassword(newPassword);
+      user.password = hashedPassword;
+      await this.userRepository.save(user);
+    } catch (error) {
+      throw new Error('Failed to update password by admin' + error);
+    }
+  }
+
+  async resetPassword(
+    email: string,
+    newPassword: string,
+    confirmPassword: string,
+  ): Promise<void> {
+    try {
+      const user = await this.findByEmail(email);
+      if (!user) {
+        throw new Error('User not found');
+      }
+
+      if (newPassword !== confirmPassword) {
+        throw new Error('New password and confirm password do not match');
+      }
+
+      const hashedPassword = await hashPassword(newPassword);
+      user.password = hashedPassword;
+      await this.userRepository.save(user);
+    } catch (error) {
+      throw new Error('Failed to reset password' + error);
+    }
   }
 }

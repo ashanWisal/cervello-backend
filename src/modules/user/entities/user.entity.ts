@@ -7,16 +7,13 @@ import {
   Entity,
   JoinColumn,
   ManyToOne,
-  OneToMany,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
-
-import { Customer } from 'src/modules/customer/entities/customer.entity';
 import { RegionEntity } from './region.entity';
 
 @Entity(TableAlias.USER)
-export class UserEntity {
+export class User {
   constructor(id?: number) {
     this.id = id;
   }
@@ -25,16 +22,19 @@ export class UserEntity {
   id: number;
 
   @Column({ unique: true })
-  email?: string;
+  email: string;
 
   @Column()
   password?: string;
 
   @Column()
-  phone?: string;
+  role_id: number;
+
+  @Column({ nullable: true })
+  region_id?: number;
 
   @Column()
-  user_type?: string;
+  phone?: string;
 
   @Column()
   full_name?: string;
@@ -50,27 +50,18 @@ export class UserEntity {
   ssn?: string;
 
   @Column()
-  country?: string;
-
-  @Column()
   city?: string;
 
-  @Column()
-  test?: string;
-
-  @OneToMany(() => Customer, (customer) => customer.user)
-  customers: Customer[];
-
-  @CreateDateColumn()
+  @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;
 
-  @UpdateDateColumn()
+  @UpdateDateColumn({ name: 'updated_at' })
   updatedAt: Date;
 
   @DeleteDateColumn({ name: 'deleted_at' })
   deleted_at: Date;
 
-  @ManyToOne(() => Role, (role) => role.users, { eager: false })
+  @ManyToOne(() => Role, (role) => role.users, { eager: true })
   @JoinColumn({ name: 'role_id' })
   role: Role;
 
