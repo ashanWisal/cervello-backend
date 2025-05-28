@@ -33,8 +33,6 @@ export class JwtAuthGuard extends AuthGuard('jwt') {
       return false;
     }
 
-    console.log('JWT Auth Guard activated', canActivate);
-
     const requiredRoles = this.reflector.getAllAndOverride<UserRoleEnum[]>(
       ROLES_KEY,
       [context.getHandler(), context.getClass()],
@@ -46,15 +44,11 @@ export class JwtAuthGuard extends AuthGuard('jwt') {
 
     const request = context.switchToHttp().getRequest();
 
-    console.log('User from the request : ', request.user);
-
     const user = request.user;
 
     if (!user || !user.role) {
       throw new ForbiddenException('User role not found');
     }
-    console.log('Required Roles : ', requiredRoles);
-    console.log('User Roles : ', user.role);
 
     const hasRequiredRole = requiredRoles.includes(user.role);
     if (!hasRequiredRole) {
