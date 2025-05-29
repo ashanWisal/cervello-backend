@@ -12,7 +12,7 @@ import { LoggingInterceptor } from './shared/interceptors/logging-interceptor.in
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule, {
-    cors: true,
+    // cors: true,
     bodyParser: false,
   });
 
