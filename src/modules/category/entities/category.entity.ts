@@ -1,6 +1,6 @@
 // src/customer/entities/customer.entity.ts
+import { Type } from '@app/modules/type/entities/type.entity';
 import { Entity, PrimaryGeneratedColumn, Column, OneToMany } from 'typeorm';
-import { Type } from '../../type/entities/type.entity';
 
 @Entity('categories')
 export class Category {

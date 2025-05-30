@@ -1,3 +1,4 @@
+import { Category } from '@app/modules/category/entities/category.entity';
 import {
   Entity,
   PrimaryGeneratedColumn,
@@ -5,7 +6,6 @@ import {
   ManyToOne,
   JoinColumn,
 } from 'typeorm';
-import { Category } from '../../category/entities/category.entity';
 
 @Entity('types')
 export class Type {

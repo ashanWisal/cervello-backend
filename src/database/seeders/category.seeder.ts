@@ -1,5 +1,5 @@
 // src/database/seeders/category.seeder.ts
-import { Category } from '@app/modules/shipment/category/entities/category.entity';
+import { Category } from '@app/modules/category/entities/category.entity';
 import { DataSource } from 'typeorm';
 
 export async function seedCategories(dataSource: DataSource) {

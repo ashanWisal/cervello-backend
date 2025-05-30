@@ -1,7 +1,7 @@
 // src/database/seeders/type.seeder.ts
 import { DataSource } from 'typeorm';
-import { Type } from '@app/modules/shipment/type/entities/type.entity';
-import { Category } from '@app/modules/shipment/category/entities/category.entity';
+import { Type } from '@app/modules/type/entities/type.entity';
+import { Category } from '@app/modules/category/entities/category.entity';
 
 export async function seedTypes(dataSource: DataSource) {
   const categoryRepository = dataSource.getRepository(Category);
