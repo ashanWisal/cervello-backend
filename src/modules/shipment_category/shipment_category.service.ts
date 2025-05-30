@@ -1,4 +1,3 @@
-// src/category/category.service.ts
 import {
   BadRequestException,
   Injectable,
@@ -28,12 +27,12 @@ export class ShipmentCategoryService {
     }
 
     const shipment_category =
-      this.shipmentCategoryRepository.create(createCategoryDto);
+      await this.shipmentCategoryRepository.create(createCategoryDto);
     return this.shipmentCategoryRepository.save(shipment_category);
   }
 
-  findAll() {
-    return this.shipmentCategoryRepository
+  async findAll() {
+    return await this.shipmentCategoryRepository
       .createQueryBuilder('shipment_categories')
       .leftJoinAndSelect('shipment_categories.shipment_types', 'shipment_types')
       .getMany();

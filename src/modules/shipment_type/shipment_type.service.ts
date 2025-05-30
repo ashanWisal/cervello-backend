@@ -27,12 +27,13 @@ export class ShipmentTypeService {
       );
     }
 
-    const shipment_type = this.shipmentTypeRepository.create(createTypeDto);
+    const shipment_type =
+      await this.shipmentTypeRepository.create(createTypeDto);
     return this.shipmentTypeRepository.save(shipment_type);
   }
 
-  findAll() {
-    return this.shipmentTypeRepository
+  async findAll() {
+    return await this.shipmentTypeRepository
       .createQueryBuilder('shipment_types')
       .leftJoinAndSelect(
         'shipment_types.shipment_category',

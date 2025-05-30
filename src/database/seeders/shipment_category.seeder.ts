@@ -13,11 +13,6 @@ export async function seedShipmentCategories(dataSource: DataSource) {
     });
     if (!exists) {
       await shipmentCategoryRepository.save(shipment_category);
-      console.log(`Shipment Category "${shipment_category.name}" seeded`);
-    } else {
-      console.log(
-        `Shipment Category "${shipment_category.name}" already exists`,
-      );
     }
   }
 }

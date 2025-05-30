@@ -33,11 +33,6 @@ export async function seedShipmentTypes(dataSource: DataSource) {
         shipment_category,
       });
       await shipmentTypeRepository.save(newType);
-      console.log(`Shipment Type "${name}" seeded under "International"`);
-    } else {
-      console.log(
-        `Shipment Type "${name}" already exists under "International"`,
-      );
     }
   }
 }
