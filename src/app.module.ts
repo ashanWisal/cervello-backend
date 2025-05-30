@@ -11,6 +11,8 @@ import { DriverModule } from './modules/driver/driver.module';
 import { JobModule } from './modules/job/job.module';
 import { ShipmentModule } from './modules/shipment/shipment.module';
 import { Module, OnModuleInit } from '@nestjs/common';
+import { ShipmentCategoryModule } from './modules/shipment_category/shipment_category.module';
+import { ShipmentTypeModule } from './modules/shipment_type/shipment_type.module';
 
 @Module({
   imports: [
@@ -36,6 +38,8 @@ import { Module, OnModuleInit } from '@nestjs/common';
     DriverModule,
     JobModule,
     ShipmentModule,
+    ShipmentCategoryModule,
+    ShipmentTypeModule,
   ],
   controllers: [AppController],
   providers: [AppService],

@@ -1,0 +1,79 @@
+// src/shipment/type/type.service.ts
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import { CreateTypeDto } from './dto/create-type.dto';
+import { UpdateTypeDto } from './dto/update-type.dto';
+import { ShipmentType } from './entities/shipment_type.entity';
+
+@Injectable()
+export class ShipmentTypeService {
+  constructor(
+    @InjectRepository(ShipmentType)
+    private shipmentTypeRepository: Repository<ShipmentType>,
+  ) {}
+
+  async create(createTypeDto: CreateTypeDto) {
+    const { name } = createTypeDto;
+
+    const isUnique = await this.checkUniqueTypeName(name);
+    if (!isUnique) {
+      throw new BadRequestException(
+        `Shipment type with name '${name}' already exists`,
+      );
+    }
+
+    const shipment_type = this.shipmentTypeRepository.create(createTypeDto);
+    return this.shipmentTypeRepository.save(shipment_type);
+  }
+
+  findAll() {
+    return this.shipmentTypeRepository
+      .createQueryBuilder('shipment_types')
+      .leftJoinAndSelect(
+        'shipment_types.shipment_category',
+        'shipment_category',
+      )
+      .getMany();
+  }
+
+  async findOne(id: number) {
+    const shipment_type = await this.shipmentTypeRepository
+      .createQueryBuilder('tyshipment_typespe')
+      .leftJoinAndSelect(
+        'shipment_types.shipment_category',
+        'shipment_category',
+      )
+      .where('shipment_types.id = :id', { id })
+      .getOne();
+    if (!shipment_type) throw new NotFoundException('Shipment type not found');
+    return shipment_type;
+  }
+
+  async update(id: number, updateTypeDto: UpdateTypeDto) {
+    await this.findOne(id);
+    await this.shipmentTypeRepository.update(id, updateTypeDto);
+    return this.findOne(id);
+  }
+
+  async remove(id: number) {
+    const shipment_type = await this.findOne(id);
+    return this.shipmentTypeRepository.remove(shipment_type);
+  }
+
+  async getType(name: string): Promise<ShipmentType | null> {
+    return await this.shipmentTypeRepository
+      .createQueryBuilder('shipment_types')
+      .where('shipment_types.name = :name', { name })
+      .getOne();
+  }
+
+  async checkUniqueTypeName(name: string): Promise<boolean> {
+    const shipment_type = await this.getType(name);
+    return !shipment_type;
+  }
+}
