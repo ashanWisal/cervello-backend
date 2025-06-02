@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
-import { ShipmentService } from './shipment.service';
-import { ShipmentController } from './shipment.controller';
+import { ShipmentController } from './controllers/shipment.controller';
+import { ShipmentService } from './services/shipment.service';
 
 @Module({
   providers: [ShipmentService],
