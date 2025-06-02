@@ -5,8 +5,8 @@ import { DataSource } from 'typeorm';
 import { seedRoles } from './seeders/role.seeder';
 import { seedPermissions } from './seeders/permission.seeder';
 import { seedRegions } from './seeders/region.seeder';
-import { seedShipmentTypes } from './seeders/shipment_type.seeder';
-import { seedShipmentCategories } from './seeders/shipment_category.seeder';
+import { seedShipmentTypes } from './seeders/shipment-type.seeder';
+import { seedShipmentCategories } from './seeders/shipment-category.seeder';
 
 async function bootstrap() {
   const app = await NestFactory.createApplicationContext(AppModule);

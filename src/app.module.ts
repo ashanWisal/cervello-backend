@@ -9,10 +9,10 @@ import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { DriverModule } from './modules/driver/driver.module';
 import { JobModule } from './modules/job/job.module';
-import { ShipmentModule } from './modules/shipment/shipment.module';
+import { ShipmentModule } from './modules/shipment/modules/shipment.module';
 import { Module, OnModuleInit } from '@nestjs/common';
-import { ShipmentCategoryModule } from './modules/shipment_category/shipment_category.module';
-import { ShipmentTypeModule } from './modules/shipment_type/shipment_type.module';
+import { ShipmentCategoryModule } from './modules/shipment/modules/shipment-category.module';
+import { ShipmentTypeModule } from './modules/shipment/modules/shipment-type.module';
 
 @Module({
   imports: [

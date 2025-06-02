@@ -1,4 +1,4 @@
-import { ShipmentCategory } from '@app/modules/shipment_category/entities/shipment_category.entity';
+import { ShipmentCategory } from '@app/modules/shipment/entities/shipment-category.entity';
 import {
   Entity,
   PrimaryGeneratedColumn,

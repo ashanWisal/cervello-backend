@@ -8,9 +8,9 @@ import {
   Put,
   Delete,
 } from '@nestjs/common';
-import { CreateCategoryDto } from './dto/create-category.dto';
-import { UpdateCategoryDto } from './dto/update-category.dto';
-import { ShipmentCategoryService } from './shipment_category.service';
+import { ShipmentCategoryService } from '../services/shipment-category.service';
+import { CreateCategoryDto } from '../dtos/create-category.dto';
+import { UpdateCategoryDto } from '../dtos/update-category.dto';
 
 @Controller('shipment-categories')
 export class ShipmentCategoryController {

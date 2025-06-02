@@ -8,10 +8,9 @@ import {
   Put,
   Delete,
 } from '@nestjs/common';
-import { CreateTypeDto } from './dto/create-type.dto';
-import { UpdateTypeDto } from './dto/update-type.dto';
-import { ShipmentTypeService } from './shipment_type.service';
-
+import { ShipmentTypeService } from '../services/shipment-type.service';
+import { CreateTypeDto } from '../dtos/create-type.dto';
+import { UpdateTypeDto } from '../dtos/update-type.dto';
 @Controller('shipment-types')
 export class ShipmentTypeController {
   constructor(private readonly shipmentTypeService: ShipmentTypeService) {}

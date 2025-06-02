@@ -1,5 +1,5 @@
 // src/customer/entities/customer.entity.ts
-import { ShipmentType } from '@app/modules/shipment_type/entities/shipment_type.entity';
+import { ShipmentType } from '@app/modules/shipment/entities/shipment-type.entity';
 import { Entity, PrimaryGeneratedColumn, Column, OneToMany } from 'typeorm';
 
 @Entity('shipment_categories')

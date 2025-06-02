@@ -1,9 +1,9 @@
 // src/category/category.module.ts
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { ShipmentCategoryController } from './shipment_category.controller';
-import { ShipmentCategoryService } from './shipment_category.service';
-import { ShipmentCategory } from './entities/shipment_category.entity';
+import { ShipmentCategoryService } from '../services/shipment-category.service';
+import { ShipmentCategory } from '../entities/shipment-category.entity';
+import { ShipmentCategoryController } from '../controllers/shipment-category.controller';
 
 @Module({
   imports: [TypeOrmModule.forFeature([ShipmentCategory])],

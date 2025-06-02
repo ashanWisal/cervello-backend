@@ -6,9 +6,9 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { CreateTypeDto } from './dto/create-type.dto';
-import { UpdateTypeDto } from './dto/update-type.dto';
-import { ShipmentType } from './entities/shipment_type.entity';
+import { CreateTypeDto } from '../dtos/create-type.dto';
+import { ShipmentType } from '../entities/shipment-type.entity';
+import { UpdateTypeDto } from '../dtos/update-type.dto';
 
 @Injectable()
 export class ShipmentTypeService {
