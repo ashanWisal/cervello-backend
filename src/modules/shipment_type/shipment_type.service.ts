@@ -44,7 +44,7 @@ export class ShipmentTypeService {
 
   async findOne(id: number) {
     const shipment_type = await this.shipmentTypeRepository
-      .createQueryBuilder('tyshipment_typespe')
+      .createQueryBuilder('shipment_types')
       .leftJoinAndSelect(
         'shipment_types.shipment_category',
         'shipment_category',
