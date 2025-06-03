@@ -14,22 +14,32 @@ import { UserService } from './user.service';
 import { User } from './entities/user.entity';
 import { JwtAuthGuard } from '../auth/gaurds/auth.gaurd';
 import { GetUser } from '@app/shared/decorators/get.user.decorator';
-import { AdminOnly } from '@app/shared/helpers/roles.access';
+import { AdminOnly, Public } from '@app/shared/helpers/roles.access';
+import { RegionService } from './region.service';
 
 @ApiTags('user')
 @Controller('user')
 export class UserController {
-  constructor(private readonly userService: UserService) {}
+  constructor(
+    private readonly userService: UserService,
+    private readonly regionService: RegionService,
+  ) {}
 
-  @AdminOnly()
-  @Get()
-  async findAll(): Promise<User[]> {
-    return this.userService.findAll();
+  @Public()
+  @Get('/get-all-regions')
+  async getAllRegions() {
+    return this.regionService.getAllRegions();
   }
 
   @Get(':id')
   async findOne(@Param('id') id: number): Promise<User> {
     return this.userService.findOne(id);
+  }
+
+  @AdminOnly()
+  @Get()
+  async findAll(): Promise<User[]> {
+    return this.userService.findAll();
   }
 
   @Post()

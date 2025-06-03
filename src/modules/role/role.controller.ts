@@ -12,6 +12,7 @@ import { CreateRoleDto } from './dto/create-role.dto';
 import { UpdateRoleDto } from './dto/update-role.dto';
 import { Role } from './entities/role.entity';
 import { RolesService } from './role.service';
+import { Public } from '@app/shared/helpers/roles.access';
 
 @Controller('roles')
 export class RoleController {
@@ -30,7 +31,8 @@ export class RoleController {
     return this.rolesService.update(id, updateRoleDto);
   }
 
-  @Get()
+  @Public()
+  @Get('get-all-roles')
   async findAll(): Promise<Role[]> {
     return this.rolesService.findAll();
   }
