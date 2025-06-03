@@ -8,9 +8,13 @@ import { Repository } from 'typeorm';
 import { CreateCategoryDto } from '../dtos/create-category.dto';
 import { ShipmentCategory } from '../entities/shipment-category.entity';
 import { UpdateCategoryDto } from '../dtos/update-category.dto';
+import { TableAlias } from '@app/database/enums/table-alias.enum';
 
 @Injectable()
 export class ShipmentCategoryService {
+  private readonly categoryAlias = TableAlias.SHIPMENT_CATEGORY;
+  private readonly typeAlias = TableAlias.SHIPMENT_TYPE;
+
   constructor(
     @InjectRepository(ShipmentCategory)
     private shipmentCategoryRepository: Repository<ShipmentCategory>,
@@ -31,22 +35,25 @@ export class ShipmentCategoryService {
     return this.shipmentCategoryRepository.save(shipment_category);
   }
 
-  async findAll() {
-    return await this.shipmentCategoryRepository
-      .createQueryBuilder('shipment_categories')
-      .leftJoinAndSelect('shipment_categories.shipment_types', 'shipment_types')
+  findAll() {
+    return this.shipmentCategoryRepository
+      .createQueryBuilder(this.categoryAlias)
+      .leftJoinAndSelect(`${this.categoryAlias}.shipment_types`, this.typeAlias)
       .getMany();
   }
 
   async findOne(id: number) {
-    const shipment_category = await this.shipmentCategoryRepository
-      .createQueryBuilder('shipment_categories')
-      .leftJoinAndSelect('shipment_categories.shipment_types', 'shipment_types')
-      .where('shipment_categories.id = :id', { id })
+    const category = await this.shipmentCategoryRepository
+      .createQueryBuilder(this.categoryAlias)
+      .leftJoinAndSelect(`${this.categoryAlias}.shipment_types`, this.typeAlias)
+      .where(`${this.categoryAlias}.id = :id`, { id })
       .getOne();
-    if (!shipment_category)
+
+    if (!category) {
       throw new NotFoundException('Shipment category not found');
-    return shipment_category;
+    }
+
+    return category;
   }
 
   async update(id: number, updateCategoryDto: UpdateCategoryDto) {
@@ -60,10 +67,10 @@ export class ShipmentCategoryService {
     return this.shipmentCategoryRepository.remove(shipment_category);
   }
 
-  async getCategory(name: string): Promise<ShipmentCategory | null> {
-    return await this.shipmentCategoryRepository
-      .createQueryBuilder('shipment_categories')
-      .where('shipment_categories.name = :name', { name })
+  getCategory(name: string) {
+    return this.shipmentCategoryRepository
+      .createQueryBuilder(this.categoryAlias)
+      .where(`${this.categoryAlias}.name = :name`, { name })
       .getOne();
   }
 

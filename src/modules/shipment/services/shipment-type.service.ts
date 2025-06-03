@@ -9,9 +9,13 @@ import { Repository } from 'typeorm';
 import { CreateTypeDto } from '../dtos/create-type.dto';
 import { ShipmentType } from '../entities/shipment-type.entity';
 import { UpdateTypeDto } from '../dtos/update-type.dto';
+import { TableAlias } from '@app/database/enums/table-alias.enum';
 
 @Injectable()
 export class ShipmentTypeService {
+  private readonly typeAlias = TableAlias.SHIPMENT_TYPE;
+  private readonly categoryAlias = TableAlias.SHIPMENT_CATEGORY;
+
   constructor(
     @InjectRepository(ShipmentType)
     private shipmentTypeRepository: Repository<ShipmentType>,
@@ -32,27 +36,31 @@ export class ShipmentTypeService {
     return this.shipmentTypeRepository.save(shipment_type);
   }
 
-  async findAll() {
-    return await this.shipmentTypeRepository
-      .createQueryBuilder('shipment_types')
+  findAll() {
+    return this.shipmentTypeRepository
+      .createQueryBuilder(this.typeAlias)
       .leftJoinAndSelect(
-        'shipment_types.shipment_category',
-        'shipment_category',
+        `${this.typeAlias}.shipment_category`,
+        this.categoryAlias,
       )
       .getMany();
   }
 
   async findOne(id: number) {
-    const shipment_type = await this.shipmentTypeRepository
-      .createQueryBuilder('shipment_types')
+    const shipmentType = await this.shipmentTypeRepository
+      .createQueryBuilder(this.typeAlias)
       .leftJoinAndSelect(
-        'shipment_types.shipment_category',
-        'shipment_category',
+        `${this.typeAlias}.shipment_category`,
+        this.categoryAlias,
       )
-      .where('shipment_types.id = :id', { id })
+      .where(`${this.typeAlias}.id = :id`, { id })
       .getOne();
-    if (!shipment_type) throw new NotFoundException('Shipment type not found');
-    return shipment_type;
+
+    if (!shipmentType) {
+      throw new NotFoundException('Shipment type not found');
+    }
+
+    return shipmentType;
   }
 
   async update(id: number, updateTypeDto: UpdateTypeDto) {
@@ -66,10 +74,10 @@ export class ShipmentTypeService {
     return this.shipmentTypeRepository.remove(shipment_type);
   }
 
-  async getType(name: string): Promise<ShipmentType | null> {
-    return await this.shipmentTypeRepository
-      .createQueryBuilder('shipment_types')
-      .where('shipment_types.name = :name', { name })
+  getType(name: string) {
+    return this.shipmentTypeRepository
+      .createQueryBuilder(this.typeAlias)
+      .where(`${this.typeAlias}.name = :name`, { name })
       .getOne();
   }
 
