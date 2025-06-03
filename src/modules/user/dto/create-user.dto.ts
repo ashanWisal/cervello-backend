@@ -79,7 +79,6 @@ export class CreateUserDto {
     description: 'The country where the user resides.',
     example: 'United States',
   })
-  @IsString()
   country: string;
 
   @ApiProperty({
