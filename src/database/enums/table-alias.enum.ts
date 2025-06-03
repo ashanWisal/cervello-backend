@@ -19,7 +19,7 @@ export enum TableAlias {
   SHIPMENT = 'shipments',
   SHIPMENT_CATEGORY = 'shipment_categories',
   SHIPMENT_TYPE = 'shipment_types',
-  PACKAGES = 'packages',
+  PACKAGE = 'packages',
   SHIPMENT_ORDER = 'shipment_orders',
   TRUCK = 'trucks',
   INVOICE = 'invoices',

@@ -1,8 +1,8 @@
+import { hashPassword } from '@app/modules/auth/helpers/password.helper';
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { User } from './entities/user.entity';
-import { hashPassword } from '@app/modules/auth/helpers/password.helper';
 
 import * as bcrypt from 'bcrypt';
 

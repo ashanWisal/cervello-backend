@@ -9,8 +9,8 @@ import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { DriverModule } from './modules/driver/driver.module';
 import { JobModule } from './modules/job/job.module';
-import { ShipmentModule } from './modules/shipment/shipment.module';
 import { Module, OnModuleInit } from '@nestjs/common';
+import { ShipmentModule } from './modules/shipment/shipment.module';
 
 @Module({
   imports: [

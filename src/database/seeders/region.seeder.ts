@@ -22,9 +22,6 @@ export async function seedRegions(dataSource: DataSource) {
     });
     if (!exists) {
       await regionRepository.save(region);
-      console.log(`Region "${region.name}" seeded`);
-    } else {
-      console.log(`Region "${region.name}" already exists`);
     }
   }
 }

@@ -1,0 +1,18 @@
+// src/database/seeders/category.seeder.ts
+import { ShipmentCategory } from '@app/modules/shipment/entities/shipment-category.entity';
+import { DataSource } from 'typeorm';
+
+export async function seedShipmentCategories(dataSource: DataSource) {
+  const shipmentCategoryRepository = dataSource.getRepository(ShipmentCategory);
+
+  const shipment_categories = [{ name: 'International' }];
+
+  for (const shipment_category of shipment_categories) {
+    const exists = await shipmentCategoryRepository.findOne({
+      where: { name: shipment_category.name },
+    });
+    if (!exists) {
+      await shipmentCategoryRepository.save(shipment_category);
+    }
+  }
+}

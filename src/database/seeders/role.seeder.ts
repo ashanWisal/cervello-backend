@@ -13,9 +13,6 @@ export const seedRoles = async (dataSource: DataSource) => {
 
     if (!exists) {
       await roleRepository.save({ name: roleName });
-      console.log(`Role "${roleName}" seeded`);
-    } else {
-      console.log(`Role "${roleName}" already exists`);
     }
   }
 };
