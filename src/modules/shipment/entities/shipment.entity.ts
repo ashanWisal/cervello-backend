@@ -7,8 +7,9 @@ import {
 } from 'typeorm';
 import { NegotiationEnum } from '../enums/negotiation.enum';
 import { RegionEntity } from '@app/modules/user/entities/region.entity';
+import { TableAlias } from '@app/database/enums/table-alias.enum';
 
-@Entity('shipments')
+@Entity(TableAlias.SHIPMENT)
 export class Shipment {
   @PrimaryGeneratedColumn()
   id: number;
