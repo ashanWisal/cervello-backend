@@ -9,8 +9,14 @@ import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { DriverModule } from './modules/driver/driver.module';
 import { JobModule } from './modules/job/job.module';
-import { Module, OnModuleInit } from '@nestjs/common';
+import {
+  MiddlewareConsumer,
+  Module,
+  OnModuleInit,
+  RequestMethod,
+} from '@nestjs/common';
 import { ShipmentModule } from './modules/shipment/shipment.module';
+import { AuthMiddleware } from './shared/middlewares/auth.middleware';
 
 @Module({
   imports: [
@@ -45,15 +51,15 @@ export class AppModule implements OnModuleInit {
 
   onModuleInit() {}
 
-  // configure(consumer: MiddlewareConsumer) {
-  // consumer
-  //   .apply(AuthMiddleware)
-  //   .exclude(
-  //     { path: 'auth', method: RequestMethod.POST },
-  //     { path: 'auth', method: RequestMethod.GET },
-  //     'auth/login',
-  //     'auth/signup',
-  //   )
-  //   .forRoutes('*');
-  // }
+  configure(consumer: MiddlewareConsumer) {
+    consumer
+      .apply(AuthMiddleware)
+      .exclude(
+        { path: 'auth', method: RequestMethod.POST },
+        { path: 'auth', method: RequestMethod.GET },
+        'auth/login',
+        'auth/signup',
+      )
+      .forRoutes('*');
+  }
 }
