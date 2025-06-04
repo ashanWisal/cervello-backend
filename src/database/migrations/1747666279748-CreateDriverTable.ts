@@ -178,7 +178,7 @@ export class CreateDriverTable1747666279748 implements MigrationInterface {
   }
 
   public async down(queryRunner: QueryRunner): Promise<void> {
-    const table = await queryRunner.getTable('quote_manager');
+    const table = await queryRunner.getTable(this.tableName);
     if (table) {
       for (const foreignKey of table.foreignKeys?.filter((fk) =>
         ['user_id', 'approved_by_id'].includes(fk.name),

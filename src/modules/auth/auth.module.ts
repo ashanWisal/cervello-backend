@@ -13,11 +13,13 @@ import { AuthService } from './auth.service';
 import { UserModule } from '../user/user.module';
 import { JwtStrategy } from '@app/shared/strategies/jwt.strategy';
 import { PassportModule } from '@nestjs/passport';
-// import { SessionSerializer } from './serializer/session.serializer';
+import { OtpModule } from '../otp/otp.module';
+import { MailerUtil } from '@app/shared/helpers/mailer.util';
 
 @Module({
   imports: [
     UserModule,
+    OtpModule,
     PassportModule.register({ defaultStrategy: 'jwt' }),
     JwtModule.registerAsync({
       imports: [ConfigModule],
@@ -29,11 +31,7 @@ import { PassportModule } from '@nestjs/passport';
     }),
   ],
   controllers: [AuthController],
-  providers: [
-    AuthService,
-    JwtStrategy,
-    // SessionSerializer
-  ],
+  providers: [AuthService, JwtStrategy, MailerUtil],
 })
 export class AuthModule implements NestModule {
   configure() {

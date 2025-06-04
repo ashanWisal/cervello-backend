@@ -69,7 +69,7 @@ export class CreateJobApplicationsTable1747737661064
   }
 
   public async down(queryRunner: QueryRunner): Promise<void> {
-    const table = await queryRunner.getTable('quote_manager');
+    const table = await queryRunner.getTable(this.tableName);
     if (table) {
       for (const foreignKey of table.foreignKeys?.filter((fk) =>
         ['user_id'].includes(fk.name),

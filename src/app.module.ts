@@ -3,18 +3,19 @@ import { CustomerModule } from '@modules/customer/customer.module';
 import { DocumentModule } from '@modules/document/document.module';
 import { RoleModule } from '@modules/role/role.module';
 import { UserModule } from '@modules/user/user.module';
-import { ConfigModule, ConfigService } from '@nestjs/config';
-import { TypeOrmModule } from '@nestjs/typeorm';
-import { AppController } from './app.controller';
-import { AppService } from './app.service';
-import { DriverModule } from './modules/driver/driver.module';
-import { JobModule } from './modules/job/job.module';
 import {
   MiddlewareConsumer,
   Module,
   OnModuleInit,
   RequestMethod,
 } from '@nestjs/common';
+import { ConfigModule, ConfigService } from '@nestjs/config';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { AppController } from './app.controller';
+import { AppService } from './app.service';
+import { DriverModule } from './modules/driver/driver.module';
+import { JobModule } from './modules/job/job.module';
+import { OtpModule } from './modules/otp/otp.module';
 import { ShipmentModule } from './modules/shipment/shipment.module';
 import { AuthMiddleware } from './shared/middlewares/auth.middleware';
 
@@ -42,6 +43,7 @@ import { AuthMiddleware } from './shared/middlewares/auth.middleware';
     DriverModule,
     JobModule,
     ShipmentModule,
+    OtpModule,
   ],
   controllers: [AppController],
   providers: [AppService],

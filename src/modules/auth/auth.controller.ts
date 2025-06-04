@@ -3,11 +3,17 @@ import { ApiTags } from '@nestjs/swagger';
 import { CreateUserDto } from '../user/dto/create-user.dto';
 import { Public } from '@app/shared/helpers/roles.access';
 import { AuthService } from './auth.service';
+import { ValidateOtpDto } from '../otp/dtos/validate-otp.dto';
+import { OtpService } from '../otp/otp.service';
+import { OtpTypeEnum } from '@app/shared/enums/otp-type.enum';
 
 @ApiTags('auth')
 @Controller('auth')
 export class AuthController {
-  constructor(private readonly authService: AuthService) {}
+  constructor(
+    private readonly authService: AuthService,
+    private readonly otpService: OtpService,
+  ) {}
 
   @Public()
   @Post('login')
@@ -21,6 +27,22 @@ export class AuthController {
   @Post('signup')
   async signup(@Body() signupDto: CreateUserDto) {
     return this.authService.register(signupDto);
+  }
+
+  @Public()
+  @Post('activate-account')
+  async validateOtp(@Body() body: ValidateOtpDto) {
+    const { code, type, email, userId } = body;
+    return this.authService.activateAccount(code, type, email, userId);
+  }
+
+  @Public()
+  @Post('resend-activation-code')
+  async resendActivationCode(
+    @Body() body: { email: string; type: OtpTypeEnum; userId?: number },
+  ) {
+    const { email, type, userId } = body;
+    return this.authService.resendActivationCode(email, type, userId);
   }
 
   @Public()

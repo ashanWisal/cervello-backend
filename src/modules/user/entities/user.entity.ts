@@ -61,6 +61,9 @@ export class User {
   @DeleteDateColumn({ name: 'deleted_at' })
   deleted_at: Date;
 
+  @Column({ default: false })
+  is_verified: boolean;
+
   @ManyToOne(() => Role, (role) => role.users, { eager: true })
   @JoinColumn({ name: 'role_id' })
   role: Role;
