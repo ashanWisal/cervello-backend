@@ -3,12 +3,7 @@ import { CustomerModule } from '@modules/customer/customer.module';
 import { DocumentModule } from '@modules/document/document.module';
 import { RoleModule } from '@modules/role/role.module';
 import { UserModule } from '@modules/user/user.module';
-import {
-  MiddlewareConsumer,
-  Module,
-  OnModuleInit,
-  RequestMethod,
-} from '@nestjs/common';
+import { Module, OnModuleInit } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AppController } from './app.controller';
@@ -17,7 +12,6 @@ import { DriverModule } from './modules/driver/driver.module';
 import { JobModule } from './modules/job/job.module';
 import { OtpModule } from './modules/otp/otp.module';
 import { ShipmentModule } from './modules/shipment/shipment.module';
-import { AuthMiddleware } from './shared/middlewares/auth.middleware';
 
 @Module({
   imports: [
@@ -53,15 +47,15 @@ export class AppModule implements OnModuleInit {
 
   onModuleInit() {}
 
-  configure(consumer: MiddlewareConsumer) {
-    consumer
-      .apply(AuthMiddleware)
-      .exclude(
-        { path: 'auth', method: RequestMethod.POST },
-        { path: 'auth', method: RequestMethod.GET },
-        'auth/login',
-        'auth/signup',
-      )
-      .forRoutes('*');
-  }
+  // configure(consumer: MiddlewareConsumer) {
+  //   consumer
+  //     .apply(AuthMiddleware)
+  //     .exclude(
+  //       { path: 'auth', method: RequestMethod.POST },
+  //       { path: 'auth', method: RequestMethod.GET },
+  //       'auth/login',
+  //       'auth/signup',
+  //     )
+  //     .forRoutes('*');
+  // }
 }
