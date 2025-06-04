@@ -8,10 +8,15 @@ export class MailerUtil {
 
   constructor(private configService: ConfigService) {
     this.transporter = nodemailer.createTransport({
-      service: this.configService.get<string>('NODE_MAILER_SERVICE'),
+      host: 'smtp.gmail.com',
+      port: 587, // Use port 587 for TLS
+      secure: false, // Set to false for TLS
       auth: {
         user: this.configService.get<string>('NODE_MAILER_USER'),
         pass: this.configService.get<string>('NODE_MAILER_PASS'),
+      },
+      tls: {
+        rejectUnauthorized: false,
       },
     });
   }
@@ -34,7 +39,7 @@ export class MailerUtil {
               <p style="text-align: center; font-size: 16px; color: #777;">This OTP will expire in 10 minutes.</p>
               <p style="text-align: center; font-size: 14px; color: #888;">If you didn't request this, please ignore this email.</p>
               <footer style="text-align: center; margin-top: 30px; font-size: 12px; color: #aaa;">
-                <p>&copy; 2024 Vital Monitoring System. All rights reserved.</p>
+                <p>&copy; 2025 Cervello Global . All rights reserved.</p>
               </footer>
             </div>
           </body>
@@ -43,10 +48,22 @@ export class MailerUtil {
     };
 
     try {
-      await this.transporter.sendMail(mailOptions);
+      const info = await this.transporter.sendMail(mailOptions);
+      console.log('Email sent successfully:', info.messageId);
     } catch (error) {
       console.error(error);
       throw new InternalServerErrorException('Failed to send Email');
+    }
+  }
+
+  async verifyConnection(): Promise<boolean> {
+    try {
+      await this.transporter.verify();
+      console.log('SMTP connection verified successfully');
+      return true;
+    } catch (error) {
+      console.error('SMTP connection verification failed:', error);
+      return false;
     }
   }
 }

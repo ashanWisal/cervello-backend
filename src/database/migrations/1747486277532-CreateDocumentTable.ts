@@ -79,7 +79,7 @@ export class CreateDocumentTable1747486277532 implements MigrationInterface {
   }
 
   public async down(queryRunner: QueryRunner): Promise<void> {
-    const table = await queryRunner.getTable('documents');
+    const table = await queryRunner.getTable(this.tableName);
     if (table) {
       for (const foreignKey of table.foreignKeys?.filter((fk) =>
         ['role_id', 'region_id'].includes(fk.name),

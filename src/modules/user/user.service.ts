@@ -76,6 +76,19 @@ export class UserService {
     }
   }
 
+  async activateUser(id: number): Promise<User> {
+    try {
+      const user = await this.findOne(id);
+      if (!user) {
+        throw new Error('User not found');
+      }
+      user.is_verified = true;
+      return await this.userRepository.save(user);
+    } catch (error) {
+      throw new Error('Failed to activate user' + error);
+    }
+  }
+
   async update(id: number, userData: Partial<User>): Promise<User> {
     try {
       const existingUser = await this.findOne(id);

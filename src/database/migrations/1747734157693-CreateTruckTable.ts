@@ -118,7 +118,7 @@ export class CreateTruckTable1747734157693 implements MigrationInterface {
   }
 
   public async down(queryRunner: QueryRunner): Promise<void> {
-    const table = await queryRunner.getTable('quote_manager');
+    const table = await queryRunner.getTable(this.tableName);
     if (table) {
       for (const foreignKey of table.foreignKeys?.filter((fk) =>
         ['created_by', 'updated_by', 'assigned_driver_id'].includes(fk.name),

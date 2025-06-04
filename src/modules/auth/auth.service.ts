@@ -3,12 +3,18 @@ import { JwtService } from '@nestjs/jwt';
 import { UserService } from '../user/user.service';
 import { comparePassword } from './helpers/password.helper';
 import { CreateUserDto } from '../user/dto/create-user.dto';
+import { OtpService } from '../otp/otp.service';
+import { OtpTypeEnum } from '@app/shared/enums/otp-type.enum';
+import { MailerUtil } from '@app/shared/helpers/mailer.util';
+import { OtpEntity } from '../otp/entities/otp.entity';
 
 @Injectable()
 export class AuthService {
   constructor(
     private userService: UserService,
     private jwtService: JwtService,
+    private otpService: OtpService,
+    private emailSender: MailerUtil,
   ) {}
 
   async validateUser(email: string, password: string): Promise<any> {
@@ -36,7 +42,12 @@ export class AuthService {
   async login(email: string, password: string) {
     try {
       const user = await this.validateUser(email, password);
-
+      if (!user) {
+        throw new UnauthorizedException('Invalid credentials');
+      }
+      if (!user.is_verified) {
+        throw new UnauthorizedException('User is not Active!');
+      }
       const payload = {
         ...user,
         role: user.role.name,
@@ -66,14 +77,59 @@ export class AuthService {
       }
 
       const newUser = await this.userService.register(createUserDto);
+      const otpCode = await this.otpService.generateOtp(
+        newUser,
+        OtpTypeEnum.EMAIL_VERIFICATION,
+      );
+      await this.emailSender.sendMail(newUser.email, otpCode.otp_code);
 
-      // Remove password from the returned user object
       const { password: _, ...result } = newUser;
       console.log({ _ });
 
       return result;
     } catch (error) {
       throw new UnauthorizedException(error.message || 'Registration failed');
+    }
+  }
+
+  async activateAccount(
+    code: string,
+    type: OtpTypeEnum,
+    email: string,
+    userId?: number,
+  ): Promise<{ message: string }> {
+    try {
+      const otp: OtpEntity = await this.otpService.validateOtp(
+        code,
+        type,
+        email,
+        userId,
+      );
+      await this.userService.activateUser(otp.id);
+      return { message: 'Account activated successfully' };
+    } catch (error) {
+      throw new UnauthorizedException(error.message || 'Activation failed');
+    }
+  }
+
+  async resendActivationCode(
+    email: string,
+    type: OtpTypeEnum,
+    userId?: number,
+  ) {
+    try {
+      const user = await this.userService.findByEmail(email);
+      if (!user) {
+        throw new UnauthorizedException('User with this email does not exist');
+      }
+      const otp = await this.otpService.resendOtp(email, type, userId);
+      return await this.emailSender.sendMail(user.email, otp.otp_code);
+
+      //  { message: 'Activation code resent successfully' };
+    } catch (error) {
+      throw new UnauthorizedException(
+        error.message || 'Resend activation code failed',
+      );
     }
   }
 
