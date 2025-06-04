@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Shipment } from '../entities/shipment.entity';
 import { Repository } from 'typeorm';
@@ -27,5 +27,23 @@ export class ShipmentService {
         'drop_off_region',
       )
       .getMany();
+  }
+
+  async findOne(id: number) {
+    const shipment = await this.shipmentRepository
+      .createQueryBuilder(this.shipmentAlias)
+      .leftJoinAndSelect(`${this.shipmentAlias}.pickup_region`, 'pickup_region')
+      .leftJoinAndSelect(
+        `${this.shipmentAlias}.drop_off_region`,
+        'drop_off_region',
+      )
+      .where(`${this.shipmentAlias}.id = :id`, { id })
+      .getOne();
+
+    if (!shipment) {
+      throw new NotFoundException('Shipment not found');
+    }
+
+    return shipment;
   }
 }
