@@ -61,6 +61,8 @@ export class JwtAuthGuard extends AuthGuard('jwt') {
   }
 
   handleRequest(err: any, user: any, info: any) {
+    console.log('Handling request in JwtAuthGuard');
+    console.log('Error:', err);
     // Handle authentication errors
     if (err || !user) {
       if (info?.name === 'TokenExpiredError') {

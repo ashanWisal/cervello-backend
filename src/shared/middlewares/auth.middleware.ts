@@ -22,7 +22,7 @@ export class AuthMiddleware implements NestMiddleware {
 
     try {
       const decodedTokenData: any = jwtDecode(req.headers.authorization);
-      if (!decodedTokenData || !decodedTokenData.oid) {
+      if (!decodedTokenData) {
         throw new UnauthorizedException(
           'Token does not contain valid user data',
         );
