@@ -6,14 +6,14 @@ export const Public = () => SetMetadata(IS_PUBLIC_KEY, true);
 
 export const RequireRoles = (...roles: UserRoleEnum[]) =>
   SetMetadata(ROLES_KEY, roles);
-export const SuperAdminOnly = () => RequireRoles(UserRoleEnum.SUPER_ADMIN);
-export const AdminOnly = () =>
+export const SuperAdmin = () => RequireRoles(UserRoleEnum.SUPER_ADMIN);
+export const Admin = () =>
   RequireRoles(UserRoleEnum.SUPER_ADMIN, UserRoleEnum.ADMIN);
-export const CustomerOnly = () => RequireRoles(UserRoleEnum.CUSTOMER);
-export const DriverOnly = () => RequireRoles(UserRoleEnum.DRIVER);
-export const DispatcherOnly = () => RequireRoles(UserRoleEnum.DISPATCHER);
-export const QuoteManagerOnly = () => RequireRoles(UserRoleEnum.QUOTE_MANAGER);
-export const HROnly = () => RequireRoles(UserRoleEnum.HR);
+export const Customer = () => RequireRoles(UserRoleEnum.CUSTOMER);
+export const Driver = () => RequireRoles(UserRoleEnum.DRIVER);
+export const Dispatcher = () => RequireRoles(UserRoleEnum.DISPATCHER);
+export const QuoteManager = () => RequireRoles(UserRoleEnum.QUOTE_MANAGER);
+export const HR = () => RequireRoles(UserRoleEnum.HR);
 
 export const AdminAndManager = () =>
   RequireRoles(

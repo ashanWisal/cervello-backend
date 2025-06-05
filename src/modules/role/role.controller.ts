@@ -12,7 +12,7 @@ import { CreateRoleDto } from './dto/create-role.dto';
 import { UpdateRoleDto } from './dto/update-role.dto';
 import { Role } from './entities/role.entity';
 import { RolesService } from './role.service';
-import { Public } from '@app/shared/helpers/roles.access';
+import { Public } from '@app/shared/decorators/user.access.decorators';
 
 @Controller('roles')
 export class RoleController {
