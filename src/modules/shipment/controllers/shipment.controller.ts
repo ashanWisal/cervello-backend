@@ -1,8 +1,8 @@
 import { Body, Controller, Get, Param, Post, Req } from '@nestjs/common';
-import { ShipmentService } from '../services/shipment.service';
-import { Shipment } from '../entities/shipment.entity';
+import { CustomerOnly } from '@shared/helpers/roles.access';
 import { CreateShipmentDto } from '../dtos/create-shipment.dto';
-import { CustomerOnly } from '@app/shared/helpers/roles.access';
+import { Shipment } from '../entities/shipment.entity';
+import { ShipmentService } from '../services/shipment.service';
 
 @Controller('shipments')
 export class ShipmentController {
@@ -10,24 +10,22 @@ export class ShipmentController {
 
   @Post()
   @CustomerOnly()
-  async create(
-    @Body() createShipmentDto: CreateShipmentDto,
-  ): Promise<Shipment> {
-    console.log('Create Shipment DTO:', createShipmentDto);
-    return this.shipmentService.create(createShipmentDto);
+  async create(@Body() dto: CreateShipmentDto): Promise<Shipment> {
+    console.log('Create Shipment DTO:', dto);
+    return await this.shipmentService.create(dto);
   }
 
   @Get()
-  findAll(@Req() req: any) {
+  async findAll(@Req() req: any) {
     console.log('Request Headers:', req.user);
-    return this.shipmentService.findAll({
+    return await this.shipmentService.findAll({
       region_id: req?.user?.region_id,
       role: req?.user?.role,
     });
   }
 
   @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.shipmentService.findOne(+id);
+  async findOne(@Param('id') id: string) {
+    return await this.shipmentService.findOne(+id);
   }
 }
