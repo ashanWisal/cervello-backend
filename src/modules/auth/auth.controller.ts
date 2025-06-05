@@ -1,7 +1,7 @@
 import { Body, Controller, Post } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { CreateUserDto } from '../user/dto/create-user.dto';
-import { Public } from '@app/shared/decorators/user.access.decorators';
+import { Public } from '@app/shared/decorators/user-access.decorators';
 import { AuthService } from './auth.service';
 import { ValidateOtpDto } from '../otp/dtos/validate-otp.dto';
 import { OtpService } from '../otp/otp.service';
