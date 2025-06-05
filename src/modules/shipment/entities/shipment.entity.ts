@@ -8,6 +8,7 @@ import {
 import { NegotiationEnum } from '../enums/negotiation.enum';
 import { RegionEntity } from '@app/modules/user/entities/region.entity';
 import { TableAlias } from '@app/database/enums/table-alias.enum';
+import { Customer } from '@app/modules/customer/entities/customer.entity';
 
 @Entity(TableAlias.SHIPMENT)
 export class Shipment {
@@ -91,4 +92,11 @@ export class Shipment {
   @ManyToOne(() => RegionEntity, { nullable: true, onDelete: 'CASCADE' })
   @JoinColumn({ name: 'drop_off_country_id' })
   drop_off_region: RegionEntity;
+
+  @ManyToOne(() => Customer, (customer) => customer.shipments, {
+    nullable: false,
+    onDelete: 'CASCADE',
+  })
+  @JoinColumn({ name: 'customer_id' })
+  customer: Customer;
 }

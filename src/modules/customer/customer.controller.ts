@@ -6,18 +6,21 @@ import {
   Body,
   Controller,
   Post,
+  Req,
 } from '@nestjs/common';
 import { CustomerService } from './customer.service';
 import { Customer } from './entities/customer.entity';
 import { CreateCustomerDto } from './dto/create-customer.dto';
+import { CustomerOnly } from '@app/shared/helpers/roles.access';
 
 @Controller('customer')
 export class CustomerController {
   constructor(private readonly customerService: CustomerService) {}
 
   @Post()
-  create(@Body() dto: CreateCustomerDto) {
-    return this.customerService.create(dto);
+  @CustomerOnly()
+  create(@Body() dto: CreateCustomerDto, @Req() req: any) {
+    return this.customerService.create(dto, { user_id: req?.user?.id });
   }
 
   @Get()

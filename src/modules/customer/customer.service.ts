@@ -10,7 +10,10 @@ export class CustomerService {
     @InjectRepository(Customer)
     private readonly customerRepository: Repository<Customer>,
   ) {}
-  async create(createCustomerDto: CreateCustomerDto) {
+  async create(
+    createCustomerDto: CreateCustomerDto,
+    { user_id }: { user_id: number },
+  ) {
     const billingLocation = createCustomerDto.billing_same_as_location
       ? createCustomerDto.location
       : createCustomerDto.billing_location;
@@ -18,7 +21,7 @@ export class CustomerService {
     const customer = this.customerRepository.create({
       ...createCustomerDto,
       billing_location: billingLocation,
-      user_id: { id: createCustomerDto.user_id },
+      user: { id: user_id },
     });
     const savedCustomer = await this.customerRepository.save(customer);
     return savedCustomer;
