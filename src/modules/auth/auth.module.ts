@@ -11,10 +11,10 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
 import { UserModule } from '../user/user.module';
-import { JwtStrategy } from '@app/shared/strategies/jwt.strategy';
+import { JwtStrategy } from '@shared/strategies/jwt.strategy';
 import { PassportModule } from '@nestjs/passport';
 import { OtpModule } from '../otp/otp.module';
-import { MailerUtil } from '@app/shared/helpers/mailer.util';
+import { MailerUtil } from '@shared/helpers/mailer.util';
 
 @Module({
   imports: [

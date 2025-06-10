@@ -1,4 +1,4 @@
-import { Public } from '@app/shared/helpers/roles.access';
+import { Public } from '@shared/helpers/roles.access';
 import { Body, Controller, Post } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { OtpService } from './otp.service';

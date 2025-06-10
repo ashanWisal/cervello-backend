@@ -1,4 +1,4 @@
-import { TableAlias } from '@app/database/enums/table-alias.enum';
+import { TableAlias } from '@database/enums/table-alias.enum';
 import { UserRoleEnum } from '@modules/user/enums/user-roles.enum';
 import {
   BadRequestException,

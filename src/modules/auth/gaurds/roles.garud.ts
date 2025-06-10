@@ -1,4 +1,4 @@
-import { UserRoleEnum } from '@app/modules/user/enums/user-roles.enum';
+import { UserRoleEnum } from '@modules/user/enums/user-roles.enum';
 import { Injectable, CanActivate, ExecutionContext } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 

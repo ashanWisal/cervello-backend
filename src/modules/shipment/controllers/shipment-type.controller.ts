@@ -1,4 +1,3 @@
-// src/shipment/type/type.controller.ts
 import {
   Controller,
   Get,

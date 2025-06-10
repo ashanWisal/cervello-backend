@@ -4,8 +4,8 @@ import { UserService } from '../user/user.service';
 import { comparePassword } from './helpers/password.helper';
 import { CreateUserDto } from '../user/dto/create-user.dto';
 import { OtpService } from '../otp/otp.service';
-import { OtpTypeEnum } from '@app/shared/enums/otp-type.enum';
-import { MailerUtil } from '@app/shared/helpers/mailer.util';
+import { OtpTypeEnum } from '@shared/enums/otp-type.enum';
+import { MailerUtil } from '@shared/helpers/mailer.util';
 import { OtpEntity } from '../otp/entities/otp.entity';
 
 @Injectable()

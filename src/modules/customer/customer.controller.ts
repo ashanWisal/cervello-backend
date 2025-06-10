@@ -6,12 +6,12 @@ import {
   Body,
   Controller,
   Post,
-  Req,
 } from '@nestjs/common';
 import { CustomerService } from './customer.service';
 import { Customer } from './entities/customer.entity';
 import { CreateCustomerDto } from './dto/create-customer.dto';
 import { CustomerOnly } from '@app/shared/helpers/roles.access';
+import { GetUser } from '@app/shared/decorators/get.user.decorator';
 
 @Controller('customer')
 export class CustomerController {
@@ -19,8 +19,8 @@ export class CustomerController {
 
   @Post()
   @CustomerOnly()
-  create(@Body() dto: CreateCustomerDto, @Req() req: any) {
-    return this.customerService.create(dto, { user_id: req?.user?.id });
+  create(@Body() dto: CreateCustomerDto, @GetUser() user: any) {
+    return this.customerService.create(dto, { user_id: user.id });
   }
 
   @Get()

@@ -6,7 +6,7 @@ import {
 } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
 import { Reflector } from '@nestjs/core';
-import { UserRoleEnum } from '@app/modules/user/enums/user-roles.enum';
+import { UserRoleEnum } from '@modules/user/enums/user-roles.enum';
 
 // Metadata keys for reflection
 export const IS_PUBLIC_KEY = 'isPublic';

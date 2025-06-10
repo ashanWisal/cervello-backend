@@ -1,4 +1,3 @@
-// src/shipment/type/type.service.ts
 import {
   BadRequestException,
   Injectable,
@@ -9,7 +8,7 @@ import { Repository } from 'typeorm';
 import { CreateTypeDto } from '../dtos/create-type.dto';
 import { ShipmentType } from '../entities/shipment-type.entity';
 import { UpdateTypeDto } from '../dtos/update-type.dto';
-import { TableAlias } from '@app/database/enums/table-alias.enum';
+import { TableAlias } from '@database/enums/table-alias.enum';
 
 @Injectable()
 export class ShipmentTypeService {

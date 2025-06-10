@@ -1,5 +1,3 @@
-// src/customer/dto/create-customer.dto.ts
-
 import { ApiProperty } from '@nestjs/swagger';
 import {
   IsString,

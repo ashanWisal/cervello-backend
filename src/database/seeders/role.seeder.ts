@@ -1,6 +1,6 @@
 // src/database/seeders/role.seeder.ts
-import { Role } from '@app/modules/role/entities/role.entity';
-import { UserRoleEnum } from '@app/modules/user/enums/user-roles.enum';
+import { Role } from '@modules/role/entities/role.entity';
+import { UserRoleEnum } from '@modules/user/enums/user-roles.enum';
 import { DataSource } from 'typeorm';
 
 export const seedRoles = async (dataSource: DataSource) => {

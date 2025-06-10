@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { OtpController } from './otp.controller';
 import { OtpService } from './otp.service';
-import { OtpUtil } from '@app/shared/helpers/otp.util';
+import { OtpUtil } from '@shared/helpers/otp.util';
 import { OtpEntity } from './entities/otp.entity';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
