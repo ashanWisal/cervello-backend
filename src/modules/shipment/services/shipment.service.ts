@@ -3,20 +3,25 @@ import { UserRoleEnum } from '@modules/user/enums/user-roles.enum';
 import {
   BadRequestException,
   Injectable,
+  Logger,
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, SelectQueryBuilder } from 'typeorm';
 import { CreateShipmentDto } from '../dtos/create-shipment.dto';
 import { Shipment } from '../entities/shipment.entity';
-import { Role } from '@app/modules/role/entities/role.entity';
 import { UpdateShipmentDto } from '../dtos/update-shipment.dto';
+import { PackageService } from './package.service';
+import { FindAllShipmentsDto } from '../dtos/find-all-shipments-dto';
 
 @Injectable()
 export class ShipmentService {
+  private readonly logger = new Logger(ShipmentService.name);
+
   constructor(
     @InjectRepository(Shipment)
     private readonly shipmentRepository: Repository<Shipment>,
+    private readonly packageService: PackageService,
   ) {}
 
   private queryBuilder(): SelectQueryBuilder<Shipment> {
@@ -24,19 +29,28 @@ export class ShipmentService {
   }
 
   async create(dto: CreateShipmentDto): Promise<Shipment> {
+    const { packages, ...shipmentData } = dto;
+
     try {
-      const shipment = this.shipmentRepository.create(dto);
-      return this.shipmentRepository.save(shipment);
+      const shipment = this.shipmentRepository.create(shipmentData);
+      const savedShipment = await this.shipmentRepository.save(shipment);
+
+      if (Array.isArray(packages) && packages.length > 0) {
+        await this.packageService.createPackage(packages, savedShipment.id);
+      }
+
+      return savedShipment;
     } catch (error) {
-      console.log('Error creating shipment:', error);
-      throw new BadRequestException('Error creating shipment');
+      this.logger.error('Failed to create shipment', error.stack);
+      throw new BadRequestException('Error creating shipment and packages');
     }
   }
 
-  async findAll({ region_id, role }: { region_id: number; role: Role }) {
+  async findAll({ region_id, role }: FindAllShipmentsDto) {
     const query = this.queryBuilder()
       .leftJoinAndSelect(`${TableAlias.SHIPMENT}.customer`, 'customer')
-      .leftJoinAndSelect(`customer.user`, 'user');
+      .leftJoinAndSelect(`customer.user`, 'user')
+      .leftJoinAndSelect(`${TableAlias.SHIPMENT}.packages`, 'packages');
 
     if (role.name != UserRoleEnum.SUPER_ADMIN) {
       query.where(`user.region_id = :region_id`, { region_id });
@@ -55,6 +69,7 @@ export class ShipmentService {
         `${TableAlias.SHIPMENT}.drop_off_region`,
         'drop_off_region',
       )
+      .leftJoinAndSelect(`${TableAlias.SHIPMENT}.packages`, 'packages')
       .where(`${TableAlias.SHIPMENT}.id = :id`, { id });
 
     const shipment = await query.getOne();
@@ -70,7 +85,10 @@ export class ShipmentService {
     id: number,
     updateShipmentDto: UpdateShipmentDto,
   ): Promise<Shipment> {
-    const shipment = await this.shipmentRepository.findOne({ where: { id } });
+    const shipment = await this.queryBuilder()
+      .where(`${TableAlias.SHIPMENT}.id = :id`, { id })
+      .getOne();
+
     if (!shipment) {
       throw new NotFoundException(`Shipment with ID ${id} not found`);
     }

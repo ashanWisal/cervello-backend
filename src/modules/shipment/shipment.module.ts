@@ -12,17 +12,34 @@ import { ShipmentCategoryService } from './services/shipment-category.service';
 import { ShipmentType } from './entities/shipment-type.entity';
 import { ShipmentCategory } from './entities/shipment-category.entity';
 import { Shipment } from './entities/shipment.entity';
+import { PackageService } from './services/package.service';
+import { Package } from './entities/package.entity';
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([ShipmentType, ShipmentCategory, Shipment]),
+    TypeOrmModule.forFeature([
+      ShipmentType,
+      ShipmentCategory,
+      Shipment,
+      Package,
+    ]),
   ],
-  providers: [ShipmentService, ShipmentTypeService, ShipmentCategoryService],
+  providers: [
+    ShipmentService,
+    ShipmentTypeService,
+    ShipmentCategoryService,
+    PackageService,
+  ],
   controllers: [
     ShipmentController,
     ShipmentTypeController,
     ShipmentCategoryController,
   ],
-  exports: [ShipmentService, ShipmentTypeService, ShipmentCategoryService],
+  exports: [
+    ShipmentService,
+    ShipmentTypeService,
+    ShipmentCategoryService,
+    PackageService,
+  ],
 })
 export class ShipmentModule {}
