@@ -4,6 +4,7 @@ import { Shipment } from '../entities/shipment.entity';
 import { Repository } from 'typeorm';
 import { CreateShipmentDto } from '../dtos/create-shipment.dto';
 import { TableAlias } from '@app/database/enums/table-alias.enum';
+import { UpdateShipmentDto } from '../dtos/update-shipment.dto';
 
 @Injectable()
 export class ShipmentService {
@@ -45,5 +46,23 @@ export class ShipmentService {
     }
 
     return shipment;
+  }
+
+  async update(
+    id: number,
+    updateShipmentDto: UpdateShipmentDto,
+  ): Promise<Shipment> {
+    const shipment = await this.shipmentRepository.findOne({ where: { id } });
+    if (!shipment) {
+      throw new NotFoundException(`Shipment with ID ${id} not found`);
+    }
+
+    const updated = Object.assign(shipment, updateShipmentDto);
+    return this.shipmentRepository.save(updated);
+  }
+
+  async remove(id: number) {
+    const shipment = await this.findOne(id);
+    return this.shipmentRepository.remove(shipment);
   }
 }
