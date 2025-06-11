@@ -1,8 +1,8 @@
 import { Body, Controller, Get, Param, Post, Req } from '@nestjs/common';
-import { CustomerOnly } from '@shared/helpers/roles.access';
 import { CreateShipmentDto } from '../dtos/create-shipment.dto';
 import { Shipment } from '../entities/shipment.entity';
 import { ShipmentService } from '../services/shipment.service';
+import { CustomerOnly } from '@app/shared/helpers/roles.access';
 
 @Controller('shipments')
 export class ShipmentController {

@@ -10,8 +10,8 @@ import {
 import { CustomerService } from './customer.service';
 import { Customer } from './entities/customer.entity';
 import { CreateCustomerDto } from './dto/create-customer.dto';
-import { CustomerOnly } from '@app/shared/helpers/roles.access';
 import { GetUser } from '@app/shared/decorators/get.user.decorator';
+import { CustomerOnly } from '@app/shared/helpers/roles.access';
 
 @Controller('customer')
 export class CustomerController {
