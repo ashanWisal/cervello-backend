@@ -3,12 +3,14 @@ import {
   Entity,
   JoinColumn,
   ManyToOne,
+  OneToMany,
   PrimaryGeneratedColumn,
 } from 'typeorm';
 import { NegotiationEnum } from '../enums/negotiation.enum';
 import { RegionEntity } from '@app/modules/user/entities/region.entity';
 import { TableAlias } from '@app/database/enums/table-alias.enum';
 import { Customer } from '@app/modules/customer/entities/customer.entity';
+import { Package } from './package.entity';
 
 @Entity(TableAlias.SHIPMENT)
 export class Shipment {
@@ -99,4 +101,7 @@ export class Shipment {
   })
   @JoinColumn({ name: 'customer_id' })
   customer: Customer;
+
+  @OneToMany(() => Package, (pkg) => pkg.shipment)
+  packages: Package[];
 }

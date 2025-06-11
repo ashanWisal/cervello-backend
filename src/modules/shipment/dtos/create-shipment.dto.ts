@@ -4,8 +4,11 @@ import {
   IsNumber,
   IsOptional,
   IsString,
+  ValidateNested,
 } from 'class-validator';
 import { NegotiationEnum } from '../enums/negotiation.enum';
+import { Type } from 'class-transformer';
+import { CreatePackageDto } from './create-package.dto';
 
 export class CreateShipmentDto {
   @IsNumber()
@@ -79,4 +82,9 @@ export class CreateShipmentDto {
   @IsOptional()
   @IsNumber()
   shipment_order_id?: number;
+
+  @ValidateNested({ each: true })
+  @Type(() => CreatePackageDto)
+  @IsOptional()
+  packages?: CreatePackageDto[];
 }
