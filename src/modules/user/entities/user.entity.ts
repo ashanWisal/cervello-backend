@@ -7,10 +7,12 @@ import {
   Entity,
   JoinColumn,
   ManyToOne,
+  OneToOne,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
 import { RegionEntity } from './region.entity';
+import { Customer } from '@app/modules/customer/entities/customer.entity';
 
 @Entity(TableAlias.USER)
 export class User {
@@ -71,4 +73,7 @@ export class User {
   @ManyToOne(() => RegionEntity, (region) => region.users)
   @JoinColumn({ name: 'region_id' })
   region: RegionEntity;
+
+  @OneToOne(() => Customer, (customer) => customer.user)
+  customer: Customer;
 }

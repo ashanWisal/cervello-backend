@@ -1,5 +1,5 @@
-import { TableAlias } from '@app/database/enums/table-alias.enum';
-import { User } from '@app/modules/user/entities/user.entity';
+import { TableAlias } from '@database/enums/table-alias.enum';
+import { User } from '@modules/user/entities/user.entity';
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, SelectQueryBuilder } from 'typeorm';

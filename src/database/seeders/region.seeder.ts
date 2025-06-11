@@ -1,5 +1,5 @@
 // src/database/seeders/permission.seeder.ts
-import { RegionEntity } from '@app/modules/user/entities/region.entity';
+import { RegionEntity } from '@modules/user/entities/region.entity';
 import { DataSource } from 'typeorm';
 
 export async function seedRegions(dataSource: DataSource) {

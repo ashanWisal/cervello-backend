@@ -1,4 +1,4 @@
-import { hashPassword } from '@app/modules/auth/helpers/password.helper';
+import { hashPassword } from '@modules/auth/helpers/password.helper';
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';

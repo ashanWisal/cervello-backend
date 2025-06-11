@@ -3,9 +3,9 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { User } from '../user/entities/user.entity';
-import { OtpTypeEnum } from '@app/shared/enums/otp-type.enum';
+import { OtpTypeEnum } from '@shared/enums/otp-type.enum';
 import { OtpEntity } from './entities/otp.entity';
-import { OtpUtil } from '@app/shared/helpers/otp.util';
+import { OtpUtil } from '@shared/helpers/otp.util';
 
 @Injectable()
 export class OtpService {

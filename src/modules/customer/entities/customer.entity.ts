@@ -1,4 +1,6 @@
 // src/customer/entities/customer.entity.ts
+import { TableAlias } from '@app/database/enums/table-alias.enum';
+import { Shipment } from '@app/modules/shipment/entities/shipment.entity';
 import { User } from '@app/modules/user/entities/user.entity';
 import {
   Entity,
@@ -6,16 +8,13 @@ import {
   Column,
   JoinColumn,
   OneToOne,
+  OneToMany,
 } from 'typeorm';
 
-@Entity()
+@Entity(TableAlias.CUSTOMER)
 export class Customer {
   @PrimaryGeneratedColumn()
   id: number;
-
-  @OneToOne(() => User, (user) => user.id)
-  @JoinColumn()
-  user_id: User;
 
   @Column()
   usdot: string;
@@ -48,9 +47,6 @@ export class Customer {
   website: string;
 
   @Column()
-  password: string;
-
-  @Column()
   location: string;
 
   @Column({ default: false })
@@ -58,4 +54,15 @@ export class Customer {
 
   @Column({ nullable: true })
   billing_location: string;
+
+  @OneToMany(() => Shipment, (shipment) => shipment.customer)
+  shipments: Shipment[];
+
+  @OneToOne(() => User, (user) => user.customer, {
+    cascade: true,
+    onDelete: 'CASCADE',
+    eager: false,
+  })
+  @JoinColumn({ name: 'user_id' })
+  user: User;
 }

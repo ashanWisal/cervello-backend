@@ -1,4 +1,3 @@
-// src/customer/entities/customer.entity.ts
 import { ShipmentType } from '@app/modules/shipment/entities/shipment-type.entity';
 import { Entity, PrimaryGeneratedColumn, Column, OneToMany } from 'typeorm';
 

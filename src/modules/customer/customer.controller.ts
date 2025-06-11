@@ -10,14 +10,18 @@ import {
 import { CustomerService } from './customer.service';
 import { Customer } from './entities/customer.entity';
 import { CreateCustomerDto } from './dto/create-customer.dto';
+import { GetUser } from '@app/shared/decorators/get.user.decorator';
+import { CustomerOnly } from '@app/shared/helpers/roles.access';
+import { User } from '../user/entities/user.entity';
 
 @Controller('customer')
 export class CustomerController {
   constructor(private readonly customerService: CustomerService) {}
 
   @Post()
-  create(@Body() dto: CreateCustomerDto) {
-    return this.customerService.create(dto);
+  @CustomerOnly()
+  create(@Body() dto: CreateCustomerDto, @GetUser() user: User) {
+    return this.customerService.create(dto, { user_id: user.id });
   }
 
   @Get()

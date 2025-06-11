@@ -1,6 +1,6 @@
 import { SetMetadata } from '@nestjs/common';
-import { UserRoleEnum } from '@app/modules/user/enums/user-roles.enum';
-import { IS_PUBLIC_KEY, ROLES_KEY } from '@app/modules/auth/gaurds/auth.gaurd';
+import { UserRoleEnum } from '@modules/user/enums/user-roles.enum';
+import { IS_PUBLIC_KEY, ROLES_KEY } from '@modules/auth/gaurds/auth.gaurd';
 
 export const Public = () => SetMetadata(IS_PUBLIC_KEY, true);
 

@@ -1,4 +1,3 @@
-// create-role.dto.ts
 import { IsString, IsNotEmpty, IsArray, ArrayNotEmpty } from 'class-validator';
 
 export class CreateRoleDto {

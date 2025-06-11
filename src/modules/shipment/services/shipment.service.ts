@@ -1,44 +1,62 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { TableAlias } from '@database/enums/table-alias.enum';
+import { UserRoleEnum } from '@modules/user/enums/user-roles.enum';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Shipment } from '../entities/shipment.entity';
-import { Repository } from 'typeorm';
+import { Repository, SelectQueryBuilder } from 'typeorm';
 import { CreateShipmentDto } from '../dtos/create-shipment.dto';
-import { TableAlias } from '@app/database/enums/table-alias.enum';
+import { Shipment } from '../entities/shipment.entity';
+import { Role } from '@app/modules/role/entities/role.entity';
 
 @Injectable()
 export class ShipmentService {
-  private readonly shipmentAlias = TableAlias.SHIPMENT;
   constructor(
     @InjectRepository(Shipment)
     private readonly shipmentRepository: Repository<Shipment>,
   ) {}
 
-  async create(createShipmentDto: CreateShipmentDto): Promise<Shipment> {
-    const shipment = this.shipmentRepository.create(createShipmentDto);
-    return this.shipmentRepository.save(shipment);
+  private queryBuilder(): SelectQueryBuilder<Shipment> {
+    return this.shipmentRepository.createQueryBuilder(TableAlias.SHIPMENT);
   }
 
-  findAll() {
-    return this.shipmentRepository
-      .createQueryBuilder(this.shipmentAlias)
-      .leftJoinAndSelect(`${this.shipmentAlias}.pickup_region`, 'pickup_region')
-      .leftJoinAndSelect(
-        `${this.shipmentAlias}.drop_off_region`,
-        'drop_off_region',
-      )
-      .getMany();
+  async create(dto: CreateShipmentDto): Promise<Shipment> {
+    try {
+      const shipment = this.shipmentRepository.create(dto);
+      return this.shipmentRepository.save(shipment);
+    } catch (error) {
+      console.log('Error creating shipment:', error);
+      throw new BadRequestException('Error creating shipment');
+    }
   }
 
-  async findOne(id: number) {
-    const shipment = await this.shipmentRepository
-      .createQueryBuilder(this.shipmentAlias)
-      .leftJoinAndSelect(`${this.shipmentAlias}.pickup_region`, 'pickup_region')
+  async findAll({ region_id, role }: { region_id: number; role: Role }) {
+    const query = this.queryBuilder()
+      .leftJoinAndSelect(`${TableAlias.SHIPMENT}.customer`, 'customer')
+      .leftJoinAndSelect(`customer.user`, 'user');
+
+    if (role.name != UserRoleEnum.SUPER_ADMIN) {
+      query.where(`user.region_id = :region_id`, { region_id });
+    }
+
+    return await query.getMany();
+  }
+
+  async findOne(id: number): Promise<Shipment> {
+    const query = this.queryBuilder()
       .leftJoinAndSelect(
-        `${this.shipmentAlias}.drop_off_region`,
+        `${TableAlias.SHIPMENT}.pickup_region`,
+        'pickup_region',
+      )
+      .leftJoinAndSelect(
+        `${TableAlias.SHIPMENT}.drop_off_region`,
         'drop_off_region',
       )
-      .where(`${this.shipmentAlias}.id = :id`, { id })
-      .getOne();
+      .where(`${TableAlias.SHIPMENT}.id = :id`, { id });
+
+    const shipment = await query.getOne();
 
     if (!shipment) {
       throw new NotFoundException('Shipment not found');
