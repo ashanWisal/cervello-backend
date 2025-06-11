@@ -1,8 +1,10 @@
-import { Body, Controller, Get, Param, Post, Req } from '@nestjs/common';
+import { Body, Controller, Get, Param, Post } from '@nestjs/common';
 import { CreateShipmentDto } from '../dtos/create-shipment.dto';
 import { Shipment } from '../entities/shipment.entity';
 import { ShipmentService } from '../services/shipment.service';
 import { CustomerOnly } from '@app/shared/helpers/roles.access';
+import { GetUser } from '@app/shared/decorators/get.user.decorator';
+import { User } from '@app/modules/user/entities/user.entity';
 
 @Controller('shipments')
 export class ShipmentController {
@@ -16,11 +18,10 @@ export class ShipmentController {
   }
 
   @Get()
-  async findAll(@Req() req: any) {
-    console.log('Request Headers:', req.user);
+  async findAll(@GetUser() user: User) {
     return await this.shipmentService.findAll({
-      region_id: req?.user?.region_id,
-      role: req?.user?.role,
+      region_id: user?.region_id,
+      role: user?.role,
     });
   }
 

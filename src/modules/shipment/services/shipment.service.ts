@@ -9,6 +9,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, SelectQueryBuilder } from 'typeorm';
 import { CreateShipmentDto } from '../dtos/create-shipment.dto';
 import { Shipment } from '../entities/shipment.entity';
+import { Role } from '@app/modules/role/entities/role.entity';
 
 @Injectable()
 export class ShipmentService {
@@ -31,20 +32,12 @@ export class ShipmentService {
     }
   }
 
-  async findAll({
-    region_id,
-    role,
-  }: {
-    region_id: number;
-    role: UserRoleEnum;
-  }) {
-    console.log('Role:', region_id, role);
+  async findAll({ region_id, role }: { region_id: number; role: Role }) {
     const query = this.queryBuilder()
       .leftJoinAndSelect(`${TableAlias.SHIPMENT}.customer`, 'customer')
       .leftJoinAndSelect(`customer.user`, 'user');
 
-    if (role != UserRoleEnum.SUPER_ADMIN) {
-      console.log('Region ID:', region_id);
+    if (role.name != UserRoleEnum.SUPER_ADMIN) {
       query.where(`user.region_id = :region_id`, { region_id });
     }
 
