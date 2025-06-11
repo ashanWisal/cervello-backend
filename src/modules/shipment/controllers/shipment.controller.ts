@@ -1,10 +1,19 @@
-import { Body, Controller, Get, Param, Post } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Post,
+  Put,
+} from '@nestjs/common';
 import { CreateShipmentDto } from '../dtos/create-shipment.dto';
 import { Shipment } from '../entities/shipment.entity';
 import { ShipmentService } from '../services/shipment.service';
 import { CustomerOnly } from '@app/shared/helpers/roles.access';
 import { GetUser } from '@app/shared/decorators/get.user.decorator';
 import { User } from '@app/modules/user/entities/user.entity';
+import { UpdateShipmentDto } from '../dtos/update-shipment.dto';
 
 @Controller('shipments')
 export class ShipmentController {
@@ -28,5 +37,18 @@ export class ShipmentController {
   @Get(':id')
   async findOne(@Param('id') id: string) {
     return await this.shipmentService.findOne(+id);
+  }
+
+  @Put(':id')
+  async update(
+    @Param('id') id: string,
+    @Body() updateShipmentDto: UpdateShipmentDto,
+  ): Promise<Shipment> {
+    return this.shipmentService.update(+id, updateShipmentDto);
+  }
+
+  @Delete(':id')
+  remove(@Param('id') id: string) {
+    return this.shipmentService.remove(+id);
   }
 }
