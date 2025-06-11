@@ -1,4 +1,4 @@
-import { OtpTypeEnum } from '@app/shared/enums/otp-type.enum';
+import { OtpTypeEnum } from '@shared/enums/otp-type.enum';
 import { ApiProperty } from '@nestjs/swagger';
 import {
   IsEmail,

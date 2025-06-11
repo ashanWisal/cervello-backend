@@ -1,5 +1,5 @@
 // src/database/seeders/permission.seeder.ts
-import { Permission } from '@app/modules/role/entities/permission.entity';
+import { Permission } from '@modules/role/entities/permission.entity';
 import { DataSource } from 'typeorm';
 
 export async function seedPermissions(dataSource: DataSource) {

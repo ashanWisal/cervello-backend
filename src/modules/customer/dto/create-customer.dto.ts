@@ -1,5 +1,3 @@
-// src/customer/dto/create-customer.dto.ts
-
 import { ApiProperty } from '@nestjs/swagger';
 import {
   IsString,
@@ -39,7 +37,7 @@ export class CreateCustomerDto {
 
   @IsString()
   @ApiProperty({ description: 'The phone number of the company' })
-  companyPhone: string;
+  company_phone: string;
 
   @IsString()
   @ApiProperty({ description: 'The type of business' })
@@ -56,10 +54,6 @@ export class CreateCustomerDto {
   @IsString()
   @ApiProperty({ description: 'The website of the company' })
   website: string;
-
-  @IsString()
-  @ApiProperty({ description: 'The password of the customer' })
-  password: string;
 
   @IsString()
   @ApiProperty({ description: 'The address of the customer' })

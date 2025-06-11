@@ -5,8 +5,8 @@ import {
   ManyToOne,
   JoinColumn,
 } from 'typeorm';
-import { OtpTypeEnum } from '@app/shared/enums/otp-type.enum';
-import { User } from '@app/modules/user/entities/user.entity';
+import { OtpTypeEnum } from '@shared/enums/otp-type.enum';
+import { User } from '@modules/user/entities/user.entity';
 
 @Entity('otps')
 export class OtpEntity {

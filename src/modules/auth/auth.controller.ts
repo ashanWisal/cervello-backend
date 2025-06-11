@@ -1,11 +1,11 @@
 import { Body, Controller, Post } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { CreateUserDto } from '../user/dto/create-user.dto';
-import { Public } from '@app/shared/helpers/roles.access';
 import { AuthService } from './auth.service';
 import { ValidateOtpDto } from '../otp/dtos/validate-otp.dto';
 import { OtpService } from '../otp/otp.service';
-import { OtpTypeEnum } from '@app/shared/enums/otp-type.enum';
+import { OtpTypeEnum } from '@shared/enums/otp-type.enum';
+import { Public } from '@app/shared/decorators/user-access.decorators';
 
 @ApiTags('auth')
 @Controller('auth')

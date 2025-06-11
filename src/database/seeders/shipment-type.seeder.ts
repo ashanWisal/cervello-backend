@@ -1,7 +1,7 @@
 // src/database/seeders/type.seeder.ts
-import { ShipmentCategory } from '@app/modules/shipment/entities/shipment-category.entity';
-import { ShipmentType } from '@app/modules/shipment/entities/shipment-type.entity';
-import { ShipmentTypeEnum } from '@app/modules/shipment/enums/shipment-type.enum';
+import { ShipmentCategory } from '@modules/shipment/entities/shipment-category.entity';
+import { ShipmentType } from '@modules/shipment/entities/shipment-type.entity';
+import { ShipmentTypeEnum } from '@modules/shipment/enums/shipment-type.enum';
 import { DataSource } from 'typeorm';
 
 export async function seedShipmentTypes(dataSource: DataSource) {

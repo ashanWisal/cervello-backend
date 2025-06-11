@@ -8,7 +8,7 @@ import { Repository } from 'typeorm';
 import { CreateCategoryDto } from '../dtos/create-category.dto';
 import { ShipmentCategory } from '../entities/shipment-category.entity';
 import { UpdateCategoryDto } from '../dtos/update-category.dto';
-import { TableAlias } from '@app/database/enums/table-alias.enum';
+import { TableAlias } from '@database/enums/table-alias.enum';
 
 @Injectable()
 export class ShipmentCategoryService {

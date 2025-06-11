@@ -1,8 +1,8 @@
-import { Public } from '@app/shared/helpers/roles.access';
 import { Body, Controller, Post } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { OtpService } from './otp.service';
 import { ValidateOtpDto } from './dtos/validate-otp.dto';
+import { Public } from '@app/shared/decorators/user-access.decorators';
 
 @ApiTags('otp')
 @Controller('otp')
