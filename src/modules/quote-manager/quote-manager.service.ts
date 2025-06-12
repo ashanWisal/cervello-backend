@@ -1,4 +1,8 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  InternalServerErrorException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { QuoteManager } from './entities/quote-manager.entity';
 import { Repository } from 'typeorm';
@@ -13,21 +17,28 @@ export class QuoteManagerService {
     private readonly userService: UserService,
   ) {}
   async create(createQuoteManagerDto: CreateQuoteManagerDto) {
-    let createdUser;
-
-    if (createQuoteManagerDto.user) {
-      createdUser = await this.userService.create(createQuoteManagerDto.user);
-    } else {
+    if (!createQuoteManagerDto.user) {
       throw new BadRequestException(
         'User data is required to create QuoteManager',
       );
     }
 
-    const quoteManager = this.quoteManagerRepository.create({
-      ...createQuoteManagerDto,
-      user: createdUser,
-    });
+    try {
+      const createdUser = await this.userService.create(
+        createQuoteManagerDto.user,
+      );
 
-    return await this.quoteManagerRepository.save(quoteManager);
+      const quoteManager = this.quoteManagerRepository.create({
+        ...createQuoteManagerDto,
+        user: createdUser,
+      });
+
+      return await this.quoteManagerRepository.save(quoteManager);
+    } catch (error) {
+      throw new InternalServerErrorException(
+        'Failed to create Quote Manager',
+        error.message,
+      );
+    }
   }
 }
