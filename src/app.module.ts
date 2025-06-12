@@ -12,6 +12,7 @@ import { DriverModule } from './modules/driver/driver.module';
 import { JobModule } from './modules/job/job.module';
 import { OtpModule } from './modules/otp/otp.module';
 import { ShipmentModule } from './modules/shipment/shipment.module';
+import { QuoteManagerModule } from './modules/quote-manager/quote-manager.module';
 
 @Module({
   imports: [
@@ -38,6 +39,7 @@ import { ShipmentModule } from './modules/shipment/shipment.module';
     JobModule,
     ShipmentModule,
     OtpModule,
+    QuoteManagerModule,
   ],
   controllers: [AppController],
   providers: [AppService],
