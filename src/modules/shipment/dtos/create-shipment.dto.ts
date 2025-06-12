@@ -9,82 +9,149 @@ import {
 import { NegotiationEnum } from '../enums/negotiation.enum';
 import { Type } from 'class-transformer';
 import { CreatePackageDto } from './create-package.dto';
+import { ApiProperty } from '@nestjs/swagger';
 
 export class CreateShipmentDto {
   @IsNumber()
+  @ApiProperty({ description: 'The unique identifier for the user' })
   pickup_country_id: number;
 
   @IsOptional()
   @IsNumber()
+  @ApiProperty({
+    description: 'The unique identifier for the drop-off country',
+    required: false,
+  })
   drop_off_country_id?: number;
 
   @IsOptional()
   @IsString()
+  @ApiProperty({
+    description: 'The reference number for the shipment',
+    required: false,
+  })
   reference_number?: string;
 
   @IsOptional()
   @IsString()
+  @ApiProperty({
+    description: 'The description of the shipment',
+    required: false,
+  })
   pickup_location?: string;
 
   @IsOptional()
   @IsString()
+  @ApiProperty({
+    description: 'The drop-off location for the shipment',
+    required: false,
+  })
   drop_off_location?: string;
 
   @IsOptional()
   @IsString()
+  @ApiProperty({
+    description: 'The name of the pickup company',
+    required: false,
+  })
   pickup_company_name?: string;
 
   @IsOptional()
   @IsNumber()
+  @ApiProperty({
+    description: 'The unique identifier for the pickup address',
+    required: false,
+  })
   total_pieces?: number;
 
   @IsOptional()
   @IsNumber()
+  @ApiProperty({
+    description: 'The total weight of the shipment in grams',
+    required: false,
+  })
   total_weight?: number;
 
   @IsOptional()
   @IsNumber()
+  @ApiProperty({
+    description: 'The total volume of the shipment in cubic meters',
+    required: false,
+  })
   total_volume?: number;
 
   @IsOptional()
   @IsNumber()
+  @ApiProperty({
+    description: 'The total length of the shipment in centimeters',
+    required: false,
+  })
   loading_meters?: number;
 
   @IsOptional()
+  @ApiProperty({ description: 'The date and time of pickup', required: false })
   pickup_date?: Date;
 
   @IsOptional()
   @IsNumber()
+  @ApiProperty({ description: 'The amount of the quotation', required: false })
   quote_amount?: number;
 
   @IsOptional()
   @IsNumber()
+  @ApiProperty({
+    description: 'The accessorial charges for the shipment',
+    required: false,
+  })
   accessorial_charges?: number;
 
   @IsOptional()
   @IsBoolean()
+  @ApiProperty({
+    description: 'Indicates if the quotation is accepted',
+    required: false,
+  })
   is_quotation_accepted?: boolean;
 
   @IsOptional()
+  @ApiProperty({
+    description: 'The date and time of the quotation acceptance',
+    required: false,
+  })
   @IsEnum(NegotiationEnum)
   is_negotiating?: NegotiationEnum;
 
   @IsNumber()
+  @ApiProperty({ description: 'The unique identifier for the shipment type' })
   shipment_type_id: number;
 
   @IsOptional()
   @IsNumber()
+  @ApiProperty({
+    description: 'The unique identifier for the shipment category',
+    required: false,
+  })
   shipment_category_id?: number;
 
   @IsNumber()
+  @ApiProperty({ description: 'The unique identifier for the customer' })
   customer_id: number;
 
   @IsOptional()
   @IsNumber()
+  @ApiProperty({
+    description: 'The unique identifier for the shipment order',
+    required: false,
+  })
   shipment_order_id?: number;
 
   @ValidateNested({ each: true })
   @Type(() => CreatePackageDto)
   @IsOptional()
+  @ApiProperty({
+    description: 'An array of packages associated with the shipment',
+    type: [CreatePackageDto],
+    required: false,
+  })
   packages?: CreatePackageDto[];
 }
