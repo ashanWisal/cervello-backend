@@ -1,75 +1,128 @@
+import { ApiProperty } from '@nestjs/swagger';
 import { IsBoolean, IsNumber, IsOptional, IsString } from 'class-validator';
 
 export class CreatePackageDto {
   @IsString()
+  @ApiProperty({ description: 'The type of package' })
   package_type: string;
 
   @IsString()
+  @ApiProperty({ description: 'The commodity type of the package' })
   commodity: string;
 
   @IsNumber()
+  @ApiProperty({ description: 'The weight of the package in grams' })
   weight: number;
 
   @IsNumber()
+  @ApiProperty({ description: 'The width of the package in centimeters' })
   length: number;
 
   @IsNumber()
+  @ApiProperty({ description: 'The height of the package in centimeters' })
   height: number;
 
   @IsNumber()
+  @ApiProperty({ description: 'The depth of the package in centimeters' })
   volume: number;
 
   @IsBoolean()
+  @ApiProperty({ description: 'Indicates if the package is a dangerous good' })
   is_dangerous_good: boolean;
 
   @IsOptional()
   @IsString()
+  @ApiProperty({
+    description: 'The UN code for the package, if applicable',
+    required: false,
+  })
   un_code?: string;
 
   @IsOptional()
   @IsString()
+  @ApiProperty({
+    description: 'The label number for the package, if applicable',
+    required: false,
+  })
   label_no?: string;
 
   @IsOptional()
   @IsString()
+  @ApiProperty({
+    description: 'The shipping name for the package, if applicable',
+    required: false,
+  })
   shipping_name?: string;
 
   @IsOptional()
   @IsString()
+  @ApiProperty({
+    description: 'The technical name for the package, if applicable',
+    required: false,
+  })
   technical_name?: string;
 
   @IsOptional()
   @IsString()
+  @ApiProperty({
+    description: 'The packing group for the package, if applicable',
+    required: false,
+  })
   spl_provision?: string;
 
   @IsOptional()
   @IsString()
+  @ApiProperty({
+    description: 'The tunnel code for the package, if applicable',
+    required: false,
+  })
   tunnel_code?: string;
 
   @IsOptional()
   @IsString()
+  @ApiProperty({
+    description: 'The transport category for the package, if applicable',
+    required: false,
+  })
   transport_category?: string;
 
   @IsBoolean()
+  @ApiProperty({ description: 'Indicates if the package is stackable' })
   is_stackable: boolean;
 
   @IsBoolean()
+  @ApiProperty({
+    description: 'Indicates if the package is environmentally hazardous',
+  })
   is_environmentally_hazardous: boolean;
 
   @IsBoolean()
+  @ApiProperty({ description: 'Indicates if the package is waste' })
   is_waste: boolean;
 
   @IsBoolean()
+  @ApiProperty({ description: 'Indicates if the package is limited quantity' })
   is_limited_quantity: boolean;
 
   @IsBoolean()
+  @ApiProperty({
+    description: 'Indicates if the package is empty and uncleaned',
+  })
   is_empty_uncleaned_pkg: boolean;
 
   @IsOptional()
   @IsString()
+  @ApiProperty({
+    description: 'The package group, if applicable',
+    required: false,
+  })
   pkg_group?: string;
 
   @IsOptional()
   @IsString()
+  @ApiProperty({
+    description: 'The NEM code for the package, if applicable',
+    required: false,
+  })
   nem?: string;
 }
