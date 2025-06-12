@@ -12,7 +12,8 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 import { RegionEntity } from './region.entity';
-import { Customer } from '@app/modules/customer/entities/customer.entity';
+import { Customer } from '@modules/customer/entities/customer.entity';
+import { QuoteManager } from '@modules/quote-manager/entities/quote-manager.entity';
 
 @Entity(TableAlias.USER)
 export class User {
@@ -47,7 +48,6 @@ export class User {
   @Column()
   gender?: string;
 
-  // Social Security Number
   @Column()
   ssn?: string;
 
@@ -76,4 +76,7 @@ export class User {
 
   @OneToOne(() => Customer, (customer) => customer.user)
   customer: Customer;
+
+  @OneToOne(() => QuoteManager, (quote_manager) => quote_manager.user)
+  quote_manager: QuoteManager;
 }
