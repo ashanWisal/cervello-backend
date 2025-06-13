@@ -13,3 +13,9 @@ export class FindAllShipmentsDto {
   @IsEnum(DefaultStatusEnum)
   is_negotiating?: DefaultStatusEnum;
 }
+
+export class FindAllShipmentsQueryDto {
+  @IsOptional()
+  @IsEnum(DefaultStatusEnum)
+  is_negotiating?: DefaultStatusEnum;
+}

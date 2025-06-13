@@ -15,7 +15,7 @@ import { CustomerOnly } from '@app/shared/helpers/roles.access';
 import { GetUser } from '@app/shared/decorators/get.user.decorator';
 import { User } from '@app/modules/user/entities/user.entity';
 import { UpdateShipmentDto } from '../dtos/update-shipment.dto';
-import { DefaultStatusEnum } from '@app/shared/enums/default-status.enum';
+import { FindAllShipmentsQueryDto } from '../dtos/find-all-shipments-dto';
 
 @Controller('shipments')
 export class ShipmentController {
@@ -31,12 +31,12 @@ export class ShipmentController {
   @Get()
   async findAll(
     @GetUser() { region_id, role }: User,
-    @Query('is_negotiating') is_negotiating?: DefaultStatusEnum,
+    @Query() query: FindAllShipmentsQueryDto,
   ) {
     return await this.shipmentService.findAll({
       region_id,
       role,
-      is_negotiating,
+      is_negotiating: query?.is_negotiating,
     });
   }
 
