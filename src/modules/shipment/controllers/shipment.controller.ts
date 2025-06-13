@@ -11,12 +11,12 @@ import {
   Query,
 } from '@nestjs/common';
 import { GetUser } from '@shared/decorators/get.user.decorator';
-import { CustomerOnly } from '@shared/helpers/roles.access';
 import { CreateShipmentDto } from '../dtos/create-shipment.dto';
 import { FindAllShipmentsDto } from '../dtos/find-all-shipments-dto';
 import { UpdateShipmentDto } from '../dtos/update-shipment.dto';
 import { Shipment } from '../entities/shipment.entity';
 import { ShipmentService } from '../services/shipment.service';
+import { CustomerOnly } from '@shared/decorators/user-access.decorators';
 
 @Controller('shipments')
 export class ShipmentController {

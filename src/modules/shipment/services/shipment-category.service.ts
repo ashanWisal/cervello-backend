@@ -20,7 +20,9 @@ export class ShipmentCategoryService {
     private shipmentCategoryRepository: Repository<ShipmentCategory>,
   ) {}
 
-  async create(createCategoryDto: CreateCategoryDto) {
+  async create(
+    createCategoryDto: CreateCategoryDto,
+  ): Promise<ShipmentCategory> {
     const { name } = createCategoryDto;
 
     const isUnique = await this.checkUniqueCategoryName(name);
@@ -35,14 +37,14 @@ export class ShipmentCategoryService {
     return this.shipmentCategoryRepository.save(shipment_category);
   }
 
-  findAll() {
+  findAll(): Promise<ShipmentCategory[]> {
     return this.shipmentCategoryRepository
       .createQueryBuilder(this.categoryAlias)
       .leftJoinAndSelect(`${this.categoryAlias}.shipment_types`, this.typeAlias)
       .getMany();
   }
 
-  async findOne(id: number) {
+  async findOne(id: number): Promise<ShipmentCategory> {
     const category = await this.shipmentCategoryRepository
       .createQueryBuilder(this.categoryAlias)
       .leftJoinAndSelect(`${this.categoryAlias}.shipment_types`, this.typeAlias)
@@ -56,13 +58,16 @@ export class ShipmentCategoryService {
     return category;
   }
 
-  async update(id: number, updateCategoryDto: UpdateCategoryDto) {
+  async update(
+    id: number,
+    updateCategoryDto: UpdateCategoryDto,
+  ): Promise<ShipmentCategory> {
     await this.findOne(id);
     await this.shipmentCategoryRepository.update(id, updateCategoryDto);
     return this.findOne(id);
   }
 
-  async remove(id: number) {
+  async remove(id: number): Promise<ShipmentCategory> {
     const shipment_category = await this.findOne(id);
     return this.shipmentCategoryRepository.remove(shipment_category);
   }
