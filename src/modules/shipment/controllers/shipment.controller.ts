@@ -6,6 +6,7 @@ import {
   Param,
   Post,
   Put,
+  Query,
 } from '@nestjs/common';
 import { CreateShipmentDto } from '../dtos/create-shipment.dto';
 import { Shipment } from '../entities/shipment.entity';
@@ -14,6 +15,7 @@ import { CustomerOnly } from '@app/shared/helpers/roles.access';
 import { GetUser } from '@app/shared/decorators/get.user.decorator';
 import { User } from '@app/modules/user/entities/user.entity';
 import { UpdateShipmentDto } from '../dtos/update-shipment.dto';
+import { DefaultStatusEnum } from '@app/shared/enums/default-status.enum';
 
 @Controller('shipments')
 export class ShipmentController {
@@ -27,10 +29,14 @@ export class ShipmentController {
   }
 
   @Get()
-  async findAll(@GetUser() user: User) {
+  async findAll(
+    @GetUser() { region_id, role }: User,
+    @Query('is_negotiating') is_negotiating?: DefaultStatusEnum,
+  ) {
     return await this.shipmentService.findAll({
-      region_id: user?.region_id,
-      role: user?.role,
+      region_id,
+      role,
+      is_negotiating,
     });
   }
 

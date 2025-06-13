@@ -46,7 +46,7 @@ export class ShipmentService {
     }
   }
 
-  async findAll({ region_id, role }: FindAllShipmentsDto) {
+  async findAll({ region_id, role, is_negotiating }: FindAllShipmentsDto) {
     const query = this.queryBuilder()
       .leftJoinAndSelect(`${TableAlias.SHIPMENT}.customer`, 'customer')
       .leftJoinAndSelect(`customer.user`, 'user')
@@ -54,6 +54,15 @@ export class ShipmentService {
 
     if (role.name != UserRoleEnum.SUPER_ADMIN) {
       query.where(`user.region_id = :region_id`, { region_id });
+    }
+
+    if (is_negotiating) {
+      query.andWhere(
+        `${TableAlias.SHIPMENT}.is_negotiating = :is_negotiating`,
+        {
+          is_negotiating,
+        },
+      );
     }
 
     return await query.getMany();
