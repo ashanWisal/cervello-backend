@@ -1,3 +1,5 @@
+import { User } from '@modules/user/entities/user.entity';
+import { UserRoleEnum } from '@modules/user/enums/user-roles.enum';
 import {
   Body,
   Controller,
@@ -8,14 +10,13 @@ import {
   Put,
   Query,
 } from '@nestjs/common';
+import { GetUser } from '@shared/decorators/get.user.decorator';
+import { CustomerOnly } from '@shared/helpers/roles.access';
 import { CreateShipmentDto } from '../dtos/create-shipment.dto';
+import { FindAllShipmentsDto } from '../dtos/find-all-shipments-dto';
+import { UpdateShipmentDto } from '../dtos/update-shipment.dto';
 import { Shipment } from '../entities/shipment.entity';
 import { ShipmentService } from '../services/shipment.service';
-import { CustomerOnly } from '@app/shared/helpers/roles.access';
-import { GetUser } from '@app/shared/decorators/get.user.decorator';
-import { User } from '@app/modules/user/entities/user.entity';
-import { UpdateShipmentDto } from '../dtos/update-shipment.dto';
-import { FindAllShipmentsQueryDto } from '../dtos/find-all-shipments-dto';
 
 @Controller('shipments')
 export class ShipmentController {
@@ -24,24 +25,23 @@ export class ShipmentController {
   @Post()
   @CustomerOnly()
   async create(@Body() dto: CreateShipmentDto): Promise<Shipment> {
-    console.log('Create Shipment DTO:', dto);
     return await this.shipmentService.create(dto);
   }
 
   @Get()
   async findAll(
     @GetUser() { region_id, role }: User,
-    @Query() query: FindAllShipmentsQueryDto,
-  ) {
+    @Query() query: FindAllShipmentsDto,
+  ): Promise<Shipment[]> {
     return await this.shipmentService.findAll({
+      ...query,
       region_id,
-      role,
-      is_negotiating: query?.is_negotiating,
+      role: role.name as UserRoleEnum,
     });
   }
 
   @Get(':id')
-  async findOne(@Param('id') id: string) {
+  async findOne(@Param('id') id: string): Promise<Shipment> {
     return await this.shipmentService.findOne(+id);
   }
 
@@ -54,7 +54,7 @@ export class ShipmentController {
   }
 
   @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.shipmentService.remove(+id);
+  async remove(@Param('id') id: string): Promise<void> {
+    await this.shipmentService.remove(+id);
   }
 }

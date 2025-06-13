@@ -21,7 +21,7 @@ export class CustomerController {
   @Post()
   @CustomerOnly()
   create(@Body() dto: CreateCustomerDto, @GetUser() user: User) {
-    return this.customerService.create(dto, { user_id: user.id });
+    return this.customerService.create({ ...dto, user_id: user.id });
   }
 
   @Get()
@@ -31,7 +31,7 @@ export class CustomerController {
 
   @Get(':id')
   async findOne(@Param('id') id: number): Promise<Customer> {
-    return this.customerService.findOne(id);
+    return this.customerService.findOne(+id);
   }
 
   @Put(':id')
@@ -39,11 +39,11 @@ export class CustomerController {
     @Param('id') id: number,
     @Body() customer: Partial<Customer>,
   ): Promise<Customer> {
-    return this.customerService.update(id, customer);
+    return this.customerService.update(+id, customer);
   }
 
   @Delete(':id')
   async remove(@Param('id') id: number): Promise<void> {
-    return this.customerService.remove(id);
+    return this.customerService.remove(+id);
   }
 }

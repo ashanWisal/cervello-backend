@@ -17,7 +17,7 @@ export class UserService {
     try {
       return await this.userRepository.createQueryBuilder('user').getMany();
     } catch (error) {
-      throw new Error('Failed to fetch users' + error);
+      throw new Error('Failed to fetch users' + error.message);
     }
   }
 
@@ -32,7 +32,7 @@ export class UserService {
         .getOne();
       return user;
     } catch (error) {
-      throw new Error('Failed to fetch user by email' + error);
+      throw new Error('Failed to fetch user by email' + error.message);
     }
   }
 
@@ -47,7 +47,7 @@ export class UserService {
       }
       return user;
     } catch (error) {
-      throw new Error('Failed to fetch user by ID' + error);
+      throw new Error('Failed to fetch user by ID' + error.message);
     }
   }
 
@@ -56,7 +56,7 @@ export class UserService {
       const user = this.userRepository.create(userData);
       return await this.userRepository.save(user);
     } catch (error) {
-      throw new Error('Failed to create user' + error);
+      throw new Error('Failed to create user' + error.message);
     }
   }
 
@@ -72,7 +72,7 @@ export class UserService {
       });
       return await this.userRepository.save(user);
     } catch (error) {
-      throw new Error('Failed to register user' + error);
+      throw new Error('Failed to register user' + error.message);
     }
   }
 
@@ -85,7 +85,7 @@ export class UserService {
       user.is_verified = true;
       return await this.userRepository.save(user);
     } catch (error) {
-      throw new Error('Failed to activate user' + error);
+      throw new Error('Failed to activate user' + error.message);
     }
   }
 
@@ -99,7 +99,7 @@ export class UserService {
       const updatedUser = this.userRepository.merge(existingUser, userData);
       return await this.userRepository.save(updatedUser);
     } catch (error) {
-      throw new Error('Failed to update user' + error);
+      throw new Error('Failed to update user' + error.message);
     }
   }
 
@@ -111,7 +111,7 @@ export class UserService {
       }
       await this.userRepository.delete(id);
     } catch (error) {
-      throw new Error('Failed to delete user' + error);
+      throw new Error('Failed to delete user' + error.message);
     }
   }
 
@@ -144,7 +144,7 @@ export class UserService {
       user.password = hashedPassword;
       await this.userRepository.save(user);
     } catch (error) {
-      throw new Error('Failed to update password' + error);
+      throw new Error('Failed to update password' + error.message);
     }
   }
 
@@ -159,7 +159,7 @@ export class UserService {
       user.password = hashedPassword;
       await this.userRepository.save(user);
     } catch (error) {
-      throw new Error('Failed to update password by admin' + error);
+      throw new Error('Failed to update password by admin' + error.message);
     }
   }
 
@@ -182,7 +182,7 @@ export class UserService {
       user.password = hashedPassword;
       await this.userRepository.save(user);
     } catch (error) {
-      throw new Error('Failed to reset password' + error);
+      throw new Error('Failed to reset password' + error.message);
     }
   }
 }

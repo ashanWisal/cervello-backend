@@ -1,21 +1,17 @@
-import { Role } from '@app/modules/role/entities/role.entity';
-import { DefaultStatusEnum } from '@app/shared/enums/default-status.enum';
+import { UserRoleEnum } from '@app/modules/user/enums/user-roles.enum';
 import { IsEnum, IsNumber, IsOptional } from 'class-validator';
+import { NegotiationEnum } from '../enums/negotiation.enum';
 
 export class FindAllShipmentsDto {
+  @IsOptional()
   @IsNumber()
-  region_id: number;
-
-  @IsNumber()
-  role: Role;
+  region_id?: number;
 
   @IsOptional()
-  @IsEnum(DefaultStatusEnum)
-  is_negotiating?: DefaultStatusEnum;
-}
+  @IsEnum(UserRoleEnum)
+  role?: UserRoleEnum;
 
-export class FindAllShipmentsQueryDto {
   @IsOptional()
-  @IsEnum(DefaultStatusEnum)
-  is_negotiating?: DefaultStatusEnum;
+  @IsEnum(NegotiationEnum)
+  is_negotiating?: NegotiationEnum;
 }
