@@ -1,3 +1,5 @@
+import { ApiProperty } from '@nestjs/swagger';
+import { Type } from 'class-transformer';
 import {
   IsBoolean,
   IsEnum,
@@ -7,9 +9,7 @@ import {
   ValidateNested,
 } from 'class-validator';
 import { NegotiationEnum } from '../enums/negotiation.enum';
-import { Type } from 'class-transformer';
 import { CreatePackageDto } from './create-package.dto';
-import { ApiProperty } from '@nestjs/swagger';
 
 export class CreateShipmentDto {
   @IsNumber()

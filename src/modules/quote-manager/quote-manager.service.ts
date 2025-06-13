@@ -1,3 +1,4 @@
+import { TableAlias } from '@database/enums/table-alias.enum';
 import {
   BadRequestException,
   Injectable,
@@ -5,12 +6,11 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { QuoteManager } from './entities/quote-manager.entity';
 import { Repository, SelectQueryBuilder } from 'typeorm';
-import { CreateQuoteManagerDto } from './dtos/create-quote-manager.dto';
 import { UserService } from '../user/user.service';
-import { TableAlias } from '@app/database/enums/table-alias.enum';
+import { CreateQuoteManagerDto } from './dtos/create-quote-manager.dto';
 import { UpdateQuoteManagerDto } from './dtos/update-quote-manager.dto';
+import { QuoteManager } from './entities/quote-manager.entity';
 
 @Injectable()
 export class QuoteManagerService {
@@ -25,20 +25,18 @@ export class QuoteManagerService {
       TableAlias.QUOTE_MANAGER,
     );
   }
-  async create(createQuoteManagerDto: CreateQuoteManagerDto) {
-    if (!createQuoteManagerDto.user) {
+
+  async create(dto: CreateQuoteManagerDto): Promise<QuoteManager> {
+    if (!dto.user) {
       throw new BadRequestException(
         'User data is required to create QuoteManager',
       );
     }
 
+    const createdUser = await this.userService.create(dto.user);
     try {
-      const createdUser = await this.userService.create(
-        createQuoteManagerDto.user,
-      );
-
       const quoteManager = this.quoteManagerRepository.create({
-        ...createQuoteManagerDto,
+        ...dto,
         user: createdUser,
       });
 
@@ -67,10 +65,7 @@ export class QuoteManagerService {
     return await query.getOne();
   }
 
-  async update(
-    id: number,
-    updateQuoteManagerDto: UpdateQuoteManagerDto,
-  ): Promise<QuoteManager> {
+  async update(id: number, dto: UpdateQuoteManagerDto): Promise<QuoteManager> {
     const quoteManager = await this.queryBuilder()
       .leftJoinAndSelect(`${TableAlias.QUOTE_MANAGER}.user`, 'user')
       .where(`${TableAlias.QUOTE_MANAGER}.id = :id`, { id })
@@ -80,16 +75,13 @@ export class QuoteManagerService {
       throw new NotFoundException(`Quote manager with ID ${id} not found`);
     }
 
-    try {
-      if (updateQuoteManagerDto.user) {
-        await this.userService.update(
-          quoteManager.user.id,
-          updateQuoteManagerDto.user,
-        );
-      }
+    if (dto.user) {
+      await this.userService.update(quoteManager.user.id, dto.user);
+    }
 
+    try {
       const updatedQuoteManager = Object.assign(quoteManager, {
-        ...updateQuoteManagerDto,
+        ...dto,
         user: quoteManager.user,
       });
 
@@ -102,8 +94,11 @@ export class QuoteManagerService {
     }
   }
 
-  async remove(id: number) {
-    const quoteManager = await this.findOne(id);
-    return this.quoteManagerRepository.remove(quoteManager);
+  async remove(id: number): Promise<void> {
+    const quoteManager = await this.findOne(+id);
+    if (!quoteManager) {
+      throw new NotFoundException(`Quote manager with ID ${id} not found`);
+    }
+    await this.quoteManagerRepository.remove(quoteManager);
   }
 }

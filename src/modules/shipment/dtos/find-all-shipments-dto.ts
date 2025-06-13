@@ -1,10 +1,17 @@
-import { Role } from '@app/modules/role/entities/role.entity';
-import { IsNumber } from 'class-validator';
+import { UserRoleEnum } from '@app/modules/user/enums/user-roles.enum';
+import { IsEnum, IsNumber, IsOptional } from 'class-validator';
+import { NegotiationEnum } from '../enums/negotiation.enum';
 
 export class FindAllShipmentsDto {
+  @IsOptional()
   @IsNumber()
-  region_id: number;
+  region_id?: number;
 
-  @IsNumber()
-  role: Role;
+  @IsOptional()
+  @IsEnum(UserRoleEnum)
+  role?: UserRoleEnum;
+
+  @IsOptional()
+  @IsEnum(NegotiationEnum)
+  is_negotiating?: NegotiationEnum;
 }

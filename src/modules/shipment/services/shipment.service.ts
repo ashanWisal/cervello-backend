@@ -9,10 +9,10 @@ import {
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, SelectQueryBuilder } from 'typeorm';
 import { CreateShipmentDto } from '../dtos/create-shipment.dto';
-import { Shipment } from '../entities/shipment.entity';
-import { UpdateShipmentDto } from '../dtos/update-shipment.dto';
-import { PackageService } from './package.service';
 import { FindAllShipmentsDto } from '../dtos/find-all-shipments-dto';
+import { UpdateShipmentDto } from '../dtos/update-shipment.dto';
+import { Shipment } from '../entities/shipment.entity';
+import { PackageService } from './package.service';
 
 @Injectable()
 export class ShipmentService {
@@ -32,28 +32,43 @@ export class ShipmentService {
     const { packages, ...shipmentData } = dto;
 
     try {
-      const shipment = this.shipmentRepository.create(shipmentData);
-      const savedShipment = await this.shipmentRepository.save(shipment);
+      const entity = this.shipmentRepository.create(shipmentData);
+      const shipment = await this.shipmentRepository.save(entity);
 
-      if (Array.isArray(packages) && packages.length > 0) {
-        await this.packageService.createPackage(packages, savedShipment.id);
+      if (Array.isArray(packages) && packages?.length > 0) {
+        shipment.packages = await this.packageService.createBulk(
+          shipment.id,
+          packages,
+        );
       }
 
-      return savedShipment;
+      return shipment;
     } catch (error) {
       this.logger.error('Failed to create shipment', error.stack);
       throw new BadRequestException('Error creating shipment and packages');
     }
   }
 
-  async findAll({ region_id, role }: FindAllShipmentsDto) {
+  async findAll(dto: FindAllShipmentsDto): Promise<Shipment[]> {
+    const { region_id, role, is_negotiating } = dto;
+
     const query = this.queryBuilder()
       .leftJoinAndSelect(`${TableAlias.SHIPMENT}.customer`, 'customer')
       .leftJoinAndSelect(`customer.user`, 'user')
-      .leftJoinAndSelect(`${TableAlias.SHIPMENT}.packages`, 'packages');
+      .leftJoinAndSelect(`${TableAlias.SHIPMENT}.packages`, 'packages')
+      .where(`${TableAlias.SHIPMENT}.deleted_at IS NULL`);
 
-    if (role.name != UserRoleEnum.SUPER_ADMIN) {
-      query.where(`user.region_id = :region_id`, { region_id });
+    if (role != UserRoleEnum.SUPER_ADMIN && !!region_id) {
+      query.andWhere(`user.region_id = :region_id`, { region_id });
+    }
+
+    if (!!is_negotiating) {
+      query.andWhere(
+        `${TableAlias.SHIPMENT}.is_negotiating = :is_negotiating`,
+        {
+          is_negotiating,
+        },
+      );
     }
 
     return await query.getMany();
@@ -97,8 +112,8 @@ export class ShipmentService {
     return this.shipmentRepository.save(updated);
   }
 
-  async remove(id: number) {
+  async remove(id: number): Promise<void> {
     const shipment = await this.findOne(id);
-    return this.shipmentRepository.remove(shipment);
+    await this.shipmentRepository.remove(shipment);
   }
 }

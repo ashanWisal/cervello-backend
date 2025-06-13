@@ -1,8 +1,9 @@
-import { Injectable } from '@nestjs/common';
-import { Customer } from './entities/customer.entity';
+import { TableAlias } from '@database/enums/table-alias.enum';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { Repository, SelectQueryBuilder } from 'typeorm';
 import { CreateCustomerDto } from './dto/create-customer.dto';
+import { Customer } from './entities/customer.entity';
 
 @Injectable()
 export class CustomerService {
@@ -10,36 +11,51 @@ export class CustomerService {
     @InjectRepository(Customer)
     private readonly customerRepository: Repository<Customer>,
   ) {}
-  async create(
-    createCustomerDto: CreateCustomerDto,
-    { user_id }: { user_id: number },
-  ) {
-    const billingLocation = createCustomerDto.billing_same_as_location
-      ? createCustomerDto.location
-      : createCustomerDto.billing_location;
 
-    const customer = this.customerRepository.create({
-      ...createCustomerDto,
+  private queryBuilder(): SelectQueryBuilder<Customer> {
+    return this.customerRepository.createQueryBuilder(TableAlias.CUSTOMER);
+  }
+
+  async create(dto: CreateCustomerDto) {
+    const billingLocation = dto.billing_same_as_location
+      ? dto.location
+      : dto.billing_location;
+
+    const entity = this.customerRepository.create({
+      ...dto,
       billing_location: billingLocation,
-      user: { id: user_id },
+      user: { id: dto.user_id },
     });
-    const savedCustomer = await this.customerRepository.save(customer);
-    return savedCustomer;
+    const customer = await this.customerRepository.save(entity);
+    return customer;
   }
 
   async findAll(): Promise<Customer[]> {
-    return this.customerRepository.find({
-      relations: ['user', 'role'],
-    });
+    return await this.queryBuilder()
+      .leftJoinAndSelect(`${TableAlias.CUSTOMER}.user`, 'user')
+      .leftJoinAndSelect(`${TableAlias.CUSTOMER}.role`, 'role')
+      .getMany();
   }
 
   async findOne(id: number): Promise<Customer> {
-    return this.customerRepository.findOne({ where: { id } });
+    return await this.queryBuilder()
+      .leftJoinAndSelect(`${TableAlias.CUSTOMER}.user`, 'user')
+      .leftJoinAndSelect(`${TableAlias.CUSTOMER}.role`, 'role')
+      .where(`${TableAlias.CUSTOMER}.id = :id`, { id })
+      .getOne();
   }
 
   async update(id: number, customer: Partial<Customer>): Promise<Customer> {
-    await this.customerRepository.update(id, customer);
-    return this.findOne(id);
+    const entity = this.queryBuilder()
+      .where(`${TableAlias.CUSTOMER}.id = :id`, { id })
+      .getOne();
+
+    if (!entity) {
+      throw new NotFoundException('Customer not found');
+    }
+
+    const updated = Object.assign(entity, customer);
+    return await this.customerRepository.save(updated);
   }
 
   async remove(id: number): Promise<void> {

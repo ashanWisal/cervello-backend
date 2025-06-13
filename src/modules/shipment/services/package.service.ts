@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { Package } from '../entities/package.entity';
 import { CreatePackageDto } from '../dtos/create-package.dto';
+import { Package } from '../entities/package.entity';
 
 @Injectable()
 export class PackageService {
@@ -11,17 +11,17 @@ export class PackageService {
     private readonly packageRepository: Repository<Package>,
   ) {}
 
-  async createPackage(
-    packages: CreatePackageDto[],
+  async createBulk(
     shipment_id: number,
+    packages: CreatePackageDto[],
   ): Promise<Package[]> {
-    const packageEntities = packages.map((pkg) =>
+    const entities = packages?.map((pkg) =>
       this.packageRepository.create({
         ...pkg,
         shipment: { id: shipment_id },
       }),
     );
 
-    return await this.packageRepository.save(packageEntities);
+    return await this.packageRepository.save(entities);
   }
 }
