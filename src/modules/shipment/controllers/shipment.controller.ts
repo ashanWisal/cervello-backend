@@ -10,7 +10,7 @@ import {
   Put,
   Query,
 } from '@nestjs/common';
-import { GetUser } from '@shared/decorators/get.user.decorator';
+import { GetUser } from '@app/shared/decorators/get-user.decorator';
 import { CreateShipmentDto } from '../dtos/create-shipment.dto';
 import { FindAllShipmentsDto } from '../dtos/find-all-shipments-dto';
 import { UpdateShipmentDto } from '../dtos/update-shipment.dto';

@@ -13,7 +13,7 @@ import { ApiTags } from '@nestjs/swagger';
 import { UserService } from './user.service';
 import { User } from './entities/user.entity';
 import { JwtAuthGuard } from '../auth/gaurds/auth.gaurd';
-import { GetUser } from '@shared/decorators/get.user.decorator';
+import { GetUser } from '@app/shared/decorators/get-user.decorator';
 import { AdminOnly, Public } from '@shared/decorators/user-access.decorators';
 import { RegionService } from './region.service';
 

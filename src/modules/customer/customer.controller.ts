@@ -10,7 +10,7 @@ import {
 import { CustomerService } from './customer.service';
 import { Customer } from './entities/customer.entity';
 import { CreateCustomerDto } from './dto/create-customer.dto';
-import { GetUser } from '@shared/decorators/get.user.decorator';
+import { GetUser } from '@app/shared/decorators/get-user.decorator';
 import { User } from '../user/entities/user.entity';
 import { CustomerOnly } from '@shared/decorators/user-access.decorators';
 
