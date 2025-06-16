@@ -1,4 +1,3 @@
-import { Admin, HR } from '@app/shared/decorators/user-access.decorators';
 import {
   Body,
   Controller,
@@ -13,6 +12,7 @@ import { CreateQuoteManagerDto } from './dtos/create-quote-manager.dto';
 import { UpdateQuoteManagerDto } from './dtos/update-quote-manager.dto';
 import { QuoteManager } from './entities/quote-manager.entity';
 import { QuoteManagerService } from './quote-manager.service';
+import { AdminOnly, HROnly } from '@shared/decorators/user-access.decorators';
 
 ApiTags('quote-managers');
 @Controller('quote-managers')
@@ -20,19 +20,19 @@ export class QuoteManagerController {
   constructor(private readonly quoteManagerService: QuoteManagerService) {}
 
   @Post()
-  @Admin()
-  @HR()
+  @AdminOnly()
+  @HROnly()
   async create(@Body() dto: CreateQuoteManagerDto): Promise<QuoteManager> {
     return await this.quoteManagerService.create(dto);
   }
 
   @Get()
-  async findAll() {
+  async findAll(): Promise<QuoteManager[]> {
     return await this.quoteManagerService.findAll();
   }
 
   @Get(':id')
-  async findOne(@Param('id') id: string) {
+  async findOne(@Param('id') id: string): Promise<QuoteManager> {
     return await this.quoteManagerService.findOne(+id);
   }
 
@@ -45,7 +45,7 @@ export class QuoteManagerController {
   }
 
   @Delete(':id')
-  remove(@Param('id') id: string) {
+  remove(@Param('id') id: string): Promise<void> {
     return this.quoteManagerService.remove(+id);
   }
 }

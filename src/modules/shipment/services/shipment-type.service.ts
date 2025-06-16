@@ -20,7 +20,7 @@ export class ShipmentTypeService {
     private shipmentTypeRepository: Repository<ShipmentType>,
   ) {}
 
-  async create(createTypeDto: CreateTypeDto) {
+  async create(createTypeDto: CreateTypeDto): Promise<ShipmentType> {
     const { name } = createTypeDto;
 
     const isUnique = await this.checkUniqueTypeName(name);
@@ -35,7 +35,7 @@ export class ShipmentTypeService {
     return this.shipmentTypeRepository.save(shipment_type);
   }
 
-  findAll() {
+  findAll(): Promise<ShipmentType[]> {
     return this.shipmentTypeRepository
       .createQueryBuilder(this.typeAlias)
       .leftJoinAndSelect(
@@ -45,7 +45,7 @@ export class ShipmentTypeService {
       .getMany();
   }
 
-  async findOne(id: number) {
+  async findOne(id: number): Promise<ShipmentType> {
     const shipmentType = await this.shipmentTypeRepository
       .createQueryBuilder(this.typeAlias)
       .leftJoinAndSelect(
@@ -62,13 +62,16 @@ export class ShipmentTypeService {
     return shipmentType;
   }
 
-  async update(id: number, updateTypeDto: UpdateTypeDto) {
+  async update(
+    id: number,
+    updateTypeDto: UpdateTypeDto,
+  ): Promise<ShipmentType> {
     await this.findOne(id);
     await this.shipmentTypeRepository.update(id, updateTypeDto);
     return this.findOne(id);
   }
 
-  async remove(id: number) {
+  async remove(id: number): Promise<ShipmentType> {
     const shipment_type = await this.findOne(id);
     return this.shipmentTypeRepository.remove(shipment_type);
   }
