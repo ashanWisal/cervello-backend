@@ -27,6 +27,7 @@ export class CreatePackageTable1747731204029 implements MigrationInterface {
           { name: 'length', type: 'float', isNullable: false },
           { name: 'height', type: 'float', isNullable: false },
           { name: 'volume', type: 'float', isNullable: false },
+          { name: 'width', type: 'float', isNullable: false },
           { name: 'is_dangerous_good', type: 'boolean', isNullable: false },
           { name: 'un_code', type: 'varchar', isNullable: true },
           { name: 'label_no', type: 'varchar', isNullable: true },
