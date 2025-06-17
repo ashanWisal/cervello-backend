@@ -24,13 +24,21 @@ export class CreateShipmentDto {
   })
   drop_off_country_id?: number;
 
+  // @IsOptional()
+  // @IsString()
+  // @ApiProperty({
+  //   description: 'The reference number for the shipment',
+  //   required: false,
+  // })
+  // reference_number?: string;
+
   @IsOptional()
-  @IsString()
+  @IsNumber()
   @ApiProperty({
-    description: 'The reference number for the shipment',
+    description: 'The total width of the shipment.',
     required: false,
   })
-  reference_number?: string;
+  width?: number;
 
   @IsOptional()
   @IsString()

@@ -42,6 +42,9 @@ export class Shipment {
   total_weight: number;
 
   @Column({ type: 'decimal', nullable: true })
+  width: number;
+
+  @Column({ type: 'decimal', nullable: true })
   total_volume: number;
 
   @Column({ type: 'decimal', nullable: true })
