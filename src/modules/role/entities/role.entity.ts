@@ -11,7 +11,7 @@ import {
 } from 'typeorm';
 import { User } from '@modules/user/entities/user.entity';
 import { Permission } from './permission.entity';
-import { UserRoleEnum } from '@app/modules/user/enums/user-roles.enum';
+import { UserRoleEnum } from '@modules/user/enums/user-roles.enum';
 
 @Entity(TableAlias.ROLE)
 export class Role {

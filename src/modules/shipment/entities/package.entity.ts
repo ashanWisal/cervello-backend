@@ -43,6 +43,9 @@ export class Package {
   @Column('float')
   volume: number;
 
+  @Column('float')
+  width: number;
+
   @Column()
   is_dangerous_good: boolean;
 

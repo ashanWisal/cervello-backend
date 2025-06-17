@@ -36,6 +36,9 @@ export class Shipment {
   pickup_company_name: string;
 
   @Column({ nullable: true })
+  drop_off_company_name: string;
+
+  @Column({ nullable: true })
   total_pieces: number;
 
   @Column({ type: 'decimal', nullable: true })
