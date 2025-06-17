@@ -1,11 +1,10 @@
 import { hashPassword } from '@modules/auth/helpers/password.helper';
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, SelectQueryBuilder } from 'typeorm';
+import { Repository } from 'typeorm';
 import { User } from './entities/user.entity';
 
 import * as bcrypt from 'bcrypt';
-import { TableAlias } from '@app/database/enums/table-alias.enum';
 
 @Injectable()
 export class UserService {
@@ -13,10 +12,6 @@ export class UserService {
     @InjectRepository(User)
     private readonly userRepository: Repository<User>,
   ) {}
-
-  private queryBuilder(): SelectQueryBuilder<User> {
-    return this.userRepository.createQueryBuilder(TableAlias.USER);
-  }
 
   async findAll(): Promise<User[]> {
     try {
@@ -28,7 +23,8 @@ export class UserService {
 
   async findByEmail(email: string): Promise<User> {
     try {
-      const user = await this.queryBuilder()
+      const user = await this.userRepository
+        .createQueryBuilder('user')
         .leftJoinAndSelect('user.role', 'role')
         .leftJoinAndSelect('user.region', 'region')
         .where('user.email = :email', { email })
@@ -42,7 +38,8 @@ export class UserService {
 
   async findOne(id: number): Promise<User> {
     try {
-      const user = await this.queryBuilder()
+      const user = await this.userRepository
+        .createQueryBuilder('user')
         .where('user.id = :id', { id })
         .getOne();
       if (!user) {

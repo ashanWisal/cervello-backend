@@ -1,12 +1,11 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, SelectQueryBuilder } from 'typeorm';
+import { Repository } from 'typeorm';
 import { Role } from './entities/role.entity';
 import { UserRoleEnum } from '../user/enums/user-roles.enum';
 import { CreateRoleDto } from './dto/create-role.dto';
 import { PermissionService } from './permission.service';
 import { UpdateRoleDto } from './dto/update-role.dto';
-import { TableAlias } from '@app/database/enums/table-alias.enum';
 
 @Injectable()
 export class RolesService {
@@ -16,9 +15,6 @@ export class RolesService {
     private readonly permissionService: PermissionService,
   ) {}
 
-  private queryBuilder(): SelectQueryBuilder<Role> {
-    return this.roleRepository.createQueryBuilder(TableAlias.ROLE);
-  }
   async create(createRoleDto: CreateRoleDto): Promise<Role> {
     const { name, description, permissions } = createRoleDto;
 
@@ -38,26 +34,30 @@ export class RolesService {
     return this.roleRepository.save(role);
   }
   async getRole(roleName: UserRoleEnum): Promise<Role | null> {
-    return await this.queryBuilder()
+    return await this.roleRepository
+      .createQueryBuilder('role')
       .where('role.name = :name', { name: roleName })
       .getOne();
   }
 
   async findAll(): Promise<Role[]> {
-    return this.queryBuilder()
-      .leftJoinAndSelect(`role.${TableAlias.PERMISSION}`, 'permission')
+    return this.roleRepository
+      .createQueryBuilder('role')
+      .leftJoinAndSelect('role.permissions', 'permission')
       .getMany();
   }
 
   async findOne(id: number): Promise<Role> {
-    return this.queryBuilder()
-      .leftJoinAndSelect(`role.${TableAlias.PERMISSION}`, 'permission')
+    return this.roleRepository
+      .createQueryBuilder('role')
+      .leftJoinAndSelect('role.permissions', 'permission')
       .where('role.id = :id', { id })
       .getOneOrFail();
   }
 
   async update(id: number, updateRoleDto: UpdateRoleDto): Promise<Role> {
-    let role = await this.queryBuilder()
+    let role = await this.roleRepository
+      .createQueryBuilder('role')
       .where('role.id = :id', { id })
       .getOne();
 
