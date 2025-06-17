@@ -1,0 +1,51 @@
+import { CreateUserDto } from '@modules/user/dto/create-user.dto';
+import { ApiProperty } from '@nestjs/swagger';
+import { Type } from 'class-transformer';
+import {
+  IsBoolean,
+  IsDateString,
+  IsInt,
+  IsNotEmpty,
+  IsOptional,
+  IsString,
+} from 'class-validator';
+
+export class CreateDispatcherDto {
+  @Type(() => CreateUserDto)
+  @IsOptional()
+  @ApiProperty({
+    description: 'A user associated with the dispatcher',
+    type: [CreateUserDto],
+    required: false,
+  })
+  user?: CreateUserDto;
+
+  @IsOptional()
+  @IsInt()
+  @ApiProperty({
+    description: 'ID of the user creating the dispatcher',
+    required: false,
+  })
+  user_id?: number;
+
+  @IsNotEmpty()
+  @IsDateString()
+  @ApiProperty({ description: 'Date of joining', example: '2023-10-01' })
+  date_of_joining: string;
+
+  @IsNotEmpty()
+  @IsString()
+  @ApiProperty({
+    description: 'Highest level of education',
+    example: "Bachelor's Degree",
+  })
+  highest_education: string;
+
+  @IsNotEmpty()
+  @IsBoolean()
+  @ApiProperty({
+    description: 'Indicates if the user has refused or failed a drug test',
+    example: false,
+  })
+  is_refused_or_failed_drug_test: boolean;
+}

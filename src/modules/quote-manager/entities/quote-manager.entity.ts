@@ -18,7 +18,7 @@ export class QuoteManager {
   @Column({ type: 'int', nullable: true })
   user_id: number;
 
-  @OneToOne(() => User, (user) => user.customer, {
+  @OneToOne(() => User, (user) => user.quote_manager, {
     cascade: true,
     onDelete: 'CASCADE',
     eager: false,
