@@ -13,6 +13,7 @@ import { JobModule } from './modules/job/job.module';
 import { OtpModule } from './modules/otp/otp.module';
 import { ShipmentModule } from './modules/shipment/shipment.module';
 import { QuoteManagerModule } from './modules/quote-manager/quote-manager.module';
+import { DispatcherModule } from './modules/dispatcher/dispatcher.module';
 
 @Module({
   imports: [
@@ -40,6 +41,7 @@ import { QuoteManagerModule } from './modules/quote-manager/quote-manager.module
     ShipmentModule,
     OtpModule,
     QuoteManagerModule,
+    DispatcherModule,
   ],
   controllers: [AppController],
   providers: [AppService],

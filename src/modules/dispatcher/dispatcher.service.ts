@@ -1,0 +1,102 @@
+import { TableAlias } from '@database/enums/table-alias.enum';
+import {
+  BadRequestException,
+  Injectable,
+  InternalServerErrorException,
+  NotFoundException,
+} from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository, SelectQueryBuilder } from 'typeorm';
+import { UserService } from '../user/user.service';
+import { Dispatcher } from './entities/dispatcher.entity';
+import { CreateDispatcherDto } from './dtos/create-dispatcher.dto';
+import { UpdateDispatcherDto } from './dtos/update-dispatcher.dto';
+
+@Injectable()
+export class DispatcherService {
+  constructor(
+    @InjectRepository(Dispatcher)
+    private readonly dispatcherRepository: Repository<Dispatcher>,
+    private readonly userService: UserService,
+  ) {}
+
+  private queryBuilder(): SelectQueryBuilder<Dispatcher> {
+    return this.dispatcherRepository.createQueryBuilder(TableAlias.DISPATCHER);
+  }
+
+  async create(dto: CreateDispatcherDto): Promise<Dispatcher> {
+    if (!dto.user) {
+      throw new BadRequestException(
+        'User data is required to create Dispatcher',
+      );
+    }
+
+    const createdUser = await this.userService.create(dto.user);
+    try {
+      const dispatcher = this.dispatcherRepository.create({
+        ...dto,
+        user: createdUser,
+      });
+
+      return await this.dispatcherRepository.save(dispatcher);
+    } catch (error) {
+      throw new InternalServerErrorException(
+        'Failed to create Dispatcher',
+        error.message,
+      );
+    }
+  }
+
+  async findAll(): Promise<Dispatcher[]> {
+    const query = this.queryBuilder().leftJoinAndSelect(
+      `${TableAlias.QUOTE_MANAGER}.user`,
+      'user',
+    );
+    return await query.getMany();
+  }
+
+  async findOne(id: number): Promise<Dispatcher> {
+    const query = this.queryBuilder()
+      .leftJoinAndSelect(`${TableAlias.DISPATCHER}.user`, 'user')
+      .where(`${TableAlias.DISPATCHER}.id = :id`, { id });
+
+    return await query.getOne();
+  }
+
+  async update(id: number, dto: UpdateDispatcherDto): Promise<Dispatcher> {
+    const dispatcher = await this.queryBuilder()
+      .leftJoinAndSelect(`${TableAlias.DISPATCHER}.user`, 'user')
+      .where(`${TableAlias.DISPATCHER}.id = :id`, { id })
+      .getOne();
+
+    if (!dispatcher) {
+      throw new NotFoundException(`Quote manager with ID ${id} not found`);
+    }
+
+    if (dto.user) {
+      await this.userService.update(dispatcher.user.id, dto.user);
+    }
+
+    try {
+      const updatedDispatcher = Object.assign(dispatcher, {
+        ...dto,
+        user: dispatcher.user,
+      });
+
+      return await this.dispatcherRepository.save(updatedDispatcher);
+    } catch (error) {
+      throw new InternalServerErrorException(
+        'Failed to update Dispatcher',
+        error.message,
+      );
+    }
+  }
+
+  async remove(id: number): Promise<void> {
+    const dispatcher = await this.findOne(+id);
+    if (!dispatcher) {
+      throw new NotFoundException(`Dispatcher with ID ${id} not found`);
+    }
+    await this.dispatcherRepository.remove(dispatcher);
+  }
+}

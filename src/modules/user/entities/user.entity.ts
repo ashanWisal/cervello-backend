@@ -14,6 +14,7 @@ import {
 import { RegionEntity } from './region.entity';
 import { Customer } from '@modules/customer/entities/customer.entity';
 import { QuoteManager } from '@modules/quote-manager/entities/quote-manager.entity';
+import { Dispatcher } from '@app/modules/dispatcher/entities/dispatcher.entity';
 
 @Entity(TableAlias.USER)
 export class User {
@@ -79,4 +80,7 @@ export class User {
 
   @OneToOne(() => QuoteManager, (quote_manager) => quote_manager.user)
   quote_manager: QuoteManager;
+
+  @OneToOne(() => Dispatcher, (dispatcher) => dispatcher.user)
+  dispatcher: Dispatcher;
 }
