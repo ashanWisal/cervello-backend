@@ -19,6 +19,10 @@ export class CreatePackageDto {
   length: number;
 
   @IsNumber()
+  @ApiProperty({ description: 'The width of the package' })
+  width: number;
+
+  @IsNumber()
   @ApiProperty({ description: 'The height of the package in centimeters' })
   height: number;
 
