@@ -20,12 +20,15 @@ export class CustomerController {
 
   @Post()
   @CustomerOnly()
-  create(@Body() dto: CreateCustomerDto, @GetUser() user: User) {
+  create(
+    @Body() dto: CreateCustomerDto,
+    @GetUser() user: User,
+  ): Promise<Customer> {
     return this.customerService.create({ ...dto, user_id: user.id });
   }
 
   @Get()
-  findAll() {
+  findAll(): Promise<Customer[]> {
     return this.customerService.findAll();
   }
 
