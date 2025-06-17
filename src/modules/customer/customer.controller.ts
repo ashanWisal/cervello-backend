@@ -14,7 +14,7 @@ import { GetUser } from '@app/shared/decorators/get-user.decorator';
 import { User } from '../user/entities/user.entity';
 import { CustomerOnly } from '@shared/decorators/user-access.decorators';
 
-@Controller('customer')
+@Controller('customers')
 export class CustomerController {
   constructor(private readonly customerService: CustomerService) {}
 

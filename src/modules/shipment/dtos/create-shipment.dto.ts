@@ -57,6 +57,14 @@ export class CreateShipmentDto {
   pickup_company_name?: string;
 
   @IsOptional()
+  @IsString()
+  @ApiProperty({
+    description: 'The name of the drop off company',
+    required: false,
+  })
+  drop_off_company_name?: string;
+
+  @IsOptional()
   @IsNumber()
   @ApiProperty({
     description: 'The unique identifier for the pickup address',
