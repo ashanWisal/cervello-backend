@@ -11,6 +11,7 @@ import { UserService } from '../user/user.service';
 import { CreateQuoteManagerDto } from './dtos/create-quote-manager.dto';
 import { UpdateQuoteManagerDto } from './dtos/update-quote-manager.dto';
 import { QuoteManager } from './entities/quote-manager.entity';
+import { AuthService } from '../auth/auth.service';
 
 @Injectable()
 export class QuoteManagerService {
@@ -18,6 +19,7 @@ export class QuoteManagerService {
     @InjectRepository(QuoteManager)
     private readonly quoteManagerRepository: Repository<QuoteManager>,
     private readonly userService: UserService,
+    private readonly authService: AuthService,
   ) {}
 
   private queryBuilder(): SelectQueryBuilder<QuoteManager> {
@@ -33,7 +35,7 @@ export class QuoteManagerService {
       );
     }
 
-    const createdUser = await this.userService.create(dto.user);
+    const createdUser = await this.authService.register(dto.user);
     try {
       const quoteManager = this.quoteManagerRepository.create({
         ...dto,
