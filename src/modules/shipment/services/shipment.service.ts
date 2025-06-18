@@ -117,4 +117,20 @@ export class ShipmentService {
     const shipment = await this.findOne(id);
     await this.shipmentRepository.remove(shipment);
   }
+
+  // async createQuotation(
+  //   shipmentId: number,
+  //   quote_amount: number,
+  // ): Promise<Shipment> {
+  //   const shipment = await this.findOne(shipmentId);
+
+  //   if (!shipment) {
+  //     throw new NotFoundException('Shipment not found');
+  //   }
+
+  //   shipment.quote_amount = quote_amount;
+  //   shipment.is_negotiating = NegotiationEnum.WAITING;
+
+  //   return await this.shipmentRepository.save(shipment);
+  // }
 }

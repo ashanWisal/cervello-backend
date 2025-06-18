@@ -4,18 +4,15 @@ import {
   Delete,
   Get,
   Param,
-  Patch,
   Post,
   Put,
 } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
+import { AdminOnly, HROnly } from '@shared/decorators/user-access.decorators';
 import { CreateQuoteManagerDto } from './dtos/create-quote-manager.dto';
 import { UpdateQuoteManagerDto } from './dtos/update-quote-manager.dto';
 import { QuoteManager } from './entities/quote-manager.entity';
 import { QuoteManagerService } from './quote-manager.service';
-import { AdminOnly, HROnly } from '@shared/decorators/user-access.decorators';
-import { Shipment } from '../shipment/entities/shipment.entity';
-import { QuoteAmountDto } from './dtos/quote-amount.dto';
 
 ApiTags('quote-managers');
 @Controller('quote-managers')
@@ -29,13 +26,13 @@ export class QuoteManagerController {
     return await this.quoteManagerService.create(dto);
   }
 
-  @Patch(':id')
-  async sendQuotation(
-    @Param('id') id: number,
-    @Body() { quote_amount }: QuoteAmountDto,
-  ): Promise<Shipment> {
-    return this.quoteManagerService.createQuotation(id, quote_amount);
-  }
+  // @Patch(':id')
+  // async sendQuotation(
+  //   @Param('id') id: number,
+  //   @Body() { quote_amount }: QuoteAmountDto,
+  // ): Promise<Shipment> {
+  //   return this.quoteManagerService.createQuotation(id, quote_amount);
+  // }
 
   @Get()
   async findAll(): Promise<QuoteManager[]> {
