@@ -1,15 +1,21 @@
 import { TableAlias } from '@database/enums/table-alias.enum';
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, SelectQueryBuilder } from 'typeorm';
 import { CreateCustomerDto } from './dto/create-customer.dto';
 import { Customer } from './entities/customer.entity';
+import { AuthService } from '../auth/auth.service';
 
 @Injectable()
 export class CustomerService {
   constructor(
     @InjectRepository(Customer)
     private readonly customerRepository: Repository<Customer>,
+    private readonly authService: AuthService,
   ) {}
 
   private queryBuilder(): SelectQueryBuilder<Customer> {
@@ -17,17 +23,20 @@ export class CustomerService {
   }
 
   async create(dto: CreateCustomerDto) {
-    const billingLocation = dto.billing_same_as_location
-      ? dto.location
-      : dto.billing_location;
+    if (!dto.user) {
+      throw new BadRequestException('User data is required to create Customer');
+    }
+
+    const createdUser = await this.authService.register(dto.user);
 
     const entity = this.customerRepository.create({
-      ...dto,
-      billing_location: billingLocation,
-      user: { id: dto.user_id },
+      user: { id: createdUser.id },
     });
+
+    console.log('entity before save:', entity);
+
     const customer = await this.customerRepository.save(entity);
-    return customer;
+    return { user: createdUser, customer };
   }
 
   async findAll(): Promise<Customer[]> {

@@ -32,6 +32,7 @@ import { MailerUtil } from '@shared/helpers/mailer.util';
   ],
   controllers: [AuthController],
   providers: [AuthService, JwtStrategy, MailerUtil],
+  exports: [AuthService],
 })
 export class AuthModule implements NestModule {
   configure() {

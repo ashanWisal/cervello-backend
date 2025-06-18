@@ -2,6 +2,7 @@
 import { TableAlias } from '@app/database/enums/table-alias.enum';
 import { Shipment } from '@app/modules/shipment/entities/shipment.entity';
 import { User } from '@app/modules/user/entities/user.entity';
+import { IsOptional } from 'class-validator';
 import {
   Entity,
   PrimaryGeneratedColumn,
@@ -16,53 +17,62 @@ export class Customer {
   @PrimaryGeneratedColumn()
   id: number;
 
-  @Column()
+  @Column({ nullable: true })
   usdot: string;
 
-  @Column()
+  @Column({ nullable: true })
+  @IsOptional()
   ein: string;
 
-  @Column()
+  @Column({ nullable: true })
+  @IsOptional()
   company_name: string;
 
-  @Column()
+  @Column({ nullable: true })
+  @IsOptional()
   business_name: string;
 
-  @Column({ unique: true })
+  @Column({ unique: true, nullable: true })
   company_email: string;
 
-  @Column()
+  @Column({ nullable: true })
+  @IsOptional()
   company_phone: string;
 
-  @Column()
+  @Column({ nullable: true })
+  @IsOptional()
   business_type: string;
 
-  @Column()
+  @Column({ nullable: true })
+  @IsOptional()
   tax_id: string;
 
-  @Column()
+  @Column({ nullable: true })
+  @IsOptional()
   entity_type: string;
 
-  @Column()
+  @Column({ nullable: true })
+  @IsOptional()
   website: string;
 
-  @Column()
+  @Column({ nullable: true })
+  @IsOptional()
   location: string;
 
-  @Column({ default: false })
+  @Column({ nullable: true, default: false })
   billing_same_as_location: boolean;
 
   @Column({ nullable: true })
+  @IsOptional()
   billing_location: string;
 
   @OneToMany(() => Shipment, (shipment) => shipment.customer)
   shipments: Shipment[];
 
-  @OneToOne(() => User, (user) => user.customer, {
-    cascade: true,
-    onDelete: 'CASCADE',
-    eager: false,
-  })
+  @OneToOne(() => User, { cascade: false, eager: false })
   @JoinColumn({ name: 'user_id' })
   user: User;
+
+  @Column({ nullable: false })
+  user_id: number;
 }

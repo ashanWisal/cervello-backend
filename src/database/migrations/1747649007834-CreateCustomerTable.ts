@@ -15,13 +15,13 @@ export class CreateCustomerTable1747649007834 implements MigrationInterface {
             isGenerated: true,
             generationStrategy: 'increment',
           },
-          { name: 'user_id', type: 'int', isNullable: false },
+          { name: 'user_id', type: 'int', isNullable: true },
           { name: 'USDOT', type: 'varchar', isNullable: true },
           { name: 'EIN', type: 'varchar', isNullable: true },
           {
             name: 'company_name',
             type: 'varchar',
-            isNullable: false,
+            isNullable: true,
           },
           {
             name: 'business_name',
@@ -31,7 +31,7 @@ export class CreateCustomerTable1747649007834 implements MigrationInterface {
           {
             name: 'company_email',
             type: 'varchar',
-            isNullable: false,
+            isNullable: true,
           },
           {
             name: 'company_phone',

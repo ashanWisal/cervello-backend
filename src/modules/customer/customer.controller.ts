@@ -9,22 +9,15 @@ import {
 } from '@nestjs/common';
 import { CustomerService } from './customer.service';
 import { Customer } from './entities/customer.entity';
-import { CreateCustomerDto } from './dto/create-customer.dto';
-import { GetUser } from '@app/shared/decorators/get-user.decorator';
-import { User } from '../user/entities/user.entity';
-import { CustomerOnly } from '@shared/decorators/user-access.decorators';
+import { Public } from '@app/shared/decorators/user-access.decorators';
 
 @Controller('customers')
 export class CustomerController {
   constructor(private readonly customerService: CustomerService) {}
-
   @Post()
-  @CustomerOnly()
-  create(
-    @Body() dto: CreateCustomerDto,
-    @GetUser() user: User,
-  ): Promise<Customer> {
-    return this.customerService.create({ ...dto, user_id: user.id });
+  @Public()
+  create(@Body() dto: any) {
+    return this.customerService.create(dto);
   }
 
   @Get()
