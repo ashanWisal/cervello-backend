@@ -7,11 +7,14 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, SelectQueryBuilder } from 'typeorm';
+import { AuthService } from '../auth/auth.service';
+import { Shipment } from '../shipment/entities/shipment.entity';
+import { NegotiationEnum } from '../shipment/enums/negotiation.enum';
+import { ShipmentService } from '../shipment/services/shipment.service';
 import { UserService } from '../user/user.service';
 import { CreateQuoteManagerDto } from './dtos/create-quote-manager.dto';
 import { UpdateQuoteManagerDto } from './dtos/update-quote-manager.dto';
 import { QuoteManager } from './entities/quote-manager.entity';
-import { AuthService } from '../auth/auth.service';
 
 @Injectable()
 export class QuoteManagerService {
@@ -20,6 +23,8 @@ export class QuoteManagerService {
     private readonly quoteManagerRepository: Repository<QuoteManager>,
     private readonly userService: UserService,
     private readonly authService: AuthService,
+    private readonly shipmentService: ShipmentService,
+    private readonly shipmentRepository: Repository<Shipment>,
   ) {}
 
   private queryBuilder(): SelectQueryBuilder<QuoteManager> {
@@ -49,6 +54,22 @@ export class QuoteManagerService {
         error.message,
       );
     }
+  }
+
+  async createQuotation(
+    shipmentId: number,
+    quote_amount: number,
+  ): Promise<Shipment> {
+    const shipment = await this.shipmentService.findOne(shipmentId);
+
+    if (!shipment) {
+      throw new NotFoundException('Shipment not found');
+    }
+
+    shipment.quote_amount = quote_amount;
+    shipment.is_negotiating = NegotiationEnum.WAITING;
+
+    return await this.shipmentRepository.save(shipment);
   }
 
   async findAll() {
