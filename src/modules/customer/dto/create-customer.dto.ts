@@ -1,4 +1,6 @@
+import { CreateUserDto } from '@app/modules/user/dto/create-user.dto';
 import { ApiProperty } from '@nestjs/swagger';
+import { Type } from 'class-transformer';
 import {
   IsString,
   IsEmail,
@@ -9,9 +11,19 @@ import {
 } from 'class-validator';
 
 export class CreateCustomerDto {
+  @Type(() => CreateUserDto)
+  @IsOptional()
+  @ApiProperty({
+    description: 'A user associated with the custoemer',
+    type: [CreateUserDto],
+    required: false,
+  })
+  user?: CreateUserDto;
+
+  @IsOptional()
   @IsNumber()
   @ApiProperty({ description: 'The unique identifier for the user' })
-  user_id: number;
+  user_id?: number;
 
   @IsString()
   @IsNotEmpty()

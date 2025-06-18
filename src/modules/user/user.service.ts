@@ -185,4 +185,17 @@ export class UserService {
       throw new Error('Failed to reset password' + error.message);
     }
   }
+
+  async userEntityDetails(extraRelationKey, user: User) {
+    console.log('Fetching user details with extra relation:', extraRelationKey);
+    const userWithRelation = await this.userRepository
+      .createQueryBuilder('user')
+      .leftJoinAndSelect('user.role', 'role')
+      .leftJoinAndSelect('user.region', 'region')
+      .leftJoinAndSelect(extraRelationKey, 'related')
+      .where('user.id = :id', { id: user.id })
+      .getOne();
+
+    return userWithRelation;
+  }
 }

@@ -7,6 +7,7 @@ import { OtpService } from '../otp/otp.service';
 import { OtpTypeEnum } from '@shared/enums/otp-type.enum';
 import { MailerUtil } from '@shared/helpers/mailer.util';
 import { OtpEntity } from '../otp/entities/otp.entity';
+import { UserRoleEnum } from '../user/enums/user-roles.enum';
 
 @Injectable()
 export class AuthService {
@@ -42,27 +43,69 @@ export class AuthService {
   async login(email: string, password: string) {
     try {
       const user = await this.validateUser(email, password);
-      if (!user) {
-        throw new UnauthorizedException('Invalid credentials');
-      }
-      if (!user.is_verified) {
+
+      if (!user) throw new UnauthorizedException('Invalid credentials');
+      if (!user.is_verified)
         throw new UnauthorizedException('User is not Active!');
+
+      let extraRelationKey: string | null = null;
+
+      switch (user.role.name) {
+        case UserRoleEnum.SUPER_ADMIN:
+          extraRelationKey = 'user.super_admin';
+          break;
+        case UserRoleEnum.ADMIN:
+          extraRelationKey = 'user.admin';
+          break;
+        case UserRoleEnum.CUSTOMER:
+          extraRelationKey = 'user.customer';
+          break;
+        case UserRoleEnum.DRIVER:
+          extraRelationKey = 'user.driver';
+          break;
+        case UserRoleEnum.DISPATCHER:
+          extraRelationKey = 'user.dispatcher';
+          break;
+        case UserRoleEnum.QUOTE_MANAGER:
+          extraRelationKey = 'user.quote_manager';
+          break;
+        case UserRoleEnum.HR:
+          extraRelationKey = 'user.hr';
+          break;
+        default:
+          extraRelationKey = null;
       }
-      const payload = {
+
+      let userWithExtraRelation = user;
+
+      if (extraRelationKey) {
+        userWithExtraRelation = await this.userService.userEntityDetails(
+          extraRelationKey,
+          user,
+        );
+      }
+
+      const payload: any = {
         ...user,
         role: user.role.name,
         region: user.region.name,
       };
 
+      if (extraRelationKey) {
+        const relationKey = user.role.name.toLowerCase(); // e.g., 'customer'
+        payload[relationKey] = userWithExtraRelation?.[relationKey];
+      }
+
       const accessToken = this.jwtService.sign(payload);
       const refreshToken = this.jwtService.sign(payload, { expiresIn: '7d' });
 
       return {
-        user: { ...payload },
+        user: payload,
         access_token: accessToken,
         refresh_token: refreshToken,
       };
     } catch (error) {
+      console.error('Login error:', error);
       throw new UnauthorizedException(error.message || 'Login failed');
     }
   }
