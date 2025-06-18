@@ -4,4 +4,5 @@ export enum NegotiationEnum {
   REJECTED = 'REJECTED',
   IN_PROGRESS = 'IN_PROGRESS',
   COMPLETED = 'COMPLETED',
+  WAITING = 'WAITING',
 }

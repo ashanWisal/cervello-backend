@@ -14,4 +14,8 @@ export class FindAllShipmentsDto {
   @IsOptional()
   @IsEnum(NegotiationEnum)
   is_negotiating?: NegotiationEnum;
+
+  @IsOptional()
+  @IsNumber()
+  shipment_type_id?: number;
 }

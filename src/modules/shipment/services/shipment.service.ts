@@ -50,7 +50,7 @@ export class ShipmentService {
   }
 
   async findAll(dto: FindAllShipmentsDto): Promise<Shipment[]> {
-    const { region_id, role, is_negotiating } = dto;
+    const { region_id, role, is_negotiating, shipment_type_id } = dto;
 
     const query = this.queryBuilder()
       .leftJoinAndSelect(`${TableAlias.SHIPMENT}.customer`, 'customer')
@@ -71,19 +71,20 @@ export class ShipmentService {
       );
     }
 
+    if (shipment_type_id !== undefined) {
+      query.andWhere(
+        `${TableAlias.SHIPMENT}.shipment_type_id = :shipment_type_id`,
+        {
+          shipment_type_id,
+        },
+      );
+    }
+
     return await query.getMany();
   }
 
   async findOne(id: number): Promise<Shipment> {
     const query = this.queryBuilder()
-      .leftJoinAndSelect(
-        `${TableAlias.SHIPMENT}.pickup_region`,
-        'pickup_region',
-      )
-      .leftJoinAndSelect(
-        `${TableAlias.SHIPMENT}.drop_off_region`,
-        'drop_off_region',
-      )
       .leftJoinAndSelect(`${TableAlias.SHIPMENT}.packages`, 'packages')
       .where(`${TableAlias.SHIPMENT}.id = :id`, { id });
 
