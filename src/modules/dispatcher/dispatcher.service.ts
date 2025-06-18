@@ -11,6 +11,7 @@ import { UserService } from '../user/user.service';
 import { Dispatcher } from './entities/dispatcher.entity';
 import { CreateDispatcherDto } from './dtos/create-dispatcher.dto';
 import { UpdateDispatcherDto } from './dtos/update-dispatcher.dto';
+import { AuthService } from '../auth/auth.service';
 
 @Injectable()
 export class DispatcherService {
@@ -18,6 +19,7 @@ export class DispatcherService {
     @InjectRepository(Dispatcher)
     private readonly dispatcherRepository: Repository<Dispatcher>,
     private readonly userService: UserService,
+    private readonly authService: AuthService,
   ) {}
 
   private queryBuilder(): SelectQueryBuilder<Dispatcher> {
@@ -31,7 +33,7 @@ export class DispatcherService {
       );
     }
 
-    const createdUser = await this.userService.create(dto.user);
+    const createdUser = await this.authService.register(dto.user);
     try {
       const dispatcher = this.dispatcherRepository.create({
         ...dto,
