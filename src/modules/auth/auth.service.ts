@@ -148,7 +148,8 @@ export class AuthService {
         email,
         userId,
       );
-      await this.userService.activateUser(otp.id);
+      console.log('OTP validated:', otp);
+      await this.userService.activateUser(otp.email);
       return { message: 'Account activated successfully' };
     } catch (error) {
       throw new UnauthorizedException(error.message || 'Activation failed');

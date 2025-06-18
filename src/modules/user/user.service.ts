@@ -76,14 +76,17 @@ export class UserService {
     }
   }
 
-  async activateUser(id: number): Promise<User> {
+  async activateUser(email: string): Promise<User> {
     try {
-      const user = await this.findOne(id);
+      console.log('Activating user with ID:', email);
+      const user = await this.findByEmail(email);
       if (!user) {
         throw new Error('User not found');
       }
       user.is_verified = true;
-      return await this.userRepository.save(user);
+      const res = await this.userRepository.save(user);
+      console.log('Activating user res ID:', res);
+      return res;
     } catch (error) {
       throw new Error('Failed to activate user' + error.message);
     }
