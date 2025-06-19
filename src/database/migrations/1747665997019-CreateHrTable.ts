@@ -21,7 +21,7 @@ export class CreateHrTable1747665997019 implements MigrationInterface {
             generationStrategy: 'increment',
           },
           { name: 'user_id', type: 'int', isNullable: false },
-          { name: 'created_by_id', type: 'int', isNullable: true },
+          { name: 'created_by', type: 'int', isNullable: true },
           {
             name: 'date_of_joining',
             type: 'date',
@@ -65,7 +65,7 @@ export class CreateHrTable1747665997019 implements MigrationInterface {
         onDelete: 'CASCADE',
       }),
       new TableForeignKey({
-        columnNames: ['created_by_id'],
+        columnNames: ['created_by'],
         referencedColumnNames: ['id'],
         referencedTableName: 'users',
         onDelete: 'CASCADE',
@@ -77,7 +77,7 @@ export class CreateHrTable1747665997019 implements MigrationInterface {
     const table = await queryRunner.getTable(this.tableName);
     if (table) {
       for (const foreignKey of table.foreignKeys?.filter((fk) =>
-        ['user_id', 'created_by_id'].includes(fk.name),
+        ['user_id', 'created_by'].includes(fk.name),
       )) {
         await queryRunner.dropForeignKey(this.tableName, foreignKey);
       }

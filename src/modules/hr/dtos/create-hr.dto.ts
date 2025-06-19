@@ -31,7 +31,7 @@ export class CreateHrDto {
     description: 'The unique identifier for the created by user',
     required: false,
   })
-  created_by_id?: number;
+  created_by?: number;
 
   @IsNotEmpty()
   @IsDateString()

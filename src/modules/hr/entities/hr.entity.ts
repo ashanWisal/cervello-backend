@@ -28,7 +28,7 @@ export class HrEntity {
   user: User;
 
   @Column({ type: 'int', nullable: true })
-  created_by_id: number;
+  created_by: number;
 
   @Column({ type: 'date' })
   date_of_joining: string;

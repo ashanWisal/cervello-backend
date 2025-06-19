@@ -41,12 +41,12 @@ export class HrService {
 
       switch (dto.role) {
         case UserRoleEnum.DISPATCHER:
-          dto.created_by_id = user_id;
+          dto.created_by = user_id;
           createdEmployee = await this.dispatcherService.create(dto);
           break;
 
         case UserRoleEnum.QUOTE_MANAGER:
-          dto.created_by_id = user_id;
+          dto.created_by = user_id;
           createdEmployee = await this.quoteManagerService.create(dto);
           break;
 
@@ -73,7 +73,7 @@ export class HrService {
 
     const createdUser = await this.authService.register(dto.user);
     try {
-      dto.created_by_id = user_id;
+      dto.created_by = user_id;
       const dispatcher = this.hrRepository.create({
         ...dto,
         user: createdUser,
