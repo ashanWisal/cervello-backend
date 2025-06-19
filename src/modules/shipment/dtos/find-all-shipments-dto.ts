@@ -18,4 +18,8 @@ export class FindAllShipmentsDto {
   @IsOptional()
   @IsNumber()
   shipment_type_id?: number;
+
+  @IsOptional()
+  @IsNumber()
+  is_quotation_accepted?: number;
 }

@@ -13,6 +13,7 @@ import { UserService } from '../user/user.service';
 import { CreateQuoteManagerDto } from './dtos/create-quote-manager.dto';
 import { UpdateQuoteManagerDto } from './dtos/update-quote-manager.dto';
 import { QuoteManager } from './entities/quote-manager.entity';
+import { Shipment } from '../shipment/entities/shipment.entity';
 
 @Injectable()
 export class QuoteManagerService {
@@ -53,21 +54,15 @@ export class QuoteManagerService {
     }
   }
 
-  // async createQuotation(
-  //   shipmentId: number,
-  //   quote_amount: number,
-  // ): Promise<Shipment> {
-  //   const shipment = await this.shipmentService.findOne(shipmentId);
-
-  //   if (!shipment) {
-  //     throw new NotFoundException('Shipment not found');
-  //   }
-
-  //   shipment.quote_amount = quote_amount;
-  //   shipment.is_negotiating = NegotiationEnum.WAITING;
-
-  //   return await this.shipmentRepository.save(shipment);
-  // }
+  async createQuotation(
+    shipmentId: number,
+    quote_amount: number,
+  ): Promise<Shipment> {
+    return await this.shipmentService.updateQuoteDetails(
+      shipmentId,
+      quote_amount,
+    );
+  }
 
   async findAll() {
     const query = this.queryBuilder().leftJoinAndSelect(

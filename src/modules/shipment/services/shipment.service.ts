@@ -13,6 +13,7 @@ import { FindAllShipmentsDto } from '../dtos/find-all-shipments-dto';
 import { UpdateShipmentDto } from '../dtos/update-shipment.dto';
 import { Shipment } from '../entities/shipment.entity';
 import { PackageService } from './package.service';
+import { NegotiationEnum } from '../enums/negotiation.enum';
 
 @Injectable()
 export class ShipmentService {
@@ -50,7 +51,13 @@ export class ShipmentService {
   }
 
   async findAll(dto: FindAllShipmentsDto): Promise<Shipment[]> {
-    const { region_id, role, is_negotiating, shipment_type_id } = dto;
+    const {
+      region_id,
+      role,
+      is_negotiating,
+      shipment_type_id,
+      is_quotation_accepted,
+    } = dto;
 
     const query = this.queryBuilder()
       .leftJoinAndSelect(`${TableAlias.SHIPMENT}.customer`, 'customer')
@@ -71,11 +78,20 @@ export class ShipmentService {
       );
     }
 
-    if (shipment_type_id !== undefined) {
+    if (!!shipment_type_id) {
       query.andWhere(
         `${TableAlias.SHIPMENT}.shipment_type_id = :shipment_type_id`,
         {
           shipment_type_id,
+        },
+      );
+    }
+
+    if (!!is_quotation_accepted) {
+      query.andWhere(
+        `${TableAlias.SHIPMENT}.is_quotation_accepted = :is_quotation_accepted`,
+        {
+          is_quotation_accepted,
         },
       );
     }
@@ -118,19 +134,19 @@ export class ShipmentService {
     await this.shipmentRepository.remove(shipment);
   }
 
-  // async createQuotation(
-  //   shipmentId: number,
-  //   quote_amount: number,
-  // ): Promise<Shipment> {
-  //   const shipment = await this.findOne(shipmentId);
+  async updateQuoteDetails(
+    shipmentId: number,
+    quote_amount: number,
+  ): Promise<Shipment> {
+    const shipment = await this.findOne(shipmentId);
 
-  //   if (!shipment) {
-  //     throw new NotFoundException('Shipment not found');
-  //   }
+    if (!shipment) {
+      throw new NotFoundException('Shipment not found');
+    }
 
-  //   shipment.quote_amount = quote_amount;
-  //   shipment.is_negotiating = NegotiationEnum.WAITING;
+    shipment.quote_amount = quote_amount;
+    shipment.is_negotiating = NegotiationEnum.WAITING;
 
-  //   return await this.shipmentRepository.save(shipment);
-  // }
+    return await this.shipmentRepository.save(shipment);
+  }
 }
