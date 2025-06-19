@@ -39,9 +39,9 @@ export class DispatcherController {
   @Put(':id')
   async update(
     @Param('id') id: string,
-    @Body() updateDispatcherDTo: UpdateDispatcherDto,
+    @Body() updateDispatcherDto: UpdateDispatcherDto,
   ): Promise<Dispatcher> {
-    return this.dispatcherService.update(+id, updateDispatcherDTo);
+    return this.dispatcherService.update(+id, updateDispatcherDto);
   }
 
   @Delete(':id')

@@ -14,6 +14,7 @@ import { OtpModule } from './modules/otp/otp.module';
 import { ShipmentModule } from './modules/shipment/shipment.module';
 import { QuoteManagerModule } from './modules/quote-manager/quote-manager.module';
 import { DispatcherModule } from './modules/dispatcher/dispatcher.module';
+import { HrModule } from './modules/hr/hr.module';
 
 @Module({
   imports: [
@@ -42,6 +43,7 @@ import { DispatcherModule } from './modules/dispatcher/dispatcher.module';
     OtpModule,
     QuoteManagerModule,
     DispatcherModule,
+    HrModule,
   ],
   controllers: [AppController],
   providers: [AppService],
