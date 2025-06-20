@@ -66,7 +66,6 @@ export class Shipment {
   @Column({
     type: 'enum',
     enum: NegotiationStateEnum,
-    enumName: 'negotiation_state_enum', // optional for PostgreSQL
   })
   negotiation_state: NegotiationStateEnum;
 
