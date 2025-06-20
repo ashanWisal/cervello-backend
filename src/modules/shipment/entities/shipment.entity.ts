@@ -1,3 +1,6 @@
+import { TableAlias } from '@app/database/enums/table-alias.enum';
+import { Customer } from '@app/modules/customer/entities/customer.entity';
+import { RegionEntity } from '@app/modules/user/entities/region.entity';
 import {
   Column,
   Entity,
@@ -6,10 +9,8 @@ import {
   OneToMany,
   PrimaryGeneratedColumn,
 } from 'typeorm';
-import { NegotiationEnum } from '../enums/negotiation.enum';
-import { RegionEntity } from '@app/modules/user/entities/region.entity';
-import { TableAlias } from '@app/database/enums/table-alias.enum';
-import { Customer } from '@app/modules/customer/entities/customer.entity';
+import { NegotiationStateEnum } from '../enums/negotiation-state.enum';
+import { NegotiationEnum } from '../enums/negotiation-status.enum';
 import { Package } from './package.entity';
 
 @Entity(TableAlias.SHIPMENT)
@@ -62,15 +63,19 @@ export class Shipment {
   @Column({ type: 'decimal', nullable: true })
   accessorial_charges: number;
 
-  @Column({ type: 'boolean', default: false })
-  is_quotation_accepted: boolean;
+  @Column({
+    type: 'enum',
+    enum: NegotiationStateEnum,
+    default: NegotiationStateEnum.PENDING,
+  })
+  negotiation_state: NegotiationStateEnum;
 
   @Column({
     type: 'enum',
-    default: NegotiationEnum.PENDING,
     enum: NegotiationEnum,
+    default: NegotiationEnum.SUBMITTED,
   })
-  is_negotiating: NegotiationEnum;
+  negotiating_status: NegotiationEnum;
 
   @Column({ type: 'timestamp', default: () => 'CURRENT_TIMESTAMP' })
   created_at: Date;
