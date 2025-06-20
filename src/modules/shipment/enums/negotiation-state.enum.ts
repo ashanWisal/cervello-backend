@@ -1,5 +1,5 @@
-export class NegotiationStateEnum {
-  PENDING = 'pending';
-  ACCEPTED = 'accepted';
-  REJECTED = 'rejected';
+export enum NegotiationStateEnum {
+  PENDING = 'pending',
+  ACCEPTED = 'accepted',
+  REJECTED = 'rejected',
 }
