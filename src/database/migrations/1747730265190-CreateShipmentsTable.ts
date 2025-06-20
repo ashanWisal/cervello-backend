@@ -76,7 +76,7 @@ export class CreateShipmentsTable1747730265190 implements MigrationInterface {
             isNullable: true,
           },
           {
-            name: 'quotation_state',
+            name: 'negotiation_state',
             type: 'enum',
             enum: Object.keys(NegotiationStateEnum),
             isNullable: false,

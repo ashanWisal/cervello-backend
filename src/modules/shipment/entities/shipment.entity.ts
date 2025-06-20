@@ -64,7 +64,7 @@ export class Shipment {
   accessorial_charges: number;
 
   @Column({ type: 'enum', default: false })
-  quotation_state: NegotiationStateEnum;
+  negotiation_state: NegotiationStateEnum;
 
   @Column({
     type: 'enum',
