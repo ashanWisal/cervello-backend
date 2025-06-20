@@ -63,7 +63,11 @@ export class Shipment {
   @Column({ type: 'decimal', nullable: true })
   accessorial_charges: number;
 
-  @Column({ type: 'enum', default: false })
+  @Column({
+    type: 'enum',
+    enum: NegotiationStateEnum,
+    enumName: 'negotiation_state_enum', // optional for PostgreSQL
+  })
   negotiation_state: NegotiationStateEnum;
 
   @Column({
