@@ -73,6 +73,7 @@ export class Shipment {
   @Column({
     type: 'enum',
     enum: NegotiationEnum,
+    default: NegotiationEnum.SUBMITTED,
   })
   negotiating_status: NegotiationEnum;
 
