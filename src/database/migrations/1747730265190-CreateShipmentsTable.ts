@@ -1,4 +1,5 @@
-import { DefaultStatusEnum } from '@app/shared/enums/default-status.enum';
+import { NegotiationStateEnum } from '@modules/shipment/enums/negotiation-state.enum';
+import { NegotiationEnum } from '@modules/shipment/enums/negotiation-status.enum';
 import {
   MigrationInterface,
   QueryRunner,
@@ -61,6 +62,13 @@ export class CreateShipmentsTable1747730265190 implements MigrationInterface {
             isNullable: true,
           },
           {
+            name: 'width',
+            type: 'decimal',
+            precision: 10,
+            scale: 2,
+            isNullable: true,
+          },
+          {
             name: 'accessorial_charges',
             type: 'decimal',
             precision: 10,
@@ -68,16 +76,17 @@ export class CreateShipmentsTable1747730265190 implements MigrationInterface {
             isNullable: true,
           },
           {
-            name: 'is_quotation_accepted',
-            type: 'boolean',
+            name: 'negotiation_state',
+            type: 'enum',
+            enum: Object.keys(NegotiationStateEnum),
             isNullable: false,
             default: false,
           },
           {
-            name: 'is_negotiating',
+            name: 'negotiating_status',
             type: 'enum',
-            enum: Object.keys(DefaultStatusEnum),
-            isNullable: false,
+            enum: Object.keys(NegotiationEnum),
+            isNullable: true,
           },
           {
             name: 'created_at',
