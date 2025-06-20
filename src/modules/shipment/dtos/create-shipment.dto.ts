@@ -7,7 +7,7 @@ import {
   IsString,
   ValidateNested,
 } from 'class-validator';
-import { NegotiationStateEnum } from '../enums/negotiating-accepted-status.enum';
+import { NegotiationStateEnum } from '../enums/negotiation-state.enum';
 import { NegotiationEnum } from '../enums/negotiation-status.enum';
 import { CreatePackageDto } from './create-package.dto';
 

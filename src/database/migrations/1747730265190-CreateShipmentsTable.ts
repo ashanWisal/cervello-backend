@@ -1,5 +1,5 @@
-import { NegotiationStateEnum } from '@app/modules/shipment/enums/negotiating-accepted-status.enum';
-import { NegotiationEnum } from '@app/modules/shipment/enums/negotiation-status.enum';
+import { NegotiationStateEnum } from '@modules/shipment/enums/negotiation-state.enum';
+import { NegotiationEnum } from '@modules/shipment/enums/negotiation-status.enum';
 import {
   MigrationInterface,
   QueryRunner,
