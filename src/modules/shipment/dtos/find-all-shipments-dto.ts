@@ -1,5 +1,6 @@
 import { UserRoleEnum } from '@app/modules/user/enums/user-roles.enum';
 import { IsEnum, IsNumber, IsOptional } from 'class-validator';
+import { NegotiationStateEnum } from '../enums/negotiating-accepted-status.enum';
 import { NegotiationEnum } from '../enums/negotiation-status.enum';
 
 export class FindAllShipmentsDto {
@@ -20,6 +21,6 @@ export class FindAllShipmentsDto {
   shipment_type_id?: number;
 
   @IsOptional()
-  @IsNumber()
-  quotation_accepted_status?: number;
+  @IsEnum(NegotiationStateEnum)
+  negotiation_state?: NegotiationStateEnum;
 }

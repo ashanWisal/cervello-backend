@@ -1,3 +1,6 @@
+import { TableAlias } from '@app/database/enums/table-alias.enum';
+import { Customer } from '@app/modules/customer/entities/customer.entity';
+import { RegionEntity } from '@app/modules/user/entities/region.entity';
 import {
   Column,
   Entity,
@@ -6,12 +9,9 @@ import {
   OneToMany,
   PrimaryGeneratedColumn,
 } from 'typeorm';
+import { NegotiationStateEnum } from '../enums/negotiating-accepted-status.enum';
 import { NegotiationEnum } from '../enums/negotiation-status.enum';
-import { RegionEntity } from '@app/modules/user/entities/region.entity';
-import { TableAlias } from '@app/database/enums/table-alias.enum';
-import { Customer } from '@app/modules/customer/entities/customer.entity';
 import { Package } from './package.entity';
-import { NegotiatingAcceptedStatusEnum } from '../enums/negotiating-accepted-status.enum';
 
 @Entity(TableAlias.SHIPMENT)
 export class Shipment {
@@ -64,7 +64,7 @@ export class Shipment {
   accessorial_charges: number;
 
   @Column({ type: 'enum', default: false })
-  quotation_accepted_status: NegotiatingAcceptedStatusEnum;
+  quotation_state: NegotiationStateEnum;
 
   @Column({
     type: 'enum',

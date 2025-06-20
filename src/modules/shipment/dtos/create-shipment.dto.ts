@@ -7,7 +7,7 @@ import {
   IsString,
   ValidateNested,
 } from 'class-validator';
-import { NegotiatingAcceptedStatusEnum } from '../enums/negotiating-accepted-status.enum';
+import { NegotiationStateEnum } from '../enums/negotiating-accepted-status.enum';
 import { NegotiationEnum } from '../enums/negotiation-status.enum';
 import { CreatePackageDto } from './create-package.dto';
 
@@ -122,12 +122,12 @@ export class CreateShipmentDto {
   accessorial_charges?: number;
 
   @IsOptional()
-  @IsEnum(NegotiatingAcceptedStatusEnum)
+  @IsEnum(NegotiationStateEnum)
   @ApiProperty({
     description: 'Indicates if the quotation is accepted',
     required: false,
   })
-  quotation_accepted_status?: NegotiatingAcceptedStatusEnum;
+  negotiation_state?: NegotiationStateEnum;
 
   @IsOptional()
   @ApiProperty({

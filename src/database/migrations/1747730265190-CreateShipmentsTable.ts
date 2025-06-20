@@ -1,4 +1,4 @@
-import { NegotiatingAcceptedStatusEnum } from '@app/modules/shipment/enums/negotiating-accepted-status.enum';
+import { NegotiationStateEnum } from '@app/modules/shipment/enums/negotiating-accepted-status.enum';
 import { NegotiationEnum } from '@app/modules/shipment/enums/negotiation-status.enum';
 import {
   MigrationInterface,
@@ -76,9 +76,9 @@ export class CreateShipmentsTable1747730265190 implements MigrationInterface {
             isNullable: true,
           },
           {
-            name: 'quotation_accepted_status',
+            name: 'quotation_state',
             type: 'enum',
-            enum: Object.keys(NegotiatingAcceptedStatusEnum),
+            enum: Object.keys(NegotiationStateEnum),
             isNullable: false,
             default: false,
           },

@@ -56,7 +56,7 @@ export class ShipmentService {
       role,
       negotiating_status,
       shipment_type_id,
-      quotation_accepted_status,
+      negotiation_state,
     } = dto;
 
     const query = this.queryBuilder()
@@ -87,11 +87,11 @@ export class ShipmentService {
       );
     }
 
-    if (!!quotation_accepted_status) {
+    if (!!negotiation_state) {
       query.andWhere(
-        `${TableAlias.SHIPMENT}.quotation_accepted_status = :quotation_accepted_status`,
+        `${TableAlias.SHIPMENT}.negotiation_state = :negotiation_state`,
         {
-          quotation_accepted_status,
+          negotiation_state,
         },
       );
     }
