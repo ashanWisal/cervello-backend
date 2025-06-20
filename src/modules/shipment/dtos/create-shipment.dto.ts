@@ -1,14 +1,14 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import {
-  IsBoolean,
   IsEnum,
   IsNumber,
   IsOptional,
   IsString,
   ValidateNested,
 } from 'class-validator';
-import { NegotiationEnum } from '../enums/negotiation.enum';
+import { NegotiatingAcceptedStatusEnum } from '../enums/negotiating-accepted-status.enum';
+import { NegotiationEnum } from '../enums/negotiation-status.enum';
 import { CreatePackageDto } from './create-package.dto';
 
 export class CreateShipmentDto {
@@ -122,12 +122,12 @@ export class CreateShipmentDto {
   accessorial_charges?: number;
 
   @IsOptional()
-  @IsBoolean()
+  @IsEnum(NegotiatingAcceptedStatusEnum)
   @ApiProperty({
     description: 'Indicates if the quotation is accepted',
     required: false,
   })
-  is_quotation_accepted?: boolean;
+  quotation_accepted_status?: NegotiatingAcceptedStatusEnum;
 
   @IsOptional()
   @ApiProperty({
@@ -135,7 +135,7 @@ export class CreateShipmentDto {
     required: false,
   })
   @IsEnum(NegotiationEnum)
-  is_negotiating?: NegotiationEnum;
+  negotiating_status?: NegotiationEnum;
 
   @IsNumber()
   @ApiProperty({ description: 'The unique identifier for the shipment type' })

@@ -13,7 +13,7 @@ import { FindAllShipmentsDto } from '../dtos/find-all-shipments-dto';
 import { UpdateShipmentDto } from '../dtos/update-shipment.dto';
 import { Shipment } from '../entities/shipment.entity';
 import { PackageService } from './package.service';
-import { NegotiationEnum } from '../enums/negotiation.enum';
+import { NegotiationEnum } from '../enums/negotiation-status.enum';
 
 @Injectable()
 export class ShipmentService {
@@ -54,9 +54,9 @@ export class ShipmentService {
     const {
       region_id,
       role,
-      is_negotiating,
+      negotiating_status,
       shipment_type_id,
-      is_quotation_accepted,
+      quotation_accepted_status,
     } = dto;
 
     const query = this.queryBuilder()
@@ -69,11 +69,11 @@ export class ShipmentService {
       query.andWhere(`user.region_id = :region_id`, { region_id });
     }
 
-    if (!!is_negotiating) {
+    if (!!negotiating_status) {
       query.andWhere(
-        `${TableAlias.SHIPMENT}.is_negotiating = :is_negotiating`,
+        `${TableAlias.SHIPMENT}.negotiating_status = :negotiating_status`,
         {
-          is_negotiating,
+          negotiating_status,
         },
       );
     }
@@ -87,11 +87,11 @@ export class ShipmentService {
       );
     }
 
-    if (!!is_quotation_accepted) {
+    if (!!quotation_accepted_status) {
       query.andWhere(
-        `${TableAlias.SHIPMENT}.is_quotation_accepted = :is_quotation_accepted`,
+        `${TableAlias.SHIPMENT}.quotation_accepted_status = :quotation_accepted_status`,
         {
-          is_quotation_accepted,
+          quotation_accepted_status,
         },
       );
     }
@@ -145,7 +145,7 @@ export class ShipmentService {
     }
 
     shipment.quote_amount = quote_amount;
-    shipment.is_negotiating = NegotiationEnum.WAITING;
+    shipment.negotiating_status = NegotiationEnum.UNDER_REVIEW;
 
     return await this.shipmentRepository.save(shipment);
   }

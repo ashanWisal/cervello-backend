@@ -6,11 +6,12 @@ import {
   OneToMany,
   PrimaryGeneratedColumn,
 } from 'typeorm';
-import { NegotiationEnum } from '../enums/negotiation.enum';
+import { NegotiationEnum } from '../enums/negotiation-status.enum';
 import { RegionEntity } from '@app/modules/user/entities/region.entity';
 import { TableAlias } from '@app/database/enums/table-alias.enum';
 import { Customer } from '@app/modules/customer/entities/customer.entity';
 import { Package } from './package.entity';
+import { NegotiatingAcceptedStatusEnum } from '../enums/negotiating-accepted-status.enum';
 
 @Entity(TableAlias.SHIPMENT)
 export class Shipment {
@@ -62,15 +63,14 @@ export class Shipment {
   @Column({ type: 'decimal', nullable: true })
   accessorial_charges: number;
 
-  @Column({ type: 'boolean', default: false })
-  is_quotation_accepted: boolean;
+  @Column({ type: 'enum', default: false })
+  quotation_accepted_status: NegotiatingAcceptedStatusEnum;
 
   @Column({
     type: 'enum',
-    default: NegotiationEnum.PENDING,
     enum: NegotiationEnum,
   })
-  is_negotiating: NegotiationEnum;
+  negotiating_status: NegotiationEnum;
 
   @Column({ type: 'timestamp', default: () => 'CURRENT_TIMESTAMP' })
   created_at: Date;
