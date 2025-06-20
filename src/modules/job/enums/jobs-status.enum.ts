@@ -1,5 +1,4 @@
 export enum JobStatusEnum {
-  DRAFT = 'draft',
-  OPEN = 'open',
-  CLOSED = 'closed',
+  ACTIVE = 'active',
+  IN_ACTIVE = 'in-active',
 }

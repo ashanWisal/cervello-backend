@@ -1,3 +1,5 @@
+import { JobTypeEnum } from '@app/modules/job/enums/job-type.enum';
+import { JobEnum } from '@app/modules/job/enums/job.enum';
 import { JobStatusEnum } from '@app/modules/job/enums/jobs-status.enum';
 import {
   MigrationInterface,
@@ -28,16 +30,33 @@ export class CreateJobsTable1747737431655 implements MigrationInterface {
             name: 'status',
             type: 'enum',
             enum: Object.keys(JobStatusEnum),
-            default: `'draft'`,
+            default: `'active'`,
           },
-          { name: 'dispatched_date', type: 'timestamp', isNullable: true },
+          { name: 'location', type: 'varchar', isNullable: false },
           {
-            name: 'estimated_delivery_date',
-            type: 'timestamp',
+            name: 'job',
+            type: 'enum',
+            enum: Object.keys(JobEnum),
             isNullable: true,
           },
-          { name: 'mode_of_transport', type: 'varchar', isNullable: false },
-          { name: 'notes', type: 'text', isNullable: true },
+          {
+            name: 'job_type',
+            type: 'enum',
+            enum: Object.keys(JobTypeEnum),
+            isNullable: true,
+          },
+          { name: 'experience', type: 'varchar', isNullable: false },
+          { name: 'salary', type: 'decimal', isNullable: true },
+          {
+            name: 'application_start_Date',
+            type: 'date',
+            isNullable: false,
+          },
+          {
+            name: 'application_end_date',
+            type: 'date',
+            isNullable: false,
+          },
           {
             name: 'created_at',
             type: 'timestamp',

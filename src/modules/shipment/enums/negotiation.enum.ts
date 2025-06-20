@@ -1,8 +1,8 @@
 export enum NegotiationEnum {
-  PENDING = 'PENDING',
-  ACCEPTED = 'ACCEPTED',
-  REJECTED = 'REJECTED',
-  IN_PROGRESS = 'IN_PROGRESS',
-  COMPLETED = 'COMPLETED',
-  WAITING = 'WAITING',
+  PENDING = 'pending',
+  ACCEPTED = 'accepted',
+  REJECTED = 'rejected',
+  IN_PROGRESS = 'in-progress',
+  COMPLETED = 'completed',
+  WAITING = 'waiting',
 }
