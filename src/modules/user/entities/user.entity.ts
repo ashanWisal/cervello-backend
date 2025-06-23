@@ -7,6 +7,7 @@ import {
   Entity,
   JoinColumn,
   ManyToOne,
+  OneToMany,
   OneToOne,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
@@ -16,6 +17,7 @@ import { Customer } from '@modules/customer/entities/customer.entity';
 import { QuoteManager } from '@modules/quote-manager/entities/quote-manager.entity';
 import { Dispatcher } from '@app/modules/dispatcher/entities/dispatcher.entity';
 import { HrEntity } from '@app/modules/hr/entities/hr.entity';
+import { Job } from '@app/modules/job/entities/job.entity';
 
 @Entity(TableAlias.USER)
 export class User {
@@ -87,4 +89,7 @@ export class User {
 
   @OneToOne(() => HrEntity, (hr) => hr.user)
   hr: HrEntity;
+
+  @OneToMany(() => Job, (job) => job.user)
+  jobs: Job[];
 }

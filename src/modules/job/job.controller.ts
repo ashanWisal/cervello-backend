@@ -1,4 +1,65 @@
-import { Controller } from '@nestjs/common';
+import { GetUser } from '@app/shared/decorators/get-user.decorator';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Patch,
+  Post,
+  Put,
+  Query,
+} from '@nestjs/common';
+import { User } from '../user/entities/user.entity';
+import { CreateJobDto } from './dtos/create-job.dto';
+import { FindFilteredJobDto } from './dtos/find-filtered-jobs.dto';
+import { UpdateJobDto } from './dtos/update-job.dto';
+import { UpdateStatusDto } from './dtos/update-status.dto';
+import { Job } from './entities/job.entity';
+import { JobService } from './job.service';
 
 @Controller('job')
-export class JobController {}
+export class JobController {
+  constructor(private readonly jobService: JobService) {}
+
+  @Post()
+  async create(
+    @Body() dto: CreateJobDto,
+    @GetUser() { id }: User,
+  ): Promise<Job> {
+    return await this.jobService.create(dto, id);
+  }
+
+  @Get()
+  async findAll(@Query() query: FindFilteredJobDto): Promise<Job[]> {
+    return await this.jobService.findAll({
+      ...query,
+    });
+  }
+
+  @Get(':id')
+  async findOne(@Param('id') id): Promise<Job> {
+    return await this.jobService.findOne(id);
+  }
+
+  @Put(':id')
+  async update(
+    @Param('id') id: number,
+    @Body() dto: UpdateJobDto,
+  ): Promise<Job> {
+    return await this.jobService.update(id, dto);
+  }
+
+  @Delete(':id')
+  async remove(@Param('id') id: number): Promise<void> {
+    return await this.jobService.remove(id);
+  }
+
+  @Patch(':id')
+  async UpdateJobStatus(
+    @Param('id') id: number,
+    @Body() dto: UpdateStatusDto,
+  ): Promise<Job> {
+    return await this.jobService.updateJobStatus(id, dto);
+  }
+}

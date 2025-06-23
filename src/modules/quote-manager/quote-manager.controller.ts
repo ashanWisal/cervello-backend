@@ -7,6 +7,7 @@ import {
   Patch,
   Post,
   Put,
+  Query,
 } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import {
@@ -20,6 +21,11 @@ import { QuoteManager } from './entities/quote-manager.entity';
 import { QuoteManagerService } from './quote-manager.service';
 import { QuoteAmountDto } from './dtos/quote-amount.dto';
 import { Shipment } from '../shipment/entities/shipment.entity';
+import { GetUser } from '@app/shared/decorators/get-user.decorator';
+import { User } from '../user/entities/user.entity';
+import { RegionFilterShipmentDto } from './dtos/region-shipments-filter.dto';
+import { UserRoleEnum } from '../user/enums/user-roles.enum';
+import { FindAllShipmentsDto } from '../shipment/dtos/find-all-shipments-dto';
 
 ApiTags('quote-managers');
 @Controller('quote-managers')
@@ -43,8 +49,15 @@ export class QuoteManagerController {
   }
 
   @Get()
-  async findAll(): Promise<QuoteManager[]> {
-    return await this.quoteManagerService.findAll();
+  async findAll(
+    @GetUser() { region_id, role }: User,
+    @Query() query: RegionFilterShipmentDto,
+  ): Promise<QuoteManager[]> {
+    return await this.quoteManagerService.findAll({
+      ...query,
+      region_id,
+      role: role.name as UserRoleEnum,
+    });
   }
 
   @Get(':id')
@@ -63,5 +76,15 @@ export class QuoteManagerController {
   @Delete(':id')
   remove(@Param('id') id: string): Promise<void> {
     return this.quoteManagerService.remove(+id);
+  }
+
+  @Get('quote-manager-dashboard')
+  async getDashboard(@Query() dto: FindAllShipmentsDto) {
+    const data = await this.quoteManagerService.getDashboardSummary(dto);
+    return {
+      success: true,
+      message: 'Dashboard summary fetched successfully',
+      data,
+    };
   }
 }

@@ -14,6 +14,7 @@ import { UpdateShipmentDto } from '../dtos/update-shipment.dto';
 import { Shipment } from '../entities/shipment.entity';
 import { PackageService } from './package.service';
 import { NegotiationEnum } from '../enums/negotiation-status.enum';
+import { NegotiationStateEnum } from '../enums/negotiation-state.enum';
 
 @Injectable()
 export class ShipmentService {
@@ -148,5 +149,53 @@ export class ShipmentService {
     shipment.negotiating_status = NegotiationEnum.UNDER_REVIEW;
 
     return await this.shipmentRepository.save(shipment);
+  }
+
+  async getDashboardSummary(dto: FindAllShipmentsDto) {
+    const { region_id, role, negotiating_status } = dto;
+
+    const baseQuery = this.queryBuilder()
+      .leftJoin(`${TableAlias.SHIPMENT}.customer`, 'customer')
+      .leftJoin(`customer.user`, 'user')
+      .where(`${TableAlias.SHIPMENT}.deleted_at IS NULL`);
+
+    if (role !== UserRoleEnum.SUPER_ADMIN && region_id) {
+      baseQuery.andWhere('user.region_id = :region_id', { region_id });
+    }
+
+    if (negotiating_status) {
+      baseQuery.andWhere(
+        `${TableAlias.SHIPMENT}.negotiating_status = :negotiating_status`,
+        { negotiating_status },
+      );
+    }
+
+    const states = {
+      total: baseQuery.clone(),
+      pending: baseQuery
+        .clone()
+        .andWhere(`${TableAlias.SHIPMENT}.negotiation_state = :pending`, {
+          pending: NegotiationStateEnum.PENDING,
+        }),
+      accepted: baseQuery
+        .clone()
+        .andWhere(`${TableAlias.SHIPMENT}.negotiation_state = :accepted`, {
+          accepted: NegotiationStateEnum.ACCEPTED,
+        }),
+      rejected: baseQuery
+        .clone()
+        .andWhere(`${TableAlias.SHIPMENT}.negotiation_state = :rejected`, {
+          rejected: NegotiationStateEnum.REJECTED,
+        }),
+    };
+
+    const [total, pending, accepted, rejected] = await Promise.all([
+      states.total.getCount(),
+      states.pending.getCount(),
+      states.accepted.getCount(),
+      states.rejected.getCount(),
+    ]);
+
+    return { total, pending, accepted, rejected };
   }
 }
