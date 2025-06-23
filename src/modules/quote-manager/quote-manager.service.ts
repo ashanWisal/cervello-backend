@@ -6,7 +6,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Brackets, Repository, SelectQueryBuilder } from 'typeorm';
+import { Repository, SelectQueryBuilder } from 'typeorm';
 import { AuthService } from '../auth/auth.service';
 import { Shipment } from '../shipment/entities/shipment.entity';
 import { ShipmentService } from '../shipment/services/shipment.service';
@@ -67,26 +67,26 @@ export class QuoteManagerService {
   }
 
   async findAll(dto: RegionFilterShipmentDto) {
-    const { region_id, role } = dto;
+    const { region_id, role, shipment_type_id } = dto;
 
     const query = this.queryBuilder()
       .leftJoinAndSelect(`${TableAlias.QUOTE_MANAGER}.user`, 'user')
+      .leftJoinAndSelect(
+        'shipments',
+        'shipment',
+        'shipment.pickup_country_id = user.region_id AND shipment.deleted_at IS NULL',
+      )
+      .leftJoinAndSelect('shipment.customer', 'customer')
       .where(`${TableAlias.QUOTE_MANAGER}.deleted_at IS NULL`);
 
     if (role !== UserRoleEnum.SUPER_ADMIN && region_id) {
-      query.andWhere(
-        new Brackets((qb) => {
-          qb.where('user.region_id = :region_id', { region_id })
-            .orWhere(`EXISTS (
-              SELECT 1 FROM shipments s
-              LEFT JOIN customers c ON s.customer_id = c.id
-              LEFT JOIN users u ON c.user_id = u.id
-              WHERE s.pickup_country_id = :region_id
-                AND u.id = user.id
-                AND s.deleted_at IS NULL
-            )`);
-        }),
-      );
+      query.andWhere('user.region_id = :region_id', { region_id });
+    }
+
+    if (shipment_type_id) {
+      query.andWhere('shipment.shipment_type_id = :shipment_type_id', {
+        shipment_type_id,
+      });
     }
 
     return await query.getMany();
