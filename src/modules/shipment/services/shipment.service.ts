@@ -68,7 +68,7 @@ export class ShipmentService {
       .where(`${TableAlias.SHIPMENT}.deleted_at IS NULL`);
 
     if (role != UserRoleEnum.SUPER_ADMIN && !!region_id) {
-      query.andWhere(`user.region_id = :region_id`, { region_id });
+      query.andWhere(`pickup_country_id = :region_id`, { region_id });
     }
 
     if (!!negotiating_status) {
@@ -97,7 +97,7 @@ export class ShipmentService {
         },
       );
     }
-
+    console.log(query.getSql());
     return await query.getMany();
   }
 
