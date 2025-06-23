@@ -48,7 +48,7 @@ export class QuoteManagerController {
     return this.quoteManagerService.createQuotation(id, quote_amount);
   }
 
-  @Get()
+  @Get('all')
   async findAll(
     @GetUser() { region_id, role }: User,
     @Query() query: RegionFilterShipmentDto,
@@ -60,7 +60,7 @@ export class QuoteManagerController {
     });
   }
 
-  @Get(':id')
+  @Get('deatails/:id')
   async findOne(@Param('id') id: string): Promise<QuoteManager> {
     return await this.quoteManagerService.findOne(+id);
   }
@@ -78,7 +78,7 @@ export class QuoteManagerController {
     return this.quoteManagerService.remove(+id);
   }
 
-  @Get('quote-manager-dashboard')
+  @Get('stats')
   async getDashboard(@Query() dto: FindAllShipmentsDto) {
     const data = await this.quoteManagerService.getDashboardSummary(dto);
     return {
