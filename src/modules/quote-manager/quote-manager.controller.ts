@@ -40,7 +40,7 @@ export class QuoteManagerController {
   }
 
   @QuoteManagerOnly()
-  @Patch('send-quotation:id')
+  @Patch('send-quotation/:id')
   async sendQuotation(
     @Param('id') id: number,
     @Body() { quote_amount }: QuoteAmountDto,
