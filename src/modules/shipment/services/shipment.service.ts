@@ -1,3 +1,4 @@
+import { GetUser } from '@app/shared/decorators/get-user.decorator';
 import { TableAlias } from '@database/enums/table-alias.enum';
 import { UserRoleEnum } from '@modules/user/enums/user-roles.enum';
 import {
@@ -12,9 +13,9 @@ import { CreateShipmentDto } from '../dtos/create-shipment.dto';
 import { FindAllShipmentsDto } from '../dtos/find-all-shipments-dto';
 import { UpdateShipmentDto } from '../dtos/update-shipment.dto';
 import { Shipment } from '../entities/shipment.entity';
-import { PackageService } from './package.service';
-import { NegotiationEnum } from '../enums/negotiation-status.enum';
 import { NegotiationStateEnum } from '../enums/negotiation-state.enum';
+import { NegotiationEnum } from '../enums/negotiation-status.enum';
+import { PackageService } from './package.service';
 
 @Injectable()
 export class ShipmentService {
@@ -151,8 +152,8 @@ export class ShipmentService {
     return await this.shipmentRepository.save(shipment);
   }
 
-  async getDashboardSummary(dto: FindAllShipmentsDto) {
-    const { region_id, role, negotiating_status } = dto;
+  async getDashboardSummary(@GetUser() user: any) {
+    const { region_id, role } = user;
 
     const baseQuery = this.queryBuilder()
       .leftJoin(`${TableAlias.SHIPMENT}.customer`, 'customer')
@@ -161,13 +162,6 @@ export class ShipmentService {
 
     if (role !== UserRoleEnum.SUPER_ADMIN && region_id) {
       baseQuery.andWhere('user.region_id = :region_id', { region_id });
-    }
-
-    if (negotiating_status) {
-      baseQuery.andWhere(
-        `${TableAlias.SHIPMENT}.negotiating_status = :negotiating_status`,
-        { negotiating_status },
-      );
     }
 
     const states = {

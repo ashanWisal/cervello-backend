@@ -1,3 +1,4 @@
+import { GetUser } from '@app/shared/decorators/get-user.decorator';
 import {
   Body,
   Controller,
@@ -15,17 +16,15 @@ import {
   HROnly,
   QuoteManagerOnly,
 } from '@shared/decorators/user-access.decorators';
+import { Shipment } from '../shipment/entities/shipment.entity';
+import { User } from '../user/entities/user.entity';
+import { UserRoleEnum } from '../user/enums/user-roles.enum';
 import { CreateQuoteManagerDto } from './dtos/create-quote-manager.dto';
+import { QuoteAmountDto } from './dtos/quote-amount.dto';
+import { RegionFilterShipmentDto } from './dtos/region-shipments-filter.dto';
 import { UpdateQuoteManagerDto } from './dtos/update-quote-manager.dto';
 import { QuoteManager } from './entities/quote-manager.entity';
 import { QuoteManagerService } from './quote-manager.service';
-import { QuoteAmountDto } from './dtos/quote-amount.dto';
-import { Shipment } from '../shipment/entities/shipment.entity';
-import { GetUser } from '@app/shared/decorators/get-user.decorator';
-import { User } from '../user/entities/user.entity';
-import { RegionFilterShipmentDto } from './dtos/region-shipments-filter.dto';
-import { UserRoleEnum } from '../user/enums/user-roles.enum';
-import { FindAllShipmentsDto } from '../shipment/dtos/find-all-shipments-dto';
 
 ApiTags('quote-managers');
 @Controller('quote-managers')
@@ -79,12 +78,7 @@ export class QuoteManagerController {
   }
 
   @Get('stats')
-  async getDashboard(@Query() dto: FindAllShipmentsDto) {
-    const data = await this.quoteManagerService.getDashboardSummary(dto);
-    return {
-      success: true,
-      message: 'Dashboard summary fetched successfully',
-      data,
-    };
+  async getDashboard(@GetUser() user: any) {
+    return await this.quoteManagerService.getDashboardSummary(user);
   }
 }

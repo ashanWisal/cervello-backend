@@ -6,9 +6,8 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, SelectQueryBuilder } from 'typeorm';
+import { Brackets, Repository, SelectQueryBuilder } from 'typeorm';
 import { AuthService } from '../auth/auth.service';
-import { FindAllShipmentsDto } from '../shipment/dtos/find-all-shipments-dto';
 import { Shipment } from '../shipment/entities/shipment.entity';
 import { ShipmentService } from '../shipment/services/shipment.service';
 import { UserRoleEnum } from '../user/enums/user-roles.enum';
@@ -74,8 +73,20 @@ export class QuoteManagerService {
       .leftJoinAndSelect(`${TableAlias.QUOTE_MANAGER}.user`, 'user')
       .where(`${TableAlias.QUOTE_MANAGER}.deleted_at IS NULL`);
 
-    if (role != UserRoleEnum.SUPER_ADMIN && !!region_id) {
-      query.andWhere(`user.region_id = :region_id`, { region_id });
+    if (role !== UserRoleEnum.SUPER_ADMIN && region_id) {
+      query.andWhere(
+        new Brackets((qb) => {
+          qb.where('user.region_id = :region_id', { region_id })
+            .orWhere(`EXISTS (
+              SELECT 1 FROM shipments s
+              LEFT JOIN customers c ON s.customer_id = c.id
+              LEFT JOIN users u ON c.user_id = u.id
+              WHERE s.pickup_country_id = :region_id
+                AND u.id = user.id
+                AND s.deleted_at IS NULL
+            )`);
+        }),
+      );
     }
 
     return await query.getMany();
@@ -126,7 +137,7 @@ export class QuoteManagerService {
     await this.quoteManagerRepository.remove(quoteManager);
   }
 
-  async getDashboardSummary(dto: FindAllShipmentsDto) {
-    return this.shipmentService.getDashboardSummary(dto);
+  async getDashboardSummary(user: any) {
+    return this.shipmentService.getDashboardSummary(user);
   }
 }
