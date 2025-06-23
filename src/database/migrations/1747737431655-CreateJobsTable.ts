@@ -1,6 +1,6 @@
 import { JobTypeEnum } from '@app/modules/job/enums/job-type.enum';
 import { JobEnum } from '@app/modules/job/enums/job.enum';
-import { JobStatusEnum } from '@app/modules/job/enums/jobs-status.enum';
+import { JobStatusEnum } from '@app/modules/job/enums/job-status.enum';
 import {
   MigrationInterface,
   QueryRunner,

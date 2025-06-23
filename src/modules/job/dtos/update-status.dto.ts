@@ -1,5 +1,5 @@
 import { IsEnum, IsOptional } from 'class-validator';
-import { JobStatusEnum } from '../enums/jobs-status.enum';
+import { JobStatusEnum } from '../enums/job-status.enum';
 
 export class UpdateStatusDto {
   @IsOptional()

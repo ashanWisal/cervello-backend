@@ -8,7 +8,7 @@ import {
   ManyToOne,
   JoinColumn,
 } from 'typeorm';
-import { JobStatusEnum } from '../enums/jobs-status.enum';
+import { JobStatusEnum } from '../enums/job-status.enum';
 import { JobEnum } from '../enums/job.enum';
 import { JobTypeEnum } from '../enums/job-type.enum';
 import { User } from '@app/modules/user/entities/user.entity';

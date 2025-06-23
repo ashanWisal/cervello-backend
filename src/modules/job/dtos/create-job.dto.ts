@@ -2,7 +2,7 @@ import { ApiProperty } from '@nestjs/swagger';
 import { IsDateString, IsEnum, IsNumber, IsString } from 'class-validator';
 import { JobTypeEnum } from '../enums/job-type.enum';
 import { JobEnum } from '../enums/job.enum';
-import { JobStatusEnum } from '../enums/jobs-status.enum';
+import { JobStatusEnum } from '../enums/job-status.enum';
 
 export class CreateJobDto {
   @IsNumber()
