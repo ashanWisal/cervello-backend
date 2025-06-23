@@ -9,4 +9,8 @@ export class RegionFilterShipmentDto {
   @IsOptional()
   @IsEnum(UserRoleEnum)
   role?: UserRoleEnum;
+
+  @IsOptional()
+  @IsNumber()
+  shipment_type_id?: number;
 }
