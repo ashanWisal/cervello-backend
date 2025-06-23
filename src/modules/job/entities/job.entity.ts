@@ -9,7 +9,7 @@ import {
   JoinColumn,
 } from 'typeorm';
 import { JobStatusEnum } from '../enums/job-status.enum';
-import { JobEnum } from '../enums/job.enum';
+import { JobCategoryEnum } from '../enums/job-category.enum';
 import { JobTypeEnum } from '../enums/job-type.enum';
 import { User } from '@app/modules/user/entities/user.entity';
 import { TableAlias } from '@app/database/enums/table-alias.enum';
@@ -22,7 +22,7 @@ export class Job {
   posted_by: number;
 
   @ManyToOne(() => User, (user) => user.jobs, {
-    eager: true,
+    eager: false,
   })
   @JoinColumn({ name: 'posted_by' })
   user: User;
@@ -45,10 +45,10 @@ export class Job {
 
   @Column({
     type: 'enum',
-    enum: JobEnum,
+    enum: JobCategoryEnum,
     nullable: true,
   })
-  job?: JobEnum;
+  job?: JobCategoryEnum;
 
   @Column({
     name: 'job_type',

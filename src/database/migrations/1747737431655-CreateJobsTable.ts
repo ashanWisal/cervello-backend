@@ -1,5 +1,5 @@
 import { JobTypeEnum } from '@app/modules/job/enums/job-type.enum';
-import { JobEnum } from '@app/modules/job/enums/job.enum';
+import { JobCategoryEnum } from '@app/modules/job/enums/job-category.enum';
 import { JobStatusEnum } from '@app/modules/job/enums/job-status.enum';
 import {
   MigrationInterface,
@@ -30,13 +30,13 @@ export class CreateJobsTable1747737431655 implements MigrationInterface {
             name: 'status',
             type: 'enum',
             enum: Object.keys(JobStatusEnum),
-            default: `'active'`,
+            default: JobStatusEnum.ACTIVE,
           },
           { name: 'location', type: 'varchar', isNullable: false },
           {
             name: 'job',
             type: 'enum',
-            enum: Object.keys(JobEnum),
+            enum: Object.keys(JobCategoryEnum),
             isNullable: true,
           },
           {

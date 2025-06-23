@@ -8,12 +8,15 @@ import {
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, SelectQueryBuilder } from 'typeorm';
 import { AuthService } from '../auth/auth.service';
+import { FindAllShipmentsDto } from '../shipment/dtos/find-all-shipments-dto';
+import { Shipment } from '../shipment/entities/shipment.entity';
 import { ShipmentService } from '../shipment/services/shipment.service';
+import { UserRoleEnum } from '../user/enums/user-roles.enum';
 import { UserService } from '../user/user.service';
 import { CreateQuoteManagerDto } from './dtos/create-quote-manager.dto';
+import { RegionFilterShipmentDto } from './dtos/region-shipments-filter.dto';
 import { UpdateQuoteManagerDto } from './dtos/update-quote-manager.dto';
 import { QuoteManager } from './entities/quote-manager.entity';
-import { Shipment } from '../shipment/entities/shipment.entity';
 
 @Injectable()
 export class QuoteManagerService {
@@ -64,11 +67,17 @@ export class QuoteManagerService {
     );
   }
 
-  async findAll() {
-    const query = this.queryBuilder().leftJoinAndSelect(
-      `${TableAlias.QUOTE_MANAGER}.user`,
-      'user',
-    );
+  async findAll(dto: RegionFilterShipmentDto) {
+    const { region_id, role } = dto;
+
+    const query = this.queryBuilder()
+      .leftJoinAndSelect(`${TableAlias.QUOTE_MANAGER}.user`, 'user')
+      .where(`${TableAlias.QUOTE_MANAGER}.deleted_at IS NULL`);
+
+    if (role != UserRoleEnum.SUPER_ADMIN && !!region_id) {
+      query.andWhere(`user.region_id = :region_id`, { region_id });
+    }
+
     return await query.getMany();
   }
 
@@ -115,5 +124,9 @@ export class QuoteManagerService {
       throw new NotFoundException(`Quote manager with ID ${id} not found`);
     }
     await this.quoteManagerRepository.remove(quoteManager);
+  }
+
+  async getDashboardSummary(dto: FindAllShipmentsDto) {
+    return this.shipmentService.getDashboardSummary(dto);
   }
 }

@@ -1,7 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { IsDateString, IsEnum, IsNumber, IsString } from 'class-validator';
 import { JobTypeEnum } from '../enums/job-type.enum';
-import { JobEnum } from '../enums/job.enum';
+import { JobCategoryEnum } from '../enums/job-category.enum';
 import { JobStatusEnum } from '../enums/job-status.enum';
 
 export class CreateJobDto {
@@ -26,12 +26,12 @@ export class CreateJobDto {
   })
   job_type: JobTypeEnum;
 
-  @IsEnum(JobEnum)
+  @IsEnum(JobCategoryEnum)
   @ApiProperty({
-    enum: JobEnum,
+    enum: JobCategoryEnum,
     description: 'The job category (e.g., permanent, contract, internship)',
   })
-  job: JobEnum;
+  job: JobCategoryEnum;
 
   @IsEnum(JobStatusEnum)
   @ApiProperty({

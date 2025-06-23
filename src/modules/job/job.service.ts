@@ -34,45 +34,31 @@ export class JobService {
 
   async findAll(dto: FindFilteredJobDto): Promise<Job[]> {
     const { status, posted_by } = dto;
-    try {
-      const query = this.queryBuilder().where(
-        `${TableAlias.JOB}.deleted_at IS NULL`,
-      );
+    const query = this.queryBuilder().where(
+      `${TableAlias.JOB}.deleted_at IS NULL`,
+    );
 
-      if (!!status) {
-        query.andWhere(`${TableAlias.JOB}.status = :status`, {
-          status,
-        });
-      }
-
-      if (!!posted_by) {
-        query.andWhere(`${TableAlias.JOB}.posted_by = :posted_by`, {
-          posted_by,
-        });
-      }
-
-      return await query.getMany();
-    } catch (error) {
-      throw new InternalServerErrorException(
-        'Failed to fetch jobs',
-        error.message,
-      );
+    if (!!status) {
+      query.andWhere(`${TableAlias.JOB}.status = :status`, {
+        status,
+      });
     }
+
+    if (!!posted_by) {
+      query.andWhere(`${TableAlias.JOB}.posted_by = :posted_by`, {
+        posted_by,
+      });
+    }
+
+    return await query.getMany();
   }
 
   async findOne(id: number): Promise<Job> {
-    try {
-      const job = await this.queryBuilder().where('id = :id', { id }).getOne();
-      if (!job) {
-        throw new InternalServerErrorException('Job not found');
-      }
-      return job;
-    } catch (error) {
-      throw new InternalServerErrorException(
-        'Failed to fetch job',
-        error.message,
-      );
+    const job = await this.queryBuilder().where('id = :id', { id }).getOne();
+    if (!job) {
+      throw new InternalServerErrorException('Job not found');
     }
+    return job;
   }
 
   async update(id: number, dto: UpdateJobDto): Promise<Job> {
@@ -88,11 +74,11 @@ export class JobService {
   }
 
   async remove(id: number): Promise<void> {
+    const job = await this.findOne(id);
+    if (!job) {
+      throw new InternalServerErrorException('Job not found');
+    }
     try {
-      const job = await this.findOne(id);
-      if (!job) {
-        throw new InternalServerErrorException('Job not found');
-      }
       await this.jobRepository.remove(job);
     } catch (error) {
       throw new InternalServerErrorException(
@@ -103,11 +89,12 @@ export class JobService {
   }
 
   async updateJobStatus(id: number, status: UpdateStatusDto): Promise<Job> {
+    const job = await this.findOne(id);
+    if (!job) {
+      throw new InternalServerErrorException('Job not found');
+    }
+
     try {
-      const job = await this.findOne(id);
-      if (!job) {
-        throw new InternalServerErrorException('Job not found');
-      }
       job.status = status.status;
       return await this.jobRepository.save(job);
     } catch (error) {
