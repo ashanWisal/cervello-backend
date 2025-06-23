@@ -190,6 +190,11 @@ export class ShipmentService {
       states.rejected.getCount(),
     ]);
 
-    return { total, pending, accepted, rejected };
+    return {
+      total: total || 0,
+      pending: pending || 0,
+      accepted: accepted || 0,
+      rejected: rejected || 0,
+    };
   }
 }
