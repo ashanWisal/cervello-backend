@@ -19,7 +19,7 @@ import { NegotiationStateEnum } from '../enums/negotiation-state.enum';
 import { NegotiationEnum } from '../enums/negotiation-status.enum';
 import { PackageService } from './package.service';
 import { CustomerService } from '@app/modules/customer/customer.service';
-import { QuoteAcceptReject } from '@app/modules/customer/dto/quote-accept-reject-dto';
+import { QuoteAcceptReject } from '@app/modules/customer/dto/quote-accept-reject.dto';
 
 @Injectable()
 export class ShipmentService {

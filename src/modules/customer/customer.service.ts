@@ -9,7 +9,7 @@ import { Repository, SelectQueryBuilder } from 'typeorm';
 import { AuthService } from '../auth/auth.service';
 import { ShipmentService } from '../shipment/services/shipment.service';
 import { CreateCustomerDto } from './dto/create-customer.dto';
-import { QuoteAcceptReject } from './dto/quote-accept-reject-dto';
+import { QuoteAcceptReject } from './dto/quote-accept-reject.dto';
 import { Customer } from './entities/customer.entity';
 
 @Injectable()

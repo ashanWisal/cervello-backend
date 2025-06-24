@@ -11,7 +11,7 @@ import {
 import { CustomerService } from './customer.service';
 import { Customer } from './entities/customer.entity';
 import { Public } from '@app/shared/decorators/user-access.decorators';
-import { QuoteAcceptReject } from './dto/quote-accept-reject-dto';
+import { QuoteAcceptReject } from './dto/quote-accept-reject.dto';
 
 @Controller('customers')
 export class CustomerController {
