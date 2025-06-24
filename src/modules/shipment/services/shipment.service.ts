@@ -161,9 +161,8 @@ export class ShipmentService {
       .where(`${TableAlias.SHIPMENT}.deleted_at IS NULL`);
 
     if (role !== UserRoleEnum.SUPER_ADMIN && region_id) {
-      baseQuery.andWhere('user.region_id = :region_id', { region_id });
+      baseQuery.andWhere('pickup_country_id = :region_id', { region_id });
     }
-
     const states = {
       total: baseQuery.clone(),
       pending: baseQuery
