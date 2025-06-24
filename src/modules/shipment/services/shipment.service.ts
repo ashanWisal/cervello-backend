@@ -3,6 +3,8 @@ import { TableAlias } from '@database/enums/table-alias.enum';
 import { UserRoleEnum } from '@modules/user/enums/user-roles.enum';
 import {
   BadRequestException,
+  forwardRef,
+  Inject,
   Injectable,
   Logger,
   NotFoundException,
@@ -17,6 +19,7 @@ import { NegotiationStateEnum } from '../enums/negotiation-state.enum';
 import { NegotiationEnum } from '../enums/negotiation-status.enum';
 import { PackageService } from './package.service';
 import { CustomerService } from '@app/modules/customer/customer.service';
+import { QuoteAcceptReject } from '@app/modules/customer/dto/quote-accept-reject.dto';
 
 @Injectable()
 export class ShipmentService {
@@ -26,6 +29,7 @@ export class ShipmentService {
     @InjectRepository(Shipment)
     private readonly shipmentRepository: Repository<Shipment>,
     private readonly packageService: PackageService,
+    @Inject(forwardRef(() => CustomerService))
     private readonly customerService: CustomerService,
   ) {}
 
@@ -163,6 +167,23 @@ export class ShipmentService {
 
     shipment.quote_amount = quote_amount;
     shipment.negotiating_status = NegotiationEnum.UNDER_REVIEW;
+
+    return await this.shipmentRepository.save(shipment);
+  }
+
+  async acceptOrReject(id: number, dto: QuoteAcceptReject) {
+    const shipment = await this.findOne(id);
+
+    if (!shipment) {
+      throw new NotFoundException('Shipment not found');
+    }
+
+    if (dto.negotiation_state == NegotiationStateEnum.ACCEPTED) {
+      shipment.negotiation_state = NegotiationStateEnum.ACCEPTED;
+      shipment.quote_amount = dto.quote_amount;
+    } else {
+      shipment.negotiation_state = NegotiationStateEnum.REJECTED;
+    }
 
     return await this.shipmentRepository.save(shipment);
   }
