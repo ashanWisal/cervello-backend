@@ -54,9 +54,9 @@ export class AuthService {
         case UserRoleEnum.SUPER_ADMIN:
           extraRelationKey = 'user.super_admin';
           break;
-        case UserRoleEnum.ADMIN:
-          extraRelationKey = 'user.admin';
-          break;
+        // case UserRoleEnum.ADMIN:
+        //   extraRelationKey = 'user.admin';
+        //   break;
         case UserRoleEnum.CUSTOMER:
           extraRelationKey = 'user.customer';
           break;
