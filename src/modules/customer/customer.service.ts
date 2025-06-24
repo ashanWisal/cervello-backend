@@ -49,7 +49,7 @@ export class CustomerService {
   async findOne(id: number): Promise<Customer> {
     return await this.queryBuilder()
       .leftJoinAndSelect(`${TableAlias.CUSTOMER}.user`, 'user')
-      .leftJoinAndSelect(`${TableAlias.CUSTOMER}.role`, 'role')
+      .leftJoinAndSelect(`user.role`, 'role')
       .where(`${TableAlias.CUSTOMER}.id = :id`, { id })
       .getOne();
   }
