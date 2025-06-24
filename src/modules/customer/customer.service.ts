@@ -6,9 +6,11 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, SelectQueryBuilder } from 'typeorm';
-import { CreateCustomerDto } from './dto/create-customer.dto';
-import { Customer } from './entities/customer.entity';
 import { AuthService } from '../auth/auth.service';
+import { ShipmentService } from '../shipment/services/shipment.service';
+import { CreateCustomerDto } from './dto/create-customer.dto';
+import { QuoteAcceptReject } from './dto/quote-accept-reject-dto';
+import { Customer } from './entities/customer.entity';
 
 @Injectable()
 export class CustomerService {
@@ -16,6 +18,7 @@ export class CustomerService {
     @InjectRepository(Customer)
     private readonly customerRepository: Repository<Customer>,
     private readonly authService: AuthService,
+    private readonly shipmentService: ShipmentService,
   ) {}
 
   private queryBuilder(): SelectQueryBuilder<Customer> {
@@ -44,6 +47,10 @@ export class CustomerService {
       .leftJoinAndSelect(`${TableAlias.CUSTOMER}.user`, 'user')
       .leftJoinAndSelect(`${TableAlias.CUSTOMER}.role`, 'role')
       .getMany();
+  }
+
+  async acceptOrReject(id: number, dto: QuoteAcceptReject) {
+    return await this.shipmentService.acceptOrReject(id, dto);
   }
 
   async findOne(id: number): Promise<Customer> {

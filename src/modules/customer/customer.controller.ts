@@ -6,10 +6,12 @@ import {
   Body,
   Controller,
   Post,
+  Patch,
 } from '@nestjs/common';
 import { CustomerService } from './customer.service';
 import { Customer } from './entities/customer.entity';
 import { Public } from '@app/shared/decorators/user-access.decorators';
+import { QuoteAcceptReject } from './dto/quote-accept-reject-dto';
 
 @Controller('customers')
 export class CustomerController {
@@ -36,6 +38,11 @@ export class CustomerController {
     @Body() customer: Partial<Customer>,
   ): Promise<Customer> {
     return this.customerService.update(+id, customer);
+  }
+
+  @Patch(':id')
+  async quoteAcceptOrReject(@Param('id') id: number, dto: QuoteAcceptReject) {
+    return this.customerService.acceptOrReject(+id, dto);
   }
 
   @Delete(':id')
