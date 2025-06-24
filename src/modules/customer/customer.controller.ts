@@ -40,7 +40,7 @@ export class CustomerController {
     return this.customerService.update(+id, customer);
   }
 
-  @Patch(':id')
+  @Patch('quotes/:id/accept-reject')
   async quoteAcceptOrReject(@Param('id') id: number, dto: QuoteAcceptReject) {
     return this.customerService.acceptOrReject(+id, dto);
   }

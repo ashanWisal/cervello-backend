@@ -29,7 +29,7 @@ export class ShipmentService {
     @InjectRepository(Shipment)
     private readonly shipmentRepository: Repository<Shipment>,
     private readonly packageService: PackageService,
-    @Inject(forwardRef(() => CustomerService)) // ✅ THIS IS MANDATORY
+    @Inject(forwardRef(() => CustomerService))
     private readonly customerService: CustomerService,
   ) {}
 
