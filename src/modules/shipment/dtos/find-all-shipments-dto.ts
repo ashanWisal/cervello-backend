@@ -9,6 +9,10 @@ export class FindAllShipmentsDto {
   region_id?: number;
 
   @IsOptional()
+  @IsNumber()
+  id?: number;
+
+  @IsOptional()
   @IsEnum(UserRoleEnum)
   role?: UserRoleEnum;
 

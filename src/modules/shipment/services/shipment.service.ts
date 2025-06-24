@@ -16,6 +16,7 @@ import { Shipment } from '../entities/shipment.entity';
 import { NegotiationStateEnum } from '../enums/negotiation-state.enum';
 import { NegotiationEnum } from '../enums/negotiation-status.enum';
 import { PackageService } from './package.service';
+import { CustomerService } from '@app/modules/customer/customer.service';
 
 @Injectable()
 export class ShipmentService {
@@ -25,6 +26,7 @@ export class ShipmentService {
     @InjectRepository(Shipment)
     private readonly shipmentRepository: Repository<Shipment>,
     private readonly packageService: PackageService,
+    private readonly customerService: CustomerService,
   ) {}
 
   private queryBuilder(): SelectQueryBuilder<Shipment> {
@@ -54,6 +56,7 @@ export class ShipmentService {
 
   async findAll(dto: FindAllShipmentsDto): Promise<Shipment[]> {
     const {
+      id,
       region_id,
       role,
       negotiating_status,
@@ -61,13 +64,25 @@ export class ShipmentService {
       negotiation_state,
     } = dto;
 
+    const customer = await this.customerService.findOne(id);
+
     const query = this.queryBuilder()
       .leftJoinAndSelect(`${TableAlias.SHIPMENT}.customer`, 'customer')
       .leftJoinAndSelect(`customer.user`, 'user')
       .leftJoinAndSelect(`${TableAlias.SHIPMENT}.packages`, 'packages')
       .where(`${TableAlias.SHIPMENT}.deleted_at IS NULL`);
 
-    if (role != UserRoleEnum.SUPER_ADMIN && !!region_id) {
+    if (role === UserRoleEnum.CUSTOMER) {
+      query.andWhere(`${TableAlias.SHIPMENT}.customer_id = :customer_id`, {
+        customer_id: customer.id,
+      });
+    }
+
+    if (
+      role != UserRoleEnum.SUPER_ADMIN &&
+      role !== UserRoleEnum.CUSTOMER &&
+      !!region_id
+    ) {
       query.andWhere(`pickup_country_id = :region_id`, { region_id });
     }
 

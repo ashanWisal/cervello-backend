@@ -14,6 +14,7 @@ import { ShipmentCategory } from './entities/shipment-category.entity';
 import { Shipment } from './entities/shipment.entity';
 import { PackageService } from './services/package.service';
 import { Package } from './entities/package.entity';
+import { CustomerModule } from '../customer/customer.module';
 
 @Module({
   imports: [
@@ -23,6 +24,7 @@ import { Package } from './entities/package.entity';
       Shipment,
       Package,
     ]),
+    CustomerModule,
   ],
   providers: [
     ShipmentService,
