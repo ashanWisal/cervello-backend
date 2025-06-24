@@ -30,12 +30,13 @@ export class ShipmentController {
 
   @Get()
   async findAll(
-    @GetUser() { region_id, role }: User,
+    @GetUser() { region_id, role, id }: User,
     @Query() query: FindAllShipmentsDto,
   ): Promise<Shipment[]> {
     return await this.shipmentService.findAll({
       ...query,
       region_id,
+      id,
       role: role.name as UserRoleEnum,
     });
   }
