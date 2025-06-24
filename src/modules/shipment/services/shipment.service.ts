@@ -155,6 +155,10 @@ export class ShipmentService {
   async getDashboardSummary(@GetUser() user: any) {
     const { region_id, role } = user;
 
+    const today = new Date();
+    const startOfToday = new Date(today.setHours(0, 0, 0, 0));
+    const endOfToday = new Date(today.setHours(23, 59, 59, 999));
+
     const baseQuery = this.queryBuilder()
       .leftJoin(`${TableAlias.SHIPMENT}.customer`, 'customer')
       .leftJoin(`customer.user`, 'user')
@@ -180,13 +184,51 @@ export class ShipmentService {
         .andWhere(`${TableAlias.SHIPMENT}.negotiation_state = :rejected`, {
           rejected: NegotiationStateEnum.REJECTED,
         }),
+      todayPending: baseQuery
+        .clone()
+        .andWhere(`${TableAlias.SHIPMENT}.negotiation_state = :pending`, {
+          pending: NegotiationStateEnum.PENDING,
+        })
+        .andWhere(`${TableAlias.SHIPMENT}.updated_at BETWEEN :start AND :end`, {
+          start: startOfToday,
+          end: endOfToday,
+        }),
+      todayAccepted: baseQuery
+        .clone()
+        .andWhere(`${TableAlias.SHIPMENT}.negotiation_state = :accepted`, {
+          accepted: NegotiationStateEnum.ACCEPTED,
+        })
+        .andWhere(`${TableAlias.SHIPMENT}.updated_at BETWEEN :start AND :end`, {
+          start: startOfToday,
+          end: endOfToday,
+        }),
+      todayRejected: baseQuery
+        .clone()
+        .andWhere(`${TableAlias.SHIPMENT}.negotiation_state = :rejected`, {
+          rejected: NegotiationStateEnum.REJECTED,
+        })
+        .andWhere(`${TableAlias.SHIPMENT}.updated_at BETWEEN :start AND :end`, {
+          start: startOfToday,
+          end: endOfToday,
+        }),
     };
 
-    const [total, pending, accepted, rejected] = await Promise.all([
+    const [
+      total,
+      pending,
+      accepted,
+      rejected,
+      todayPending,
+      todayAccepted,
+      todayRejected,
+    ] = await Promise.all([
       states.total.getCount(),
       states.pending.getCount(),
       states.accepted.getCount(),
       states.rejected.getCount(),
+      states.todayPending.getCount(),
+      states.todayAccepted.getCount(),
+      states.todayRejected.getCount(),
     ]);
 
     return {
@@ -194,6 +236,11 @@ export class ShipmentService {
       pending: pending || 0,
       accepted: accepted || 0,
       rejected: rejected || 0,
+      today: {
+        pending: todayPending || 0,
+        accepted: todayAccepted || 0,
+        rejected: todayRejected || 0,
+      },
     };
   }
 }
