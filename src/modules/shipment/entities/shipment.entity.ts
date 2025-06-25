@@ -7,12 +7,14 @@ import {
   JoinColumn,
   ManyToOne,
   OneToMany,
+  OneToOne,
   PrimaryGeneratedColumn,
 } from 'typeorm';
 import { NegotiationStateEnum } from '../enums/negotiation-state.enum';
 import { NegotiationEnum } from '../enums/negotiation-status.enum';
 import { Package } from './package.entity';
 import { QuoteManager } from '@app/modules/quote-manager/entities/quote-manager.entity';
+import { ShipmentOrder } from './shipment-order.entity';
 
 @Entity(TableAlias.SHIPMENT)
 export class Shipment {
@@ -125,4 +127,7 @@ export class Shipment {
 
   @OneToMany(() => Package, (pkg) => pkg.shipment)
   packages: Package[];
+
+  @OneToOne(() => ShipmentOrder, (shipment_order) => shipment_order.shipment)
+  shipment_order: ShipmentOrder;
 }

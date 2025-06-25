@@ -8,9 +8,11 @@ import {
   Entity,
   JoinColumn,
   ManyToOne,
+  OneToOne,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
+import { Shipment } from './shipment.entity';
 
 @Entity('shipment_orders')
 export class ShipmentOrder {
@@ -19,6 +21,10 @@ export class ShipmentOrder {
 
   @Column()
   shipment_id: number;
+
+  @OneToOne(() => Shipment, { cascade: false, eager: false })
+  @JoinColumn({ name: 'shipment_id' })
+  shipment: Shipment;
 
   @Column({ nullable: true })
   dispatcher_id: number;
