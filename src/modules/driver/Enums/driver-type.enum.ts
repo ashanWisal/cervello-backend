@@ -1,5 +1,5 @@
 export enum DriverTypeEnum {
-  OWNER_OPERATOR = 'owner_operator',
+  OWNER_OPERATOR = 'owner-operator',
   W2 = 'w2',
-  LEASE_OWN = 'lease_own',
+  LEASE_OWN = 'lease-own',
 }

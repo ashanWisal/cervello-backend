@@ -7,8 +7,10 @@ import {
   DeleteDateColumn,
   JoinColumn,
   OneToOne,
+  OneToMany,
 } from 'typeorm';
 import { User } from '../../user/entities/user.entity';
+import { ShipmentOrder } from '@app/modules/shipment/entities/shipment-order.entity';
 
 @Entity('quote_managers')
 export class QuoteManager {
@@ -43,4 +45,10 @@ export class QuoteManager {
 
   @DeleteDateColumn({ type: 'timestamp', nullable: true })
   deleted_at?: Date;
+
+  @OneToMany(
+    () => ShipmentOrder,
+    (shipmentOrder) => shipmentOrder.quote_manager,
+  )
+  shipment_orders: ShipmentOrder[];
 }
