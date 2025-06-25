@@ -45,7 +45,10 @@ export class CustomerController {
 
   @CustomerOnly()
   @Patch('quotes/:id/accept-reject')
-  async quoteAcceptOrReject(@Param('id') id: number, dto: QuoteAcceptReject) {
+  async quoteAcceptOrReject(
+    @Param('id') id: number,
+    @Body() dto: QuoteAcceptReject,
+  ) {
     return this.customerService.acceptOrReject(+id, dto);
   }
 
