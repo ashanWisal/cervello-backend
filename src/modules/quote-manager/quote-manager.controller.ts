@@ -25,6 +25,7 @@ import { RegionFilterShipmentDto } from './dtos/region-shipments-filter.dto';
 import { UpdateQuoteManagerDto } from './dtos/update-quote-manager.dto';
 import { QuoteManager } from './entities/quote-manager.entity';
 import { QuoteManagerService } from './quote-manager.service';
+import { ShipmentOrderFilterDto } from '../shipment/dtos/shipment-order-filter.dto';
 
 ApiTags('quote-managers');
 @Controller('quote-managers')
@@ -80,5 +81,9 @@ export class QuoteManagerController {
   @Get('stats')
   async getDashboard(@GetUser() user: any) {
     return await this.quoteManagerService.getDashboardSummary(user);
+  }
+  @Get('shipmet-orders')
+  async getShipmentOrder(dto: ShipmentOrderFilterDto) {
+    return await this.quoteManagerService.getShipmentOrder(dto);
   }
 }

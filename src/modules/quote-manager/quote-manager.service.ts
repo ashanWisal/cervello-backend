@@ -16,6 +16,8 @@ import { CreateQuoteManagerDto } from './dtos/create-quote-manager.dto';
 import { RegionFilterShipmentDto } from './dtos/region-shipments-filter.dto';
 import { UpdateQuoteManagerDto } from './dtos/update-quote-manager.dto';
 import { QuoteManager } from './entities/quote-manager.entity';
+import { ShipmentOrderFilterDto } from '../shipment/dtos/shipment-order-filter.dto';
+import { ShipmentOrderService } from '../shipment/services/shipment-order.service';
 
 @Injectable()
 export class QuoteManagerService {
@@ -25,6 +27,7 @@ export class QuoteManagerService {
     private readonly userService: UserService,
     private readonly authService: AuthService,
     private readonly shipmentService: ShipmentService,
+    private readonly shipmentOrderService: ShipmentOrderService,
   ) {}
 
   private queryBuilder(): SelectQueryBuilder<QuoteManager> {
@@ -139,5 +142,9 @@ export class QuoteManagerService {
 
   async getDashboardSummary(user: any) {
     return this.shipmentService.getDashboardSummary(user);
+  }
+
+  async getShipmentOrder(dto: ShipmentOrderFilterDto) {
+    return this.shipmentOrderService.findAll(dto);
   }
 }
