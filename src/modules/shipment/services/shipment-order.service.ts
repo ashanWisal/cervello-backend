@@ -23,12 +23,12 @@ export class ShipmentOrderService {
     const { shipment_type_id, dispatcher_id } = filterDto;
 
     const query = this.queryBuilder()
-      .leftJoinAndSelect('shipment_order.shipment', 'shipment')
-      .where('shipment_order.dispatcher_id = :dispatcher_id', {
+      .leftJoinAndSelect('shipment_orders.shipment', 'shipment')
+      .where('shipment_orders.dispatcher_id = :dispatcher_id', {
         dispatcher_id: dispatcher_id,
       });
 
-    if (shipment_type_id) {
+    if (filterDto.shipment_type_id) {
       query.andWhere('shipment.shipment_type_id = :shipment_type_id', {
         shipment_type_id: shipment_type_id,
       });
