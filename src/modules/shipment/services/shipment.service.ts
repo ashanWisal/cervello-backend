@@ -72,7 +72,7 @@ export class ShipmentService {
       negotiation_state,
     } = dto;
 
-    const customer = await this.customerService.findOne(id);
+    const customer = await this.customerService.getCustomer(id);
 
     const query = this.queryBuilder()
       .leftJoinAndSelect(`${TableAlias.SHIPMENT}.customer`, 'customer')

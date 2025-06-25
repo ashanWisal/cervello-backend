@@ -77,4 +77,8 @@ export class CustomerService {
   async remove(id: number): Promise<void> {
     await this.customerRepository.delete(id);
   }
+
+  async getCustomer(id: number): Promise<Customer> {
+    return await this.customerRepository.findOneBy({ user_id: id });
+  }
 }
