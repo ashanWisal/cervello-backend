@@ -83,7 +83,7 @@ export class QuoteManagerController {
     return await this.quoteManagerService.getDashboardSummary(user);
   }
   @Get('shipment-orders')
-  async getShipmentOrder(dto: ShipmentOrderFilterDto) {
+  async getShipmentOrder(@Query() dto: ShipmentOrderFilterDto) {
     return await this.quoteManagerService.getShipmentOrder(dto);
   }
 }
