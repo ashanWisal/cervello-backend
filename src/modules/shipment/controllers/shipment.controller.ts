@@ -37,7 +37,7 @@ export class ShipmentController {
       ...query,
       region_id,
       id,
-      role: role.name as UserRoleEnum,
+      role: role as unknown as UserRoleEnum,
     });
   }
 
