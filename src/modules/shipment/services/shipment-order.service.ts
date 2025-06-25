@@ -1,4 +1,3 @@
-import { TableAlias } from '@app/database/enums/table-alias.enum';
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, SelectQueryBuilder } from 'typeorm';
@@ -13,27 +12,25 @@ export class ShipmentOrderService {
     private readonly shipmentOrderRepository: Repository<ShipmentOrder>,
   ) {}
 
-  private queryBuilder(): SelectQueryBuilder<ShipmentOrder> {
-    return this.shipmentOrderRepository.createQueryBuilder(
-      TableAlias.SHIPMENT_ORDER,
-    );
+  private queryBuilder(alias: string): SelectQueryBuilder<ShipmentOrder> {
+    return this.shipmentOrderRepository.createQueryBuilder(alias);
   }
-
   async findAll(filterDto: ShipmentOrderFilterDto) {
     const { shipment_type_id, dispatcher_id } = filterDto;
-
-    const query = this.queryBuilder()
-      .leftJoinAndSelect('shipment_orders.shipment', 'shipment')
-      .where('shipment_orders.dispatcher_id = :dispatcher_id', {
-        dispatcher_id: dispatcher_id,
-      });
-
-    if (filterDto.shipment_type_id) {
-      query.andWhere('shipment.shipment_type_id = :shipment_type_id', {
-        shipment_type_id: shipment_type_id,
+    const query = this.queryBuilder('shipment_order').leftJoinAndSelect(
+      'shipment_order.shipment',
+      'shipment',
+    );
+    if (dispatcher_id) {
+      query.where('shipment_order.dispatcher_id = :dispatcher_id', {
+        dispatcher_id,
       });
     }
-
+    if (shipment_type_id) {
+      query.andWhere('shipment.shipment_type_id = :shipment_type_id', {
+        shipment_type_id,
+      });
+    }
     return await query.getMany();
   }
 
