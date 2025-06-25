@@ -129,8 +129,12 @@ export class CreateShipmentDto {
   })
   negotiation_state?: NegotiationStateEnum;
 
+  @IsOptional()
   @IsNumber()
-  @ApiProperty({ description: 'The unique identifier for the Quote Manager' })
+  @ApiProperty({
+    description: 'The unique identifier for the Quote Manager',
+    required: false,
+  })
   quotation_manager_id: number;
 
   @IsOptional()

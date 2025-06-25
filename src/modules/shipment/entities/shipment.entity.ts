@@ -22,7 +22,7 @@ export class Shipment {
   @Column({ type: 'int', nullable: false })
   pickup_country_id: number;
 
-  @Column()
+  @Column({ nullable: true })
   quotation_manager_id: number;
 
   @ManyToOne(() => QuoteManager, (quote_manager) => quote_manager.shipments, {
