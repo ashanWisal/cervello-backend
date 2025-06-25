@@ -9,4 +9,8 @@ export class QuoteAcceptReject {
   @IsOptional()
   @IsEnum(NegotiationStateEnum)
   negotiation_state: NegotiationStateEnum;
+
+  @IsOptional()
+  @IsNumber()
+  quote_manager_id: number;
 }

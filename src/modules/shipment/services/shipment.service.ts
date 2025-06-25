@@ -20,6 +20,9 @@ import { NegotiationEnum } from '../enums/negotiation-status.enum';
 import { PackageService } from './package.service';
 import { CustomerService } from '@app/modules/customer/customer.service';
 import { QuoteAcceptReject } from '@app/modules/customer/dto/quote-accept-reject.dto';
+import { ShipmentOrderService } from './shipment-order.service';
+import { CreateShipmentOrderDto } from '../dtos/create-shipment-order.dto';
+import { DeliveryStatusEnum } from '@app/shared/enums/delivery-status.enum';
 
 @Injectable()
 export class ShipmentService {
@@ -29,6 +32,7 @@ export class ShipmentService {
     @InjectRepository(Shipment)
     private readonly shipmentRepository: Repository<Shipment>,
     private readonly packageService: PackageService,
+    private readonly shipmentOrderService: ShipmentOrderService,
     @Inject(forwardRef(() => CustomerService))
     private readonly customerService: CustomerService,
   ) {}
@@ -181,6 +185,15 @@ export class ShipmentService {
     if (dto.negotiation_state == NegotiationStateEnum.ACCEPTED) {
       shipment.negotiation_state = NegotiationStateEnum.ACCEPTED;
       shipment.quote_amount = dto.quote_amount;
+
+      const shipmentOrderDto: CreateShipmentOrderDto = {
+        shipment_id: shipment.id,
+        quotation_manager_id: dto.quote_manager_id,
+        delivery_status: DeliveryStatusEnum.PENDING,
+        order_status: DeliveryStatusEnum.PENDING,
+      };
+
+      await this.shipmentOrderService.createShipmentOrder(shipmentOrderDto);
     } else {
       shipment.negotiation_state = NegotiationStateEnum.REJECTED;
     }
