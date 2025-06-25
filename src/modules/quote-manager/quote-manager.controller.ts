@@ -82,7 +82,7 @@ export class QuoteManagerController {
   async getDashboard(@GetUser() user: any) {
     return await this.quoteManagerService.getDashboardSummary(user);
   }
-  @Get('shipmet-orders')
+  @Get('shipment-orders')
   async getShipmentOrder(dto: ShipmentOrderFilterDto) {
     return await this.quoteManagerService.getShipmentOrder(dto);
   }
