@@ -1,5 +1,5 @@
+import { Dispatcher } from '@app/modules/dispatcher/entities/dispatcher.entity';
 import { DriverTypeEnum } from '@app/modules/driver/Enums/driver-type.enum';
-import { QuoteManager } from '@app/modules/quote-manager/entities/quote-manager.entity';
 import { DeliveryStatusEnum } from '@app/shared/enums/delivery-status.enum';
 import {
   Column,
@@ -23,16 +23,11 @@ export class ShipmentOrder {
   @Column({ nullable: true })
   dispatcher_id: number;
 
-  @Column()
-  quotation_manager_id: number;
-
-  @ManyToOne(
-    () => QuoteManager,
-    (quote_manager) => quote_manager.shipment_orders,
-    { eager: false },
-  )
-  @JoinColumn({ name: 'quotation_manager_id' })
-  quote_manager: QuoteManager;
+  @ManyToOne(() => Dispatcher, (dispatcher) => dispatcher.shipment_orders, {
+    eager: false,
+  })
+  @JoinColumn({ name: 'dispatcher_id' })
+  dispatcher: Dispatcher;
 
   @Column({ nullable: true })
   driver_id: number;

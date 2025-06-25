@@ -26,7 +26,6 @@ export class CreateShipmentOrderTable1747733331989
           },
           { name: 'shipment_id', type: 'int', isNullable: false },
           { name: 'dispatcher_id', type: 'int', isNullable: true },
-          { name: 'quotation_manager_id', type: 'int', isNullable: false },
           { name: 'driver_id', type: 'int', isNullable: true },
           { name: 'assignee_id', type: 'int', isNullable: true },
           {
@@ -91,12 +90,6 @@ export class CreateShipmentOrderTable1747733331989
         onDelete: 'SET NULL',
       }),
       new TableForeignKey({
-        columnNames: ['quotation_manager_id'],
-        referencedColumnNames: ['id'],
-        referencedTableName: 'quote_managers',
-        onDelete: 'CASCADE',
-      }),
-      new TableForeignKey({
         columnNames: ['driver_id'],
         referencedColumnNames: ['id'],
         referencedTableName: 'drivers',
@@ -115,13 +108,9 @@ export class CreateShipmentOrderTable1747733331989
     const table = await queryRunner.getTable(this.tableName);
     if (table) {
       for (const foreignKey of table.foreignKeys?.filter((fk) =>
-        [
-          'shipment_id',
-          'dispatcher_id',
-          'quotation_manager_id',
-          'driver_id',
-          'assignee_id',
-        ].includes(fk.name),
+        ['shipment_id', 'dispatcher_id', 'driver_id', 'assignee_id'].includes(
+          fk.name,
+        ),
       )) {
         await queryRunner.dropForeignKey(this.tableName, foreignKey);
       }

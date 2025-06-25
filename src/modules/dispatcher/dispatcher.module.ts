@@ -5,9 +5,15 @@ import { UserModule } from '../user/user.module';
 import { DispatcherController } from './dispatcher.controller';
 import { DispatcherService } from './dispatcher.service';
 import { Dispatcher } from './entities/dispatcher.entity';
+import { ShipmentModule } from '../shipment/shipment.module';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Dispatcher]), UserModule, AuthModule],
+  imports: [
+    TypeOrmModule.forFeature([Dispatcher]),
+    UserModule,
+    AuthModule,
+    ShipmentModule,
+  ],
   controllers: [DispatcherController],
   providers: [DispatcherService],
   exports: [DispatcherService],

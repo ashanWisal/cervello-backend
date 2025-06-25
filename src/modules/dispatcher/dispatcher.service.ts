@@ -7,11 +7,13 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, SelectQueryBuilder } from 'typeorm';
+import { AuthService } from '../auth/auth.service';
+import { ShipmentOrderFilterDto } from '../shipment/dtos/shipment-order-filter.dto';
+import { ShipmentOrderService } from '../shipment/services/shipment-order.service';
 import { UserService } from '../user/user.service';
-import { Dispatcher } from './entities/dispatcher.entity';
 import { CreateDispatcherDto } from './dtos/create-dispatcher.dto';
 import { UpdateDispatcherDto } from './dtos/update-dispatcher.dto';
-import { AuthService } from '../auth/auth.service';
+import { Dispatcher } from './entities/dispatcher.entity';
 
 @Injectable()
 export class DispatcherService {
@@ -20,6 +22,7 @@ export class DispatcherService {
     private readonly dispatcherRepository: Repository<Dispatcher>,
     private readonly userService: UserService,
     private readonly authService: AuthService,
+    private readonly shipmentOrderService: ShipmentOrderService,
   ) {}
 
   private queryBuilder(): SelectQueryBuilder<Dispatcher> {
@@ -55,6 +58,10 @@ export class DispatcherService {
       'user',
     );
     return await query.getMany();
+  }
+
+  async getShipmentOrders(filterDto: ShipmentOrderFilterDto) {
+    return await this.shipmentOrderService.findAll(filterDto);
   }
 
   async findOne(id: number): Promise<Dispatcher> {

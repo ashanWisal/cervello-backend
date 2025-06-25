@@ -184,11 +184,9 @@ export class ShipmentService {
 
     if (dto.negotiation_state == NegotiationStateEnum.ACCEPTED) {
       shipment.negotiation_state = NegotiationStateEnum.ACCEPTED;
-      shipment.quote_amount = dto.quote_amount;
 
       const shipmentOrderDto: CreateShipmentOrderDto = {
         shipment_id: shipment.id,
-        quotation_manager_id: dto.quote_manager_id,
         delivery_status: DeliveryStatusEnum.PENDING,
         order_status: DeliveryStatusEnum.PENDING,
       };

@@ -10,7 +10,10 @@ import {
 } from '@nestjs/common';
 import { CustomerService } from './customer.service';
 import { Customer } from './entities/customer.entity';
-import { Public } from '@app/shared/decorators/user-access.decorators';
+import {
+  CustomerOnly,
+  Public,
+} from '@shared/decorators/user-access.decorators';
 import { QuoteAcceptReject } from './dto/quote-accept-reject.dto';
 
 @Controller('customers')
@@ -40,6 +43,7 @@ export class CustomerController {
     return this.customerService.update(+id, customer);
   }
 
+  @CustomerOnly()
   @Patch('quotes/:id/accept-reject')
   async quoteAcceptOrReject(@Param('id') id: number, dto: QuoteAcceptReject) {
     return this.customerService.acceptOrReject(+id, dto);

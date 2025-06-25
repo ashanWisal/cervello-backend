@@ -75,6 +75,7 @@ export class CreateShipmentsTable1747730265190 implements MigrationInterface {
             scale: 2,
             isNullable: true,
           },
+          { name: 'quotation_manager_id', type: 'int', isNullable: true },
           {
             name: 'negotiation_state',
             type: 'enum',
@@ -110,6 +111,12 @@ export class CreateShipmentsTable1747730265190 implements MigrationInterface {
         referencedTableName: 'regions',
         onDelete: 'CASCADE',
       }),
+      new TableForeignKey({
+        columnNames: ['quotation_manager_id'],
+        referencedColumnNames: ['id'],
+        referencedTableName: 'quote_managers',
+        onDelete: 'CASCADE',
+      }),
     ]);
   }
 
@@ -117,7 +124,7 @@ export class CreateShipmentsTable1747730265190 implements MigrationInterface {
     const table = await queryRunner.getTable(this.tableName);
     if (table) {
       for (const foreignKey of table.foreignKeys?.filter((fk) =>
-        ['pickup_location_id'].includes(fk.name),
+        ['pickup_location_id', 'quotation_manager_id'].includes(fk.name),
       )) {
         await queryRunner.dropForeignKey(this.tableName, foreignKey);
       }
