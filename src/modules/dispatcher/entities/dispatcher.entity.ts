@@ -7,9 +7,11 @@ import {
   DeleteDateColumn,
   JoinColumn,
   OneToOne,
+  OneToMany,
 } from 'typeorm';
 import { User } from '../../user/entities/user.entity';
 import { TableAlias } from '@app/database/enums/table-alias.enum';
+import { ShipmentOrder } from '@app/modules/shipment/entities/shipment-order.entity';
 
 @Entity(TableAlias.DISPATCHER)
 export class Dispatcher {
@@ -44,4 +46,7 @@ export class Dispatcher {
 
   @DeleteDateColumn({ type: 'timestamp', nullable: true })
   deleted_at?: Date;
+
+  @OneToMany(() => ShipmentOrder, (shipment_order) => shipment_order.dispatcher)
+  shipment_orders: ShipmentOrder[];
 }

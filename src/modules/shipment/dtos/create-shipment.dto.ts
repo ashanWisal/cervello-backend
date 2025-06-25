@@ -129,6 +129,10 @@ export class CreateShipmentDto {
   })
   negotiation_state?: NegotiationStateEnum;
 
+  @IsNumber()
+  @ApiProperty({ description: 'The unique identifier for the Quote Manager' })
+  quotation_manager_id: number;
+
   @IsOptional()
   @ApiProperty({
     description: 'The date and time of the quotation acceptance',

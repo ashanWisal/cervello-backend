@@ -6,13 +6,15 @@ import {
   Param,
   Post,
   Put,
+  Query,
 } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { AdminOnly, HROnly } from '@shared/decorators/user-access.decorators';
+import { ShipmentOrderFilterDto } from '../shipment/dtos/shipment-order-filter.dto';
 import { DispatcherService } from './dispatcher.service';
 import { CreateDispatcherDto } from './dtos/create-dispatcher.dto';
-import { Dispatcher } from './entities/dispatcher.entity';
 import { UpdateDispatcherDto } from './dtos/update-dispatcher.dto';
+import { Dispatcher } from './entities/dispatcher.entity';
 
 ApiTags('dispatchers');
 @Controller('dispatchers')
@@ -29,6 +31,11 @@ export class DispatcherController {
   @Get()
   async findAll(): Promise<Dispatcher[]> {
     return await this.dispatcherService.findAll();
+  }
+
+  @Get('shipment-orders')
+  async getShipmentOrders(@Query() filterDto: ShipmentOrderFilterDto) {
+    return await this.dispatcherService.getShipmentOrders(filterDto);
   }
 
   @Get(':id')

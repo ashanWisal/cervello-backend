@@ -16,9 +16,6 @@ export class CreateShipmentOrderDto {
   @IsNumber()
   dispatcher_id?: number;
 
-  @IsNumber()
-  quotation_manager_id?: number;
-
   @IsOptional()
   @IsNumber()
   driver_id?: number;

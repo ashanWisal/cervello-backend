@@ -12,6 +12,7 @@ import {
 import { NegotiationStateEnum } from '../enums/negotiation-state.enum';
 import { NegotiationEnum } from '../enums/negotiation-status.enum';
 import { Package } from './package.entity';
+import { QuoteManager } from '@app/modules/quote-manager/entities/quote-manager.entity';
 
 @Entity(TableAlias.SHIPMENT)
 export class Shipment {
@@ -20,6 +21,15 @@ export class Shipment {
 
   @Column({ type: 'int', nullable: false })
   pickup_country_id: number;
+
+  @Column()
+  quotation_manager_id: number;
+
+  @ManyToOne(() => QuoteManager, (quote_manager) => quote_manager.shipments, {
+    eager: false,
+  })
+  @JoinColumn({ name: 'quotation_manager_id' })
+  quote_manager: QuoteManager;
 
   @Column({ type: 'int', nullable: true })
   drop_off_country_id: number;
