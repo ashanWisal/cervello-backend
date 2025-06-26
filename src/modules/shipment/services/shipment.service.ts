@@ -112,12 +112,15 @@ export class ShipmentService {
       );
     }
 
-    if (!!negotiation_state) {
+    if (Array.isArray(negotiation_state) && negotiation_state.length > 0) {
+      query.andWhere(
+        `${TableAlias.SHIPMENT}.negotiation_state IN (:...negotiation_state)`,
+        { negotiation_state },
+      );
+    } else if (negotiation_state) {
       query.andWhere(
         `${TableAlias.SHIPMENT}.negotiation_state = :negotiation_state`,
-        {
-          negotiation_state,
-        },
+        { negotiation_state },
       );
     }
     console.log(query.getSql());

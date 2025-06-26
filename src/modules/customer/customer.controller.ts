@@ -32,6 +32,11 @@ export class CustomerController {
     return this.customerService.findAll();
   }
 
+  @Get('shipment-orders')
+  async getCustomerShipment(@Query() query: ShipmentOrderFilterDto) {
+    return await this.customerService.getCustomerShipment(query);
+  }
+
   @Get(':id')
   async findOne(@Param('id') id: number): Promise<Customer> {
     return this.customerService.findOne(+id);
@@ -57,10 +62,5 @@ export class CustomerController {
   @Delete(':id')
   async remove(@Param('id') id: number): Promise<void> {
     return this.customerService.remove(+id);
-  }
-
-  @Get('shipment-orders')
-  async getCustomerShipment(@Query() query: ShipmentOrderFilterDto) {
-    return await this.customerService.getCustomerShipment(query);
   }
 }
