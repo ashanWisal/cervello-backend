@@ -27,6 +27,6 @@ export class FindAllShipmentsDto {
 
   @IsOptional()
   @IsEnum(NegotiationStateEnum, { each: true })
-  @Transform(({ value }) => (Array.isArray(value) ? value : [value])) // 👈 force to array
+  @Transform(({ value }) => (Array.isArray(value) ? value : [value]))
   negotiation_state?: NegotiationStateEnum[];
 }
