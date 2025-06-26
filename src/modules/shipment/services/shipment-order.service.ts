@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, SelectQueryBuilder } from 'typeorm';
 import { CreateShipmentOrderDto } from '../dtos/create-shipment-order.dto';
@@ -48,5 +48,29 @@ export class ShipmentOrderService {
   ): Promise<ShipmentOrder> {
     const shipmentOrder = this.shipmentOrderRepository.create(dto);
     return await this.shipmentOrderRepository.save(shipmentOrder);
+  }
+
+  async updateDispatcher(
+    id: number,
+    dispatcher_id: number,
+  ): Promise<ShipmentOrder> {
+    const shipmentOrder = await this.findOne(id);
+    shipmentOrder.dispatcher_id = dispatcher_id;
+    return await this.shipmentOrderRepository.save(shipmentOrder);
+  }
+
+  async findOne(id: number): Promise<ShipmentOrder> {
+    const query = this.queryBuilder('shipment_order').where(
+      'shipment_order.id = :id',
+      { id },
+    );
+
+    const shipmentOrder = await query.getOne();
+
+    if (!shipmentOrder) {
+      throw new NotFoundException(`Shipment Order with ID ${id} not found`);
+    }
+
+    return shipmentOrder;
   }
 }

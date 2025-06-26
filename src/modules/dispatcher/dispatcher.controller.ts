@@ -1,3 +1,4 @@
+import { GetUser } from '@app/shared/decorators/get-user.decorator';
 import {
   Body,
   Controller,
@@ -11,8 +12,11 @@ import {
 import { ApiTags } from '@nestjs/swagger';
 import { AdminOnly, HROnly } from '@shared/decorators/user-access.decorators';
 import { ShipmentOrderFilterDto } from '../shipment/dtos/shipment-order-filter.dto';
+import { User } from '../user/entities/user.entity';
+import { UserRoleEnum } from '../user/enums/user-roles.enum';
 import { DispatcherService } from './dispatcher.service';
 import { CreateDispatcherDto } from './dtos/create-dispatcher.dto';
+import { FindAllDispatcherFilterDto } from './dtos/find-all-dispatcher-filter.dto';
 import { UpdateDispatcherDto } from './dtos/update-dispatcher.dto';
 import { Dispatcher } from './entities/dispatcher.entity';
 
@@ -29,8 +33,15 @@ export class DispatcherController {
   }
 
   @Get()
-  async findAll(): Promise<Dispatcher[]> {
-    return await this.dispatcherService.findAll();
+  async findAll(
+    @GetUser() { region_id, role }: User,
+    @Query() query: FindAllDispatcherFilterDto,
+  ): Promise<Dispatcher[]> {
+    return await this.dispatcherService.findAll({
+      ...query,
+      region_id,
+      role: role as unknown as UserRoleEnum,
+    });
   }
 
   @Get('shipment-orders')

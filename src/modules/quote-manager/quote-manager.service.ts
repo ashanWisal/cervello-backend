@@ -18,6 +18,8 @@ import { UpdateQuoteManagerDto } from './dtos/update-quote-manager.dto';
 import { QuoteManager } from './entities/quote-manager.entity';
 import { ShipmentOrderFilterDto } from '../shipment/dtos/shipment-order-filter.dto';
 import { ShipmentOrderService } from '../shipment/services/shipment-order.service';
+import { AssignDispatcherDto } from '../dispatcher/dtos/assign-dispatcher.dto';
+import { ShipmentOrder } from '../shipment/entities/shipment-order.entity';
 
 @Injectable()
 export class QuoteManagerService {
@@ -130,6 +132,16 @@ export class QuoteManagerService {
         error.message,
       );
     }
+  }
+
+  async assignDispatcher(
+    id: number,
+    dto: AssignDispatcherDto,
+  ): Promise<ShipmentOrder> {
+    return await this.shipmentOrderService.updateDispatcher(
+      id,
+      dto.dispatcher_id,
+    );
   }
 
   async remove(id: number): Promise<void> {

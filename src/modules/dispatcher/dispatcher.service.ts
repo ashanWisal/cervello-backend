@@ -14,6 +14,8 @@ import { UserService } from '../user/user.service';
 import { CreateDispatcherDto } from './dtos/create-dispatcher.dto';
 import { UpdateDispatcherDto } from './dtos/update-dispatcher.dto';
 import { Dispatcher } from './entities/dispatcher.entity';
+import { FindAllDispatcherFilterDto } from './dtos/find-all-dispatcher-filter.dto';
+import { UserRoleEnum } from '../user/enums/user-roles.enum';
 
 @Injectable()
 export class DispatcherService {
@@ -52,11 +54,15 @@ export class DispatcherService {
     }
   }
 
-  async findAll(): Promise<Dispatcher[]> {
-    const query = this.queryBuilder().leftJoinAndSelect(
-      `${TableAlias.QUOTE_MANAGER}.user`,
-      'user',
-    );
+  async findAll(dto: FindAllDispatcherFilterDto): Promise<Dispatcher[]> {
+    const { region_id, role } = dto;
+    const query = this.queryBuilder()
+      .leftJoinAndSelect(`${TableAlias.QUOTE_MANAGER}.user`, 'user')
+      .where(`${TableAlias.QUOTE_MANAGER}.deleted_at IS NULL`);
+
+    if (role !== UserRoleEnum.SUPER_ADMIN && region_id) {
+      query.andWhere('user.region_id = :region_id', { region_id });
+    }
     return await query.getMany();
   }
 

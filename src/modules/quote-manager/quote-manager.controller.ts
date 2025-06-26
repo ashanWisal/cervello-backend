@@ -26,6 +26,8 @@ import { UpdateQuoteManagerDto } from './dtos/update-quote-manager.dto';
 import { QuoteManager } from './entities/quote-manager.entity';
 import { QuoteManagerService } from './quote-manager.service';
 import { ShipmentOrderFilterDto } from '../shipment/dtos/shipment-order-filter.dto';
+import { AssignDispatcherDto } from '../dispatcher/dtos/assign-dispatcher.dto';
+import { ShipmentOrder } from '../shipment/entities/shipment-order.entity';
 
 ApiTags('quote-managers');
 @Controller('quote-managers')
@@ -60,6 +62,11 @@ export class QuoteManagerController {
     });
   }
 
+  @Get('shipment-orders')
+  async getShipmentOrder(@Query() dto: ShipmentOrderFilterDto) {
+    return await this.quoteManagerService.getShipmentOrder(dto);
+  }
+
   @Get('deatails/:id')
   async findOne(@Param('id') id: string): Promise<QuoteManager> {
     return await this.quoteManagerService.findOne(+id);
@@ -82,8 +89,12 @@ export class QuoteManagerController {
   async getDashboard(@GetUser() user: any) {
     return await this.quoteManagerService.getDashboardSummary(user);
   }
-  @Get('shipment-orders')
-  async getShipmentOrder(@Query() dto: ShipmentOrderFilterDto) {
-    return await this.quoteManagerService.getShipmentOrder(dto);
+
+  @Put('assign-disptacher:id')
+  async allocateDispatcher(
+    @Param('id') id: number,
+    @Body() dto: AssignDispatcherDto,
+  ): Promise<ShipmentOrder> {
+    return this.quoteManagerService.assignDispatcher(id, dto);
   }
 }
