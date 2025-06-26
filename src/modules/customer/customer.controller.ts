@@ -39,7 +39,6 @@ export class CustomerController {
 
   @Get(':id')
   async findOne(@Param('id') id: number): Promise<Customer> {
-    console.log('thissississsss', id);
     return this.customerService.findOne(+id);
   }
 
