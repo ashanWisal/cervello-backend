@@ -1,20 +1,22 @@
 import {
+  Body,
+  Controller,
   Delete,
   Get,
   Param,
-  Put,
-  Body,
-  Controller,
-  Post,
   Patch,
+  Post,
+  Put,
+  Query,
 } from '@nestjs/common';
-import { CustomerService } from './customer.service';
-import { Customer } from './entities/customer.entity';
 import {
   CustomerOnly,
   Public,
 } from '@shared/decorators/user-access.decorators';
+import { ShipmentOrderFilterDto } from '../shipment/dtos/shipment-order-filter.dto';
+import { CustomerService } from './customer.service';
 import { QuoteAcceptReject } from './dto/quote-accept-reject.dto';
+import { Customer } from './entities/customer.entity';
 
 @Controller('customers')
 export class CustomerController {
@@ -55,5 +57,10 @@ export class CustomerController {
   @Delete(':id')
   async remove(@Param('id') id: number): Promise<void> {
     return this.customerService.remove(+id);
+  }
+
+  @Get('shipment-orders')
+  async getCustomerShipment(@Query() query: ShipmentOrderFilterDto) {
+    return await this.customerService.getCustomerShipment(query);
   }
 }

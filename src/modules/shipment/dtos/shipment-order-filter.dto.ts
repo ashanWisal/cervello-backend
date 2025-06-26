@@ -11,4 +11,9 @@ export class ShipmentOrderFilterDto {
   @Type(() => Number)
   @IsNumber()
   dispatcher_id?: number;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  customer_id?: number;
 }

@@ -4,31 +4,42 @@ import { Repository, SelectQueryBuilder } from 'typeorm';
 import { CreateShipmentOrderDto } from '../dtos/create-shipment-order.dto';
 import { ShipmentOrderFilterDto } from '../dtos/shipment-order-filter.dto';
 import { ShipmentOrder } from '../entities/shipment-order.entity';
+import { CustomerService } from '@app/modules/customer/customer.service';
 
 @Injectable()
 export class ShipmentOrderService {
   constructor(
     @InjectRepository(ShipmentOrder)
     private readonly shipmentOrderRepository: Repository<ShipmentOrder>,
+    private readonly customerService: CustomerService,
   ) {}
 
   private queryBuilder(alias: string): SelectQueryBuilder<ShipmentOrder> {
     return this.shipmentOrderRepository.createQueryBuilder(alias);
   }
   async findAll(filterDto: ShipmentOrderFilterDto) {
-    const { shipment_type_id, dispatcher_id } = filterDto;
+    const { shipment_type_id, dispatcher_id, customer_id } = filterDto;
+
     const query = this.queryBuilder('shipment_order').leftJoinAndSelect(
       'shipment_order.shipment',
       'shipment',
     );
-    if (dispatcher_id) {
-      query.where('shipment_order.dispatcher_id = :dispatcher_id', {
+
+    if (!!dispatcher_id) {
+      query.andWhere('shipment_order.dispatcher_id = :dispatcher_id', {
         dispatcher_id,
       });
     }
-    if (shipment_type_id) {
+
+    if (!!shipment_type_id) {
       query.andWhere('shipment.shipment_type_id = :shipment_type_id', {
         shipment_type_id,
+      });
+    }
+
+    if (!!customer_id) {
+      query.andWhere('shipment.customer_id = :customer_id', {
+        customer_id,
       });
     }
     return await query.getMany();
