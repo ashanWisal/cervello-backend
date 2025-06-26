@@ -57,8 +57,8 @@ export class DispatcherService {
   async findAll(dto: FindAllDispatcherFilterDto): Promise<Dispatcher[]> {
     const { region_id, role } = dto;
     const query = this.queryBuilder()
-      .leftJoinAndSelect(`${TableAlias.QUOTE_MANAGER}.user`, 'user')
-      .where(`${TableAlias.QUOTE_MANAGER}.deleted_at IS NULL`);
+      .leftJoinAndSelect(`${TableAlias.DISPATCHER}.user`, 'user')
+      .where(`${TableAlias.DISPATCHER}.deleted_at IS NULL`);
 
     if (role !== UserRoleEnum.SUPER_ADMIN && region_id) {
       query.andWhere('user.region_id = :region_id', { region_id });
