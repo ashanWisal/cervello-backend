@@ -1,4 +1,7 @@
+import { CustomerService } from '@app/modules/customer/customer.service';
+import { QuoteAcceptReject } from '@app/modules/customer/dto/quote-accept-reject.dto';
 import { GetUser } from '@app/shared/decorators/get-user.decorator';
+import { DeliveryStatusEnum } from '@app/shared/enums/delivery-status.enum';
 import { TableAlias } from '@database/enums/table-alias.enum';
 import { UserRoleEnum } from '@modules/user/enums/user-roles.enum';
 import {
@@ -11,6 +14,7 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, SelectQueryBuilder } from 'typeorm';
+import { CreateShipmentOrderDto } from '../dtos/create-shipment-order.dto';
 import { CreateShipmentDto } from '../dtos/create-shipment.dto';
 import { FindAllShipmentsDto } from '../dtos/find-all-shipments-dto';
 import { UpdateShipmentDto } from '../dtos/update-shipment.dto';
@@ -18,11 +22,7 @@ import { Shipment } from '../entities/shipment.entity';
 import { NegotiationStateEnum } from '../enums/negotiation-state.enum';
 import { NegotiationEnum } from '../enums/negotiation-status.enum';
 import { PackageService } from './package.service';
-import { CustomerService } from '@app/modules/customer/customer.service';
-import { QuoteAcceptReject } from '@app/modules/customer/dto/quote-accept-reject.dto';
 import { ShipmentOrderService } from './shipment-order.service';
-import { CreateShipmentOrderDto } from '../dtos/create-shipment-order.dto';
-import { DeliveryStatusEnum } from '@app/shared/enums/delivery-status.enum';
 
 @Injectable()
 export class ShipmentService {
@@ -184,6 +184,7 @@ export class ShipmentService {
 
     if (dto.negotiation_state == NegotiationStateEnum.ACCEPTED) {
       shipment.negotiation_state = NegotiationStateEnum.ACCEPTED;
+      shipment.negotiating_status = NegotiationEnum.IN_TRANSIT;
 
       const shipmentOrderDto: CreateShipmentOrderDto = {
         shipment_id: shipment.id,
@@ -194,6 +195,7 @@ export class ShipmentService {
       await this.shipmentOrderService.createShipmentOrder(shipmentOrderDto);
     } else {
       shipment.negotiation_state = NegotiationStateEnum.REJECTED;
+      shipment.negotiating_status = NegotiationEnum.NEGOTIATING;
     }
 
     return await this.shipmentRepository.save(shipment);

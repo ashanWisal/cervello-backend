@@ -7,6 +7,8 @@ import {
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, SelectQueryBuilder } from 'typeorm';
 import { AuthService } from '../auth/auth.service';
+import { ShipmentOrderFilterDto } from '../shipment/dtos/shipment-order-filter.dto';
+import { ShipmentOrderService } from '../shipment/services/shipment-order.service';
 import { ShipmentService } from '../shipment/services/shipment.service';
 import { CreateCustomerDto } from './dto/create-customer.dto';
 import { QuoteAcceptReject } from './dto/quote-accept-reject.dto';
@@ -19,6 +21,7 @@ export class CustomerService {
     private readonly customerRepository: Repository<Customer>,
     private readonly authService: AuthService,
     private readonly shipmentService: ShipmentService,
+    private readonly shipmentOrderService: ShipmentOrderService,
   ) {}
 
   private queryBuilder(): SelectQueryBuilder<Customer> {
@@ -80,5 +83,8 @@ export class CustomerService {
 
   async getCustomer(id: number): Promise<Customer> {
     return await this.customerRepository.findOneBy({ user_id: id });
+  }
+  async getCustomerShipment(dto: ShipmentOrderFilterDto) {
+    return await this.shipmentOrderService.findAll(dto);
   }
 }
