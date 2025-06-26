@@ -80,6 +80,14 @@ export class QuoteManagerController {
     return this.quoteManagerService.update(+id, updateQuoteManagerDTo);
   }
 
+  @Put('assign-disptacher/:id')
+  async allocateDispatcher(
+    @Param('id') id: number,
+    @Body() dto: AssignDispatcherDto,
+  ): Promise<ShipmentOrder> {
+    return this.quoteManagerService.assignDispatcher(id, dto);
+  }
+
   @Delete(':id')
   remove(@Param('id') id: string): Promise<void> {
     return this.quoteManagerService.remove(+id);
@@ -88,13 +96,5 @@ export class QuoteManagerController {
   @Get('stats')
   async getDashboard(@GetUser() user: any) {
     return await this.quoteManagerService.getDashboardSummary(user);
-  }
-
-  @Put('assign-disptacher:id')
-  async allocateDispatcher(
-    @Param('id') id: number,
-    @Body() dto: AssignDispatcherDto,
-  ): Promise<ShipmentOrder> {
-    return this.quoteManagerService.assignDispatcher(id, dto);
   }
 }
