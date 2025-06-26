@@ -184,6 +184,7 @@ export class ShipmentService {
 
     if (dto.negotiation_state == NegotiationStateEnum.ACCEPTED) {
       shipment.negotiation_state = NegotiationStateEnum.ACCEPTED;
+      shipment.negotiating_status = NegotiationEnum.IN_TRANSIT;
 
       const shipmentOrderDto: CreateShipmentOrderDto = {
         shipment_id: shipment.id,
@@ -194,6 +195,7 @@ export class ShipmentService {
       await this.shipmentOrderService.createShipmentOrder(shipmentOrderDto);
     } else {
       shipment.negotiation_state = NegotiationStateEnum.REJECTED;
+      shipment.negotiating_status = NegotiationEnum.NEGOTIATING;
     }
 
     return await this.shipmentRepository.save(shipment);
