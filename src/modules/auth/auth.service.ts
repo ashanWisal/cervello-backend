@@ -51,9 +51,9 @@ export class AuthService {
       let extraRelationKey: string | null = null;
 
       switch (user.role.name) {
-        case UserRoleEnum.SUPER_ADMIN:
-          extraRelationKey = 'user.super_admin';
-          break;
+        // case UserRoleEnum.SUPER_ADMIN:
+        //   extraRelationKey = 'user.super_admin';
+        //   break;
         // case UserRoleEnum.ADMIN:
         //   extraRelationKey = 'user.admin';
         //   break;
