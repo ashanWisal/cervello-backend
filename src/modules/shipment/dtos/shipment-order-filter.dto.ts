@@ -1,4 +1,5 @@
-import { IsNumber, IsOptional } from 'class-validator';
+import { IsEnum, IsNumber, IsOptional } from 'class-validator';
+import { NegotiationEnum } from '../enums/negotiation-status.enum';
 
 export class ShipmentOrderFilterDto {
   @IsOptional()
@@ -12,4 +13,8 @@ export class ShipmentOrderFilterDto {
   @IsOptional()
   @IsNumber()
   customer_id?: number;
+
+  @IsOptional()
+  @IsEnum(NegotiationEnum)
+  negotiating_status?: NegotiationEnum;
 }

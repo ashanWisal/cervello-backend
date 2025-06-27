@@ -16,7 +16,8 @@ export class ShipmentOrderService {
     return this.shipmentOrderRepository.createQueryBuilder(alias);
   }
   async findAll(filterDto: ShipmentOrderFilterDto) {
-    const { shipment_type_id, dispatcher_id, customer_id } = filterDto;
+    const { shipment_type_id, dispatcher_id, customer_id, negotiating_status } =
+      filterDto;
 
     const query = this.queryBuilder('shipment_order').leftJoinAndSelect(
       'shipment_order.shipment',
@@ -32,6 +33,12 @@ export class ShipmentOrderService {
     if (!!shipment_type_id) {
       query.andWhere('shipment.shipment_type_id = :shipment_type_id', {
         shipment_type_id,
+      });
+    }
+
+    if (!!negotiating_status) {
+      query.andWhere('shipment.negotiating_status = :negotiating_status', {
+        negotiating_status,
       });
     }
 
