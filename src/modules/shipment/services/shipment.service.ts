@@ -134,6 +134,10 @@ export class ShipmentService {
   async findOne(id: number): Promise<Shipment> {
     const query = this.queryBuilder()
       .leftJoinAndSelect(`${TableAlias.SHIPMENT}.packages`, 'packages')
+      .leftJoinAndSelect(
+        `${TableAlias.SHIPMENT}.shipment_order`,
+        'shipment_order',
+      )
       .where(`${TableAlias.SHIPMENT}.id = :id`, { id });
 
     const shipment = await query.getOne();
