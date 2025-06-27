@@ -6,4 +6,6 @@ export enum UserRoleEnum {
   DISPATCHER = 'dispatcher',
   QUOTE_MANAGER = 'quote-manager',
   HR = 'hr',
+  LEASE_ON = 'lease-on',
+  OWNER_OPERATOR = 'owner-operator',
 }
