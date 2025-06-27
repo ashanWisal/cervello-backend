@@ -187,7 +187,7 @@ export class ShipmentService {
   }
 
   async acceptOrReject(id: number, dto: QuoteAcceptReject) {
-    const shipment = await this.findOne(id);
+    const shipment = await this.findById(id);
 
     if (!shipment) {
       throw new NotFoundException('Shipment not found');
@@ -210,6 +210,12 @@ export class ShipmentService {
     }
 
     return await this.shipmentRepository.save(shipment);
+  }
+
+  async findById(id: number) {
+    return await this.queryBuilder()
+      .where(`${TableAlias.SHIPMENT}.id = :id`, { id })
+      .getOne();
   }
 
   async getDashboardSummary(@GetUser() user: any) {
