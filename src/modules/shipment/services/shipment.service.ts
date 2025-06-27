@@ -78,6 +78,10 @@ export class ShipmentService {
       .leftJoinAndSelect(`${TableAlias.SHIPMENT}.customer`, 'customer')
       .leftJoinAndSelect(`customer.user`, 'user')
       .leftJoinAndSelect(`${TableAlias.SHIPMENT}.packages`, 'packages')
+      .leftJoinAndSelect(
+        `${TableAlias.SHIPMENT}.shipment_order`,
+        'shipment_order',
+      )
       .where(`${TableAlias.SHIPMENT}.deleted_at IS NULL`);
 
     if (role === UserRoleEnum.CUSTOMER) {
