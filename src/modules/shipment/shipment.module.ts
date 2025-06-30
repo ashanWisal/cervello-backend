@@ -17,6 +17,8 @@ import { Shipment } from './entities/shipment.entity';
 import { PackageService } from './services/package.service';
 import { ShipmentOrderService } from './services/shipment-order.service';
 import { ShipmentOrder } from './entities/shipment-order.entity';
+import { GenerateInvoiceService } from './services/generate-invoice.service';
+import { Invoice } from './entities/generate-invoice.entity';
 
 @Module({
   imports: [
@@ -26,6 +28,7 @@ import { ShipmentOrder } from './entities/shipment-order.entity';
       Shipment,
       Package,
       ShipmentOrder,
+      Invoice,
     ]),
     forwardRef(() => CustomerModule),
   ],
@@ -35,6 +38,7 @@ import { ShipmentOrder } from './entities/shipment-order.entity';
     ShipmentCategoryService,
     PackageService,
     ShipmentOrderService,
+    GenerateInvoiceService,
   ],
   controllers: [
     ShipmentController,
@@ -47,6 +51,7 @@ import { ShipmentOrder } from './entities/shipment-order.entity';
     ShipmentCategoryService,
     PackageService,
     ShipmentOrderService,
+    GenerateInvoiceService,
   ],
 })
 export class ShipmentModule {}

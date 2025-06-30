@@ -23,6 +23,7 @@ import { NegotiationStateEnum } from '../enums/negotiation-state.enum';
 import { NegotiationEnum } from '../enums/negotiation-status.enum';
 import { PackageService } from './package.service';
 import { ShipmentOrderService } from './shipment-order.service';
+import { GenerateInvoiceDto } from '@app/modules/quote-manager/dtos/generate-invoice.dto';
 
 @Injectable()
 export class ShipmentService {
@@ -216,6 +217,37 @@ export class ShipmentService {
     return await this.queryBuilder()
       .where(`${TableAlias.SHIPMENT}.id = :id`, { id })
       .getOne();
+  }
+
+  async updateAccessorialCharges(
+    id: number,
+    dto: GenerateInvoiceDto,
+  ): Promise<Shipment> {
+    const shipmentOrder = await this.shipmentOrderService.findOne(id);
+    if (!shipmentOrder) {
+      throw new Error(`ShipmentOrder with ID ${id} not found`);
+    }
+
+    const shipment = await this.findById(shipmentOrder.shipment_id);
+    if (!shipment) {
+      throw new Error(
+        `Shipment with ID ${shipmentOrder.shipment_id} not found`,
+      );
+    }
+
+    const accessorialCharges = Number(dto.accessorial_charges) || 0;
+    const quoteAmount = Number(shipment.quote_amount) || 0;
+
+    const totalAmount = parseFloat(
+      (quoteAmount + accessorialCharges).toFixed(2),
+    );
+
+    console.log('this is total', totalAmount);
+
+    shipment.accessorial_charges = accessorialCharges;
+    shipment.total_amount = totalAmount;
+
+    return await this.shipmentRepository.save(shipment);
   }
 
   async getDashboardSummary(@GetUser() user: any) {

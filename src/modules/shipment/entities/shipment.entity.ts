@@ -75,6 +75,12 @@ export class Shipment {
   @Column({ type: 'decimal', nullable: true })
   accessorial_charges: number;
 
+  @Column({ type: 'decimal', nullable: true })
+  total_amount: number;
+
+  @Column({ type: 'decimal', nullable: true })
+  tax: number;
+
   @Column({
     type: 'enum',
     enum: NegotiationStateEnum,

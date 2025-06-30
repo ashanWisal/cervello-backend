@@ -28,6 +28,7 @@ import { QuoteManagerService } from './quote-manager.service';
 import { ShipmentOrderFilterDto } from '../shipment/dtos/shipment-order-filter.dto';
 import { AssignDispatcherDto } from '../dispatcher/dtos/assign-dispatcher.dto';
 import { ShipmentOrder } from '../shipment/entities/shipment-order.entity';
+import { GenerateInvoiceDto } from './dtos/generate-invoice.dto';
 
 ApiTags('quote-managers');
 @Controller('quote-managers')
@@ -96,5 +97,13 @@ export class QuoteManagerController {
   @Get('stats')
   async getDashboard(@GetUser() user: any) {
     return await this.quoteManagerService.getDashboardSummary(user);
+  }
+
+  @Patch('generate-invoice/:id')
+  async generateInvoice(
+    @Param('id') id: number,
+    @Body() dto: GenerateInvoiceDto,
+  ) {
+    return await this.quoteManagerService.generateInvoice(id, dto);
   }
 }

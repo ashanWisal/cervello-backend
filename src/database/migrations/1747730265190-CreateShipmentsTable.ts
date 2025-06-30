@@ -75,6 +75,20 @@ export class CreateShipmentsTable1747730265190 implements MigrationInterface {
             scale: 2,
             isNullable: true,
           },
+          {
+            name: 'total_amount',
+            type: 'decimal',
+            precision: 10,
+            scale: 2,
+            isNullable: true,
+          },
+          {
+            name: 'tax',
+            type: 'decimal',
+            precision: 10,
+            scale: 2,
+            isNullable: true,
+          },
           { name: 'quotation_manager_id', type: 'int', isNullable: true },
           {
             name: 'negotiation_state',
