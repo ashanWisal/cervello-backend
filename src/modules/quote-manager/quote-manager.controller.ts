@@ -67,7 +67,7 @@ export class QuoteManagerController {
     return await this.quoteManagerService.getShipmentOrder(dto);
   }
 
-  @Get('deatails/:id')
+  @Get('details/:id')
   async findOne(@Param('id') id: string): Promise<QuoteManager> {
     return await this.quoteManagerService.findOne(+id);
   }
