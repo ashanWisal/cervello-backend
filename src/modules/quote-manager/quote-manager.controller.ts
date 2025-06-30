@@ -80,7 +80,7 @@ export class QuoteManagerController {
     return this.quoteManagerService.update(+id, updateQuoteManagerDTo);
   }
 
-  @Put('assign-disptacher/:id')
+  @Patch('assign-dispatcher/:id')
   async allocateDispatcher(
     @Param('id') id: number,
     @Body() dto: AssignDispatcherDto,
