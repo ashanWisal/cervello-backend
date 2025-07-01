@@ -8,4 +8,5 @@ export enum UserRoleEnum {
   HR = 'hr',
   LEASE_ON = 'lease-on',
   OWNER_OPERATOR = 'owner-operator',
+  W2 = 'w2',
 }

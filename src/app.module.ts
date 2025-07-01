@@ -15,6 +15,7 @@ import { ShipmentModule } from './modules/shipment/shipment.module';
 import { QuoteManagerModule } from './modules/quote-manager/quote-manager.module';
 import { DispatcherModule } from './modules/dispatcher/dispatcher.module';
 import { HrModule } from './modules/hr/hr.module';
+import { TruckModule } from './modules/truck/truck.module';
 
 @Module({
   imports: [
@@ -44,6 +45,7 @@ import { HrModule } from './modules/hr/hr.module';
     QuoteManagerModule,
     DispatcherModule,
     HrModule,
+    TruckModule,
   ],
   controllers: [AppController],
   providers: [AppService],
