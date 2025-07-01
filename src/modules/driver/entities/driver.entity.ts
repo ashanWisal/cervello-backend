@@ -1,0 +1,142 @@
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  CreateDateColumn,
+  UpdateDateColumn,
+  DeleteDateColumn,
+  JoinColumn,
+  OneToOne,
+} from 'typeorm';
+import { User } from '@modules/user/entities/user.entity';
+import { DriverTypeEnum } from '@app/modules/driver/Enums/driver-type.enum';
+import { DriverAvailabiityEnum } from '@app/modules/driver/Enums/driver-availability';
+import { DriverEntityTypeEnum } from '@app/modules/driver/Enums/driver-entity-type.enum';
+
+@Entity('drivers')
+export class Driver {
+  @PrimaryGeneratedColumn()
+  id: number;
+
+  @Column({ type: 'int' })
+  user_id: number;
+
+  @OneToOne(() => User)
+  @JoinColumn({ name: 'user_id' })
+  user: User;
+
+  @Column({ type: 'int', nullable: true })
+  approved_by_id: number;
+
+  @OneToOne(() => User)
+  @JoinColumn({ name: 'approved_by_id' })
+  approved_by_user: User;
+
+  @Column({ type: 'enum', enum: DriverTypeEnum, nullable: false })
+  driver_type: DriverTypeEnum;
+
+  @Column({ type: 'enum', enum: DriverAvailabiityEnum })
+  availability_status: DriverAvailabiityEnum;
+
+  @Column({ type: 'boolean' })
+  is_partner: boolean;
+
+  @Column({ type: 'boolean', nullable: true })
+  having_sayrate_business: boolean;
+
+  @Column({ type: 'varchar', nullable: true })
+  dot_number: string;
+
+  @Column({ type: 'varchar', nullable: true })
+  mc_number: string;
+
+  @Column({ type: 'enum', enum: DriverEntityTypeEnum })
+  entity_type: DriverEntityTypeEnum;
+
+  @Column({ type: 'varchar', nullable: true })
+  ddb_number: string;
+
+  @Column({ type: 'varchar', nullable: true })
+  mc_authority_number: string;
+
+  @Column({ type: 'varchar', nullable: true })
+  scae: string;
+
+  @Column({ type: 'varchar', nullable: true })
+  fedral_id: string;
+
+  @Column({ type: 'varchar', nullable: true })
+  surety_company: string;
+
+  @Column({ type: 'varchar', nullable: true })
+  police_number: string;
+
+  @Column({ type: 'varchar', nullable: true })
+  emergency_contact_number: string;
+
+  @Column({ type: 'varchar', nullable: true })
+  emergency_contact_relation: string;
+
+  @Column({ type: 'varchar', nullable: true })
+  highest_level_of_education: string;
+
+  @Column({ type: 'varchar', nullable: true })
+  type_of_max_motor_vehicle_recond: string;
+
+  @Column({ type: 'int', nullable: true })
+  no_of_years_max_motor_vehicle_recond: number;
+
+  @Column({ type: 'boolean' })
+  is_released_or_failed_drug_test: boolean;
+
+  @Column({ type: 'boolean' })
+  is_partner_with_cervello: boolean;
+
+  @Column({ type: 'boolean' })
+  is_approved: boolean;
+
+  @Column({ type: 'boolean' })
+  is_company_employee: boolean;
+
+  @Column({ type: 'boolean' })
+  is_active: boolean;
+
+  @Column({ type: 'boolean' })
+  is_able_to_Work_in_USA: boolean;
+
+  @Column({ type: 'boolean' })
+  is_able_to_Work_abroad: boolean;
+
+  @Column({ type: 'boolean' })
+  can_handle_endorsement_hazardous_material: boolean;
+
+  @Column({ type: 'boolean' })
+  can_handle_endorsement_tank_vehicles: boolean;
+
+  @Column({ type: 'boolean' })
+  can_handle_endorsement_passengers_vehicle: boolean;
+
+  @Column({ type: 'boolean' })
+  can_handle_endorsement_school_bus: boolean;
+
+  @Column({ type: 'boolean' })
+  can_handle_endorsement_double_type_trailers: boolean;
+
+  @Column({ type: 'boolean' })
+  can_handle_endorsement_tank_and_hazardous: boolean;
+
+  @Column({ type: 'boolean' })
+  can_handle_endorsement_mammal: boolean;
+
+  @Column({ type: 'boolean' })
+  can_handle_endorsement_automatic: boolean;
+
+  @CreateDateColumn({ name: 'created_at' })
+  created_at: Date;
+
+  @UpdateDateColumn({ name: 'updated_at' })
+  updated_at: Date;
+
+  @DeleteDateColumn({ name: 'deleted_at' })
+  deleted_at: Date;
+}
