@@ -13,7 +13,7 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 import { Shipment } from './shipment.entity';
-import { Invoice } from './generate-invoice.entity';
+import { Invoice } from './shipment-invoice.entity';
 
 @Entity('shipment_orders')
 export class ShipmentOrder {

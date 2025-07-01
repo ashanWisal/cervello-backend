@@ -99,7 +99,7 @@ export class QuoteManagerController {
     return await this.quoteManagerService.getDashboardSummary(user);
   }
 
-  @Patch('generate-invoice/:id')
+  @Patch('shipment-order/:id/generate-invoice')
   async generateInvoice(
     @Param('id') id: number,
     @Body() dto: GenerateInvoiceDto,

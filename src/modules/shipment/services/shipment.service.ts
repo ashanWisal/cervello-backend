@@ -235,16 +235,11 @@ export class ShipmentService {
       );
     }
 
-    const accessorialCharges = Number(dto.accessorial_charges) || 0;
-    const quoteAmount = Number(shipment.quote_amount) || 0;
-
-    const totalAmount = parseFloat(
-      (quoteAmount + accessorialCharges).toFixed(2),
+    const totalAmount = Number(
+      (+shipment.quote_amount + +dto.accessorial_charges).toFixed(2),
     );
 
-    console.log('this is total', totalAmount);
-
-    shipment.accessorial_charges = accessorialCharges;
+    shipment.accessorial_charges = dto.accessorial_charges;
     shipment.total_amount = totalAmount;
 
     return await this.shipmentRepository.save(shipment);
