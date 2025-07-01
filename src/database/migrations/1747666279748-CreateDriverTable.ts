@@ -28,7 +28,7 @@ export class CreateDriverTable1747666279748 implements MigrationInterface {
           {
             name: 'driver_type',
             type: 'enum',
-            enum: Object.keys(DriverTypeEnum),
+            enum: Object.values(DriverTypeEnum),
             isNullable: false,
           },
           {
