@@ -9,6 +9,7 @@ import {
   forwardRef,
   Inject,
   Injectable,
+  InternalServerErrorException,
   Logger,
   NotFoundException,
 } from '@nestjs/common';
@@ -229,20 +230,22 @@ export class ShipmentService {
     }
 
     const shipment = await this.findById(shipmentOrder.shipment_id);
-    if (!shipment) {
-      throw new Error(
-        `Shipment with ID ${shipmentOrder.shipment_id} not found`,
+
+    try {
+      const totalAmount = Number(
+        (+shipment.quote_amount + +dto.accessorial_charges).toFixed(2),
+      );
+
+      shipment.accessorial_charges = dto.accessorial_charges;
+      shipment.total_amount = totalAmount;
+
+      return await this.shipmentRepository.save(shipment);
+    } catch (error) {
+      throw new InternalServerErrorException(
+        'Failed to update shipment extra charges',
+        error.message,
       );
     }
-
-    const totalAmount = Number(
-      (+shipment.quote_amount + +dto.accessorial_charges).toFixed(2),
-    );
-
-    shipment.accessorial_charges = dto.accessorial_charges;
-    shipment.total_amount = totalAmount;
-
-    return await this.shipmentRepository.save(shipment);
   }
 
   async getDashboardSummary(@GetUser() user: any) {
