@@ -8,18 +8,20 @@ import {
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, SelectQueryBuilder } from 'typeorm';
 import { AuthService } from '../auth/auth.service';
+import { AssignDispatcherDto } from '../dispatcher/dtos/assign-dispatcher.dto';
+import { ShipmentOrderFilterDto } from '../shipment/dtos/shipment-order-filter.dto';
+import { ShipmentOrder } from '../shipment/entities/shipment-order.entity';
 import { Shipment } from '../shipment/entities/shipment.entity';
+import { ShipmentOrderService } from '../shipment/services/shipment-order.service';
 import { ShipmentService } from '../shipment/services/shipment.service';
 import { UserRoleEnum } from '../user/enums/user-roles.enum';
 import { UserService } from '../user/user.service';
 import { CreateQuoteManagerDto } from './dtos/create-quote-manager.dto';
+import { GenerateInvoiceDto } from './dtos/generate-invoice.dto';
 import { RegionFilterShipmentDto } from './dtos/region-shipments-filter.dto';
 import { UpdateQuoteManagerDto } from './dtos/update-quote-manager.dto';
 import { QuoteManager } from './entities/quote-manager.entity';
-import { ShipmentOrderFilterDto } from '../shipment/dtos/shipment-order-filter.dto';
-import { ShipmentOrderService } from '../shipment/services/shipment-order.service';
-import { AssignDispatcherDto } from '../dispatcher/dtos/assign-dispatcher.dto';
-import { ShipmentOrder } from '../shipment/entities/shipment-order.entity';
+import { ShipmentInvoiceService } from '../shipment/services/shipment-invoice.service';
 
 @Injectable()
 export class QuoteManagerService {
@@ -30,6 +32,7 @@ export class QuoteManagerService {
     private readonly authService: AuthService,
     private readonly shipmentService: ShipmentService,
     private readonly shipmentOrderService: ShipmentOrderService,
+    private readonly shipmentInvoiceService: ShipmentInvoiceService,
   ) {}
 
   private queryBuilder(): SelectQueryBuilder<QuoteManager> {
@@ -95,6 +98,10 @@ export class QuoteManagerService {
     }
 
     return await query.getMany();
+  }
+
+  async generateInvoice(id: number, dto: GenerateInvoiceDto) {
+    return await this.shipmentInvoiceService.generateInvoice(id, dto);
   }
 
   async findOne(id: number) {

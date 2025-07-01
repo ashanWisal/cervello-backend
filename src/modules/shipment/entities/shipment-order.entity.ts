@@ -13,6 +13,7 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 import { Shipment } from './shipment.entity';
+import { Invoice } from './shipment-invoice.entity';
 
 @Entity('shipment_orders')
 export class ShipmentOrder {
@@ -85,4 +86,7 @@ export class ShipmentOrder {
 
   @Column({ nullable: true })
   truck_id: number;
+
+  @OneToOne(() => Invoice, (invoice) => invoice.shipment_order)
+  invoice: Invoice;
 }
