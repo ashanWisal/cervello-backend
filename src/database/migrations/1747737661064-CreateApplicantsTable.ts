@@ -6,9 +6,7 @@ import {
   TableForeignKey,
 } from 'typeorm';
 
-export class CreateJobApplicationsTable1747737661064
-  implements MigrationInterface
-{
+export class CreateApplicantsTable1747737661064 implements MigrationInterface {
   private readonly tableName = 'applicants';
 
   public async up(queryRunner: QueryRunner): Promise<void> {
