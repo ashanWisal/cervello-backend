@@ -2,7 +2,13 @@
 
 import { ApiProperty } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
-import { IsDateString, IsEmail, IsNumber, IsString } from 'class-validator';
+import {
+  IsDateString,
+  IsEmail,
+  IsNumber,
+  IsOptional,
+  IsString,
+} from 'class-validator';
 
 export class CreateUserDto {
   @ApiProperty({
@@ -29,6 +35,23 @@ export class CreateUserDto {
   })
   @IsEmail()
   email: string;
+
+  @ApiProperty({
+    description:
+      'Security level assigned to the user (e.g., admin, manager, employee)',
+    example: 'admin',
+  })
+  @IsOptional()
+  @IsString()
+  security_level: string;
+
+  @ApiProperty({
+    description: 'Job title or position of the user within the organization',
+    example: 'Logistics Manager',
+  })
+  @IsOptional()
+  @IsString()
+  job_title: string;
 
   @ApiProperty({
     description:
