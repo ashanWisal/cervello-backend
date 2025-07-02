@@ -1,5 +1,11 @@
+import { Dispatcher } from '@app/modules/dispatcher/entities/dispatcher.entity';
+import { HrEntity } from '@app/modules/hr/entities/hr.entity';
+import { Job } from '@app/modules/job/entities/job.entity';
 import { Role } from '@app/modules/role/entities/role.entity';
+import { Truck } from '@app/modules/truck/entities/truck.entity';
 import { TableAlias } from '@database/enums/table-alias.enum';
+import { Customer } from '@modules/customer/entities/customer.entity';
+import { QuoteManager } from '@modules/quote-manager/entities/quote-manager.entity';
 import {
   Column,
   CreateDateColumn,
@@ -13,11 +19,6 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 import { RegionEntity } from './region.entity';
-import { Customer } from '@modules/customer/entities/customer.entity';
-import { QuoteManager } from '@modules/quote-manager/entities/quote-manager.entity';
-import { Dispatcher } from '@app/modules/dispatcher/entities/dispatcher.entity';
-import { HrEntity } from '@app/modules/hr/entities/hr.entity';
-import { Job } from '@app/modules/job/entities/job.entity';
 
 @Entity(TableAlias.USER)
 export class User {
@@ -92,4 +93,10 @@ export class User {
 
   @OneToMany(() => Job, (job) => job.user)
   jobs: Job[];
+
+  @OneToMany(() => Truck, (truck) => truck.created_by_user)
+  created_trucks: Truck[];
+
+  @OneToMany(() => Truck, (truck) => truck.updated_by_user)
+  updated_trucks: Truck[];
 }
