@@ -7,7 +7,6 @@ import {
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, SelectQueryBuilder } from 'typeorm';
 import { User } from '../user/entities/user.entity';
-import { UserRoleEnum } from '../user/enums/user-roles.enum';
 import { CreateTruckDto } from './dtos/create-truck.dto';
 import { UpdateTruckDto } from './dtos/update-truck.dto';
 import { Truck } from './entities/truck.entity';
@@ -26,7 +25,6 @@ export class TruckService {
   async create(dto: CreateTruckDto, user: User): Promise<Truck> {
     try {
       dto.created_by = user.id;
-      dto.created_by_role = user.role as unknown as UserRoleEnum;
 
       const truck = this.truckRepository.create(dto);
       return await this.truckRepository.save(truck);
@@ -62,15 +60,9 @@ export class TruckService {
   }
 
   async update(id: number, dto: UpdateTruckDto, user: User): Promise<Truck> {
+    const truck = await this.findOne(id);
     try {
-      const truck = await this.findOne(id);
-
-      if (!truck) {
-        throw new NotFoundException(`Truck with ID ${id} not found`);
-      }
-
       truck.updated_by = user.id;
-      truck.updated_by_role = user.role as unknown as UserRoleEnum;
 
       const updated = Object.assign(truck, dto);
       return await this.truckRepository.save(updated);

@@ -1,6 +1,5 @@
 import { TableAlias } from '@app/database/enums/table-alias.enum';
 import { User } from '@app/modules/user/entities/user.entity';
-import { UserRoleEnum } from '@app/modules/user/enums/user-roles.enum';
 import {
   Column,
   CreateDateColumn,
@@ -28,18 +27,12 @@ export class Truck {
   @JoinColumn({ name: 'created_by' })
   created_by_user: User;
 
-  @Column({ type: 'enum', enum: UserRoleEnum })
-  created_by_role: UserRoleEnum;
-
   @Column({ nullable: true })
   updated_by: number;
 
   @ManyToOne(() => User, { cascade: false, eager: false })
   @JoinColumn({ name: 'updated_by' })
   updated_by_user: User;
-
-  @Column({ type: 'enum', enum: UserRoleEnum, nullable: true })
-  updated_by_role: UserRoleEnum;
 
   @Column({ nullable: true })
   assigned_driver_id: number;
@@ -72,19 +65,19 @@ export class Truck {
   is_drop_trailer: boolean;
 
   @Column({ default: false })
-  is_have_chains: boolean;
+  has_chains: boolean;
 
   @Column({ default: false })
-  is_have_doubles: boolean;
+  has_doubles: boolean;
 
   @Column({ default: false })
   is_lift_gate: boolean;
 
   @Column({ default: false })
-  is_have_traps: boolean;
+  has_traps: boolean;
 
   @Column({ default: false })
-  is_have_carbon_complaint: boolean;
+  has_carbon_complaint: boolean;
 
   @Column({ default: false })
   is_company_vehicle: boolean;
@@ -96,10 +89,10 @@ export class Truck {
   can_float: boolean;
 
   @Column({ default: false })
-  have_material_equipment: boolean;
+  has_material_equipment: boolean;
 
   @Column({ default: false })
-  have_sand_blower: boolean;
+  has_sand_blower: boolean;
 
   @Column({ type: 'text', nullable: true })
   other: string;

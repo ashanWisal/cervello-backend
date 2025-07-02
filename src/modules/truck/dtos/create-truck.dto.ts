@@ -1,4 +1,4 @@
-import { UserRoleEnum } from '@app/modules/user/enums/user-roles.enum';
+import { ApiProperty } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import {
   IsBoolean,
@@ -13,7 +13,6 @@ import { AvailabilityStatusEnum } from '../enums/availability-status.enum';
 import { TrailerTypeEnum } from '../enums/trailer-type.enum';
 import { TransmissionEnum } from '../enums/transmission.enum';
 import { TruckTypeEnum } from '../enums/truck-type.enum';
-import { ApiProperty } from '@nestjs/swagger';
 
 export class CreateTruckDto {
   @IsOptional()
@@ -25,30 +24,12 @@ export class CreateTruckDto {
   created_by: number;
 
   @IsOptional()
-  @IsEnum(UserRoleEnum)
-  @ApiProperty({
-    description: 'Role of the user who created the truck',
-    enum: UserRoleEnum,
-    required: false,
-  })
-  created_by_role: UserRoleEnum;
-
-  @IsOptional()
   @IsNumber()
   @ApiProperty({
     description: 'Unique identifier of the user who last updated the truck',
     required: false,
   })
   updated_by?: number;
-
-  @IsOptional()
-  @IsEnum(UserRoleEnum)
-  @ApiProperty({
-    description: 'Role of the user who last updated the truck',
-    enum: UserRoleEnum,
-    required: false,
-  })
-  updated_by_role?: UserRoleEnum;
 
   @IsOptional()
   @IsNumber()
@@ -109,11 +90,11 @@ export class CreateTruckDto {
 
   @IsBoolean()
   @ApiProperty({ description: 'Indicates if the truck has chains' })
-  is_have_chains: boolean;
+  has_chains: boolean;
 
   @IsBoolean()
   @ApiProperty({ description: 'Indicates if the truck has doubles' })
-  is_have_doubles: boolean;
+  has_doubles: boolean;
 
   @IsBoolean()
   @ApiProperty({ description: 'Indicates if the truck has a lift gate' })
@@ -121,13 +102,13 @@ export class CreateTruckDto {
 
   @IsBoolean()
   @ApiProperty({ description: 'Indicates if the truck has traps' })
-  is_have_traps: boolean;
+  has_traps: boolean;
 
   @IsBoolean()
   @ApiProperty({
     description: 'Indicates if the truck complies with carbon regulations',
   })
-  is_have_carbon_complaint: boolean;
+  has_carbon_complaint: boolean;
 
   @IsBoolean()
   @ApiProperty({ description: 'Indicates if the truck is a company vehicle' })
@@ -147,11 +128,11 @@ export class CreateTruckDto {
   @ApiProperty({
     description: 'Indicates if the truck has material handling equipment',
   })
-  have_material_equipment: boolean;
+  has_material_equipment: boolean;
 
   @IsBoolean()
   @ApiProperty({ description: 'Indicates if the truck has a sand blower' })
-  have_sand_blower: boolean;
+  has_sand_blower: boolean;
 
   @IsOptional()
   @IsString()

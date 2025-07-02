@@ -95,8 +95,8 @@ export class User {
   jobs: Job[];
 
   @OneToMany(() => Truck, (truck) => truck.created_by_user)
-  truck_created: Truck[];
+  created_trucks: Truck[];
 
   @OneToMany(() => Truck, (truck) => truck.updated_by_user)
-  truck_updated: Truck[];
+  updated_trucks: Truck[];
 }

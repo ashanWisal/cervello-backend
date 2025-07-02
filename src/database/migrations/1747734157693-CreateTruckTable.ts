@@ -1,4 +1,3 @@
-import { UserRoleEnum } from '@app/modules/user/enums/user-roles.enum';
 import {
   MigrationInterface,
   QueryRunner,
@@ -21,19 +20,7 @@ export class CreateTruckTable1747734157693 implements MigrationInterface {
             generationStrategy: 'increment',
           },
           { name: 'created_by', type: 'int', isNullable: false },
-          {
-            name: 'created_by_role',
-            type: 'enum',
-            enum: Object.keys(UserRoleEnum),
-            isNullable: false,
-          },
           { name: 'updated_by', type: 'int', isNullable: true },
-          {
-            name: 'updated_by_role',
-            type: 'enum',
-            enum: Object.keys(UserRoleEnum),
-            isNullable: true,
-          },
           { name: 'assigned_driver_id', type: 'int', isNullable: true },
           {
             name: 'truck_type',
@@ -64,16 +51,16 @@ export class CreateTruckTable1747734157693 implements MigrationInterface {
           { name: 'model', type: 'varchar', isNullable: false },
           { name: 'year', type: 'int', isNullable: false },
           { name: 'is_drop_trailer', type: 'boolean', default: false },
-          { name: 'is_have_chains', type: 'boolean', default: false },
-          { name: 'is_have_doubles', type: 'boolean', default: false },
+          { name: 'has_chains', type: 'boolean', default: false },
+          { name: 'has_doubles', type: 'boolean', default: false },
           { name: 'is_lift_gate', type: 'boolean', default: false },
-          { name: 'is_have_traps', type: 'boolean', default: false },
-          { name: 'is_have_carbon_complaint', type: 'boolean', default: false },
+          { name: 'has_traps', type: 'boolean', default: false },
+          { name: 'is_carbon_complaint', type: 'boolean', default: false },
           { name: 'is_company_vehicle', type: 'boolean', default: false },
           { name: 'is_conestoga', type: 'boolean', default: false },
           { name: 'can_float', type: 'boolean', default: false },
-          { name: 'have_material_equipment', type: 'boolean', default: false },
-          { name: 'have_sand_blower', type: 'boolean', default: false },
+          { name: 'has_material_equipment', type: 'boolean', default: false },
+          { name: 'has_sand_blower', type: 'boolean', default: false },
           { name: 'other', type: 'text', isNullable: true },
           {
             name: 'created_at',
