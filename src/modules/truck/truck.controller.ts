@@ -37,9 +37,9 @@ export class TruckController {
 
   @Patch(':id')
   update(
+    @GetUser() user: User,
     @Param('id') id: number,
     @Body() dto: UpdateTruckDto,
-    @GetUser() user: User,
   ): Promise<Truck> {
     return this.truckService.update(id, dto, user);
   }
