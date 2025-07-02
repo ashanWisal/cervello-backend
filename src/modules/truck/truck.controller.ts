@@ -21,7 +21,7 @@ export class TruckController {
   constructor(private readonly truckService: TruckService) {}
 
   @Post()
-  create(@Body() dto: CreateTruckDto, @GetUser() user: User): Promise<Truck> {
+  create(@GetUser() user: User, @Body() dto: CreateTruckDto): Promise<Truck> {
     return this.truckService.create(dto, user);
   }
 
