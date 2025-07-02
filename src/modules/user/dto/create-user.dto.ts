@@ -2,7 +2,13 @@
 
 import { ApiProperty } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
-import { IsDateString, IsEmail, IsNumber, IsString } from 'class-validator';
+import {
+  IsBoolean,
+  IsDateString,
+  IsEmail,
+  IsNumber,
+  IsString,
+} from 'class-validator';
 
 export class CreateUserDto {
   @ApiProperty({
@@ -29,6 +35,29 @@ export class CreateUserDto {
   })
   @IsEmail()
   email: string;
+
+  @ApiProperty({
+    description:
+      'Security level assigned to the user (e.g., admin, manager, employee)',
+    example: 'admin',
+  })
+  @IsString()
+  security_level: string;
+
+  @ApiProperty({
+    description:
+      'Indicates whether the user account is active. Should be a boolean value (true or false)',
+    example: true,
+  })
+  @IsBoolean()
+  is_active: boolean;
+
+  @ApiProperty({
+    description: 'Job title or position of the user within the organization',
+    example: 'Logistics Manager',
+  })
+  @IsString()
+  job_title: string;
 
   @ApiProperty({
     description:

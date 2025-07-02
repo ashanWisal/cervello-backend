@@ -31,6 +31,22 @@ export class CreateUserTable1747408542539 implements MigrationInterface {
             isUnique: true,
           },
           {
+            name: 'security_level',
+            type: 'varchar(255)',
+            isNullable: true,
+          },
+          {
+            name: 'job_title',
+            type: 'varchar(255)',
+            isNullable: true,
+          },
+          {
+            name: 'is_active',
+            type: 'boolean',
+            default: true,
+            isNullable: true,
+          },
+          {
             name: 'password',
             type: 'varchar(255)',
             isNullable: false,

@@ -32,6 +32,15 @@ export class User {
   @Column({ unique: true })
   email: string;
 
+  @Column({ nullable: true })
+  security_level: string;
+
+  @Column({ nullable: true, default: true })
+  is_active: boolean;
+
+  @Column({ nullable: true })
+  job_title: string;
+
   @Column()
   password?: string;
 
