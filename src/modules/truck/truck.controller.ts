@@ -22,7 +22,7 @@ export class TruckController {
 
   @Post()
   create(@GetUser() user: User, @Body() dto: CreateTruckDto): Promise<Truck> {
-    return this.truckService.create(dto, user);
+    return this.truckService.create(user, dto);
   }
 
   @Get()
@@ -41,7 +41,7 @@ export class TruckController {
     @Param('id') id: number,
     @Body() dto: UpdateTruckDto,
   ): Promise<Truck> {
-    return this.truckService.update(id, dto, user);
+    return this.truckService.update(user, id, dto);
   }
 
   @Delete(':id')

@@ -22,7 +22,7 @@ export class TruckService {
     return this.truckRepository.createQueryBuilder(TableAlias.TRUCK);
   }
 
-  async create(dto: CreateTruckDto, user: User): Promise<Truck> {
+  async create(user: User, dto: CreateTruckDto): Promise<Truck> {
     try {
       dto.created_by = user.id;
 
@@ -59,7 +59,7 @@ export class TruckService {
     return truck;
   }
 
-  async update(id: number, dto: UpdateTruckDto, user: User): Promise<Truck> {
+  async update(user: User, id: number, dto: UpdateTruckDto): Promise<Truck> {
     const truck = await this.findOne(id);
     try {
       truck.updated_by = user.id;
