@@ -7,6 +7,7 @@ import { DispatcherService } from './dispatcher.service';
 import { Dispatcher } from './entities/dispatcher.entity';
 import { ShipmentModule } from '../shipment/shipment.module';
 import { DriverModule } from '../driver/driver.module';
+import { TruckModule } from '../truck/truck.module';
 
 @Module({
   imports: [
@@ -15,6 +16,7 @@ import { DriverModule } from '../driver/driver.module';
     AuthModule,
     ShipmentModule,
     DriverModule,
+    TruckModule,
   ],
   controllers: [DispatcherController],
   providers: [DispatcherService],

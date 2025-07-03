@@ -1,5 +1,6 @@
 import { TableAlias } from '@app/database/enums/table-alias.enum';
 import {
+  BadRequestException,
   Injectable,
   InternalServerErrorException,
   NotFoundException,
@@ -34,6 +35,19 @@ export class TruckService {
         error.message,
       );
     }
+  }
+
+  async findTrucksByDispatcherOrigin(user: User): Promise<Truck[]> {
+    if (!user || !user.region_id) {
+      throw new BadRequestException(
+        'Logged in user does not have a region assigned',
+      );
+    }
+
+    return this.queryBuilder()
+      .leftJoinAndSelect(`${TableAlias.TRUCK}.created_by_user`, `user`)
+      .where(`user.region_id = :regionId`, { regionId: user.region_id })
+      .getMany();
   }
 
   async findAll(user: User): Promise<Truck[]> {
