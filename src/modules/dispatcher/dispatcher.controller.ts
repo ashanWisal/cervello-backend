@@ -22,6 +22,7 @@ import { UpdateDispatcherDto } from './dtos/update-dispatcher.dto';
 import { Dispatcher } from './entities/dispatcher.entity';
 import { UpdateShipmentOrderDto } from '../shipment/dtos/update-shipment-order.dto';
 import { DriverService } from '../driver/driver.service';
+import { TruckService } from '../truck/truck.service';
 
 ApiTags('dispatchers');
 @Controller('dispatchers')
@@ -29,6 +30,7 @@ export class DispatcherController {
   constructor(
     private readonly dispatcherService: DispatcherService,
     private readonly driverService: DriverService,
+    protected readonly truckService: TruckService,
   ) {}
 
   @Post()
@@ -53,6 +55,11 @@ export class DispatcherController {
   @Get('drivers')
   async getDrivers(@GetUser() user: User) {
     return await this.driverService.findDriversByDispatcherOrigin(user);
+  }
+
+  @Get('trucks')
+  async getTrucks(@GetUser() user: User) {
+    return await this.truckService.findTrucksByDispatcherOrigin(user);
   }
 
   @Get('shipment-orders')

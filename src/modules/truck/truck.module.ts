@@ -8,5 +8,6 @@ import { TruckController } from './truck.controller';
   imports: [TypeOrmModule.forFeature([Truck])],
   providers: [TruckService],
   controllers: [TruckController],
+  exports: [TruckService],
 })
 export class TruckModule {}
