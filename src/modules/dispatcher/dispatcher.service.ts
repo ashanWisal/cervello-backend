@@ -16,6 +16,7 @@ import { UpdateDispatcherDto } from './dtos/update-dispatcher.dto';
 import { Dispatcher } from './entities/dispatcher.entity';
 import { FindAllDispatcherFilterDto } from './dtos/find-all-dispatcher-filter.dto';
 import { UserRoleEnum } from '../user/enums/user-roles.enum';
+import { UpdateShipmentOrderDto } from '../shipment/dtos/update-shipment-order.dto';
 
 @Injectable()
 export class DispatcherService {
@@ -105,6 +106,10 @@ export class DispatcherService {
         error.message,
       );
     }
+  }
+
+  async updateOrder(id: number, dto: UpdateShipmentOrderDto) {
+    return await this.shipmentOrderService.update(id, dto);
   }
 
   async remove(id: number): Promise<void> {

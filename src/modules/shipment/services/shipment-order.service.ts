@@ -1,9 +1,14 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  Injectable,
+  InternalServerErrorException,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, SelectQueryBuilder } from 'typeorm';
 import { CreateShipmentOrderDto } from '../dtos/create-shipment-order.dto';
 import { ShipmentOrderFilterDto } from '../dtos/shipment-order-filter.dto';
 import { ShipmentOrder } from '../entities/shipment-order.entity';
+import { UpdateShipmentOrderDto } from '../dtos/update-shipment-order.dto';
 
 @Injectable()
 export class ShipmentOrderService {
@@ -79,5 +84,22 @@ export class ShipmentOrderService {
     }
 
     return shipmentOrder;
+  }
+
+  async update(
+    id: number,
+    dto: UpdateShipmentOrderDto,
+  ): Promise<ShipmentOrder> {
+    const shipmentOrder = this.findOne(id);
+    try {
+      const updated = Object.assign(shipmentOrder, dto);
+
+      return await this.shipmentOrderRepository.save(updated);
+    } catch (error) {
+      throw new InternalServerErrorException(
+        'Failed to update Shipment order',
+        error.message,
+      );
+    }
   }
 }

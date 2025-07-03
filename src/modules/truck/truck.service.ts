@@ -36,12 +36,15 @@ export class TruckService {
     }
   }
 
-  async findAll(): Promise<Truck[]> {
+  async findAll(user): Promise<Truck[]> {
     return this.queryBuilder()
       .leftJoinAndSelect(
         `${TableAlias.TRUCK}.created_by_user`,
         'created_by_user',
       )
+      .where('created_by_user.region_id = :regionId', {
+        regionId: user.region_id,
+      })
       .getMany();
   }
 
