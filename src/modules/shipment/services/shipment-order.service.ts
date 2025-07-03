@@ -72,10 +72,10 @@ export class ShipmentOrderService {
   }
 
   async findOne(id: number): Promise<ShipmentOrder> {
-    const query = this.queryBuilder('shipment_order').where(
-      'shipment_order.id = :id',
-      { id },
-    );
+    const query = this.queryBuilder('shipment_order')
+      .leftJoinAndSelect('shipment_order.dispatcher', 'dispatcher')
+      .leftJoinAndSelect('shipment_order.shipment', 'shipment')
+      .where('shipment_order.id = :id', { id });
 
     const shipmentOrder = await query.getOne();
 

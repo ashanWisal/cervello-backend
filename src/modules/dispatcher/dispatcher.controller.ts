@@ -60,6 +60,11 @@ export class DispatcherController {
     return await this.dispatcherService.getShipmentOrders(filterDto);
   }
 
+  @Get('shipment-order-detail/:id')
+  async getShipmentDetail(@Param('id') id: number) {
+    return await this.dispatcherService.shipmentOrderDetail(id);
+  }
+
   @Get(':id')
   async findOne(@Param('id') id: string): Promise<Dispatcher> {
     return await this.dispatcherService.findOne(+id);
