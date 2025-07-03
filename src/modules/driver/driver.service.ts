@@ -6,8 +6,10 @@ import {
 import { CreateDriverDto } from './dtos/create.driver.dto';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Driver } from './entities/driver.entity';
-import { Repository } from 'typeorm';
+import { Repository, SelectQueryBuilder } from 'typeorm';
 import { AuthService } from '../auth/auth.service';
+import { TableAlias } from '@app/database/enums/table-alias.enum';
+import { User } from '../user/entities/user.entity';
 
 @Injectable()
 export class DriverService {
@@ -18,8 +20,25 @@ export class DriverService {
     private readonly authService: AuthService,
   ) {}
 
+  private queryBuilder(): SelectQueryBuilder<Driver> {
+    return this.driverRepository.createQueryBuilder(TableAlias.DRIVER);
+  }
+
+  async findDriversByDispatcherOrigin(user: User): Promise<Driver[]> {
+    if (!user || !user.region_id) {
+      throw new BadRequestException(
+        'Logged in user does not have a region assigned',
+      );
+    }
+
+    return this.queryBuilder()
+      .leftJoinAndSelect(`${TableAlias.DRIVER}.user`, `user`)
+      .where(`user.region_id = :regionId`, { regionId: user.region_id })
+      .getMany();
+  }
+
   async findAll(): Promise<Driver[]> {
-    return this.driverRepository.find();
+    return this.queryBuilder().getMany();
   }
 
   async findOne(id: number): Promise<Driver | null> {

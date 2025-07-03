@@ -19,11 +19,15 @@ import { CreateDispatcherDto } from './dtos/create-dispatcher.dto';
 import { FindAllDispatcherFilterDto } from './dtos/find-all-dispatcher-filter.dto';
 import { UpdateDispatcherDto } from './dtos/update-dispatcher.dto';
 import { Dispatcher } from './entities/dispatcher.entity';
+import { DriverService } from '../driver/driver.service';
 
 ApiTags('dispatchers');
 @Controller('dispatchers')
 export class DispatcherController {
-  constructor(private readonly dispatcherService: DispatcherService) {}
+  constructor(
+    private readonly dispatcherService: DispatcherService,
+    private readonly driverService: DriverService,
+  ) {}
 
   @Post()
   @AdminOnly()
@@ -42,6 +46,11 @@ export class DispatcherController {
       region_id,
       role: role as unknown as UserRoleEnum,
     });
+  }
+
+  @Get('drivers')
+  async getDrivers(@GetUser() user: User) {
+    return await this.driverService.findDriversByDispatcherOrigin(user);
   }
 
   @Get('shipment-orders')

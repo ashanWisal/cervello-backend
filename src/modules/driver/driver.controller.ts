@@ -16,16 +16,13 @@ export class DriverController {
 
   @Post()
   create(@Body() body: CreateDriverDto) {
-    // every driver will register itselft from an open page route like customer
-    // There he will select role and select the Job while registration.
-    // and will be reject or selected from Managers
     return this.driverServie.createDriver(body);
   }
 
+  // This will give us all the drivers in this origin
   @Get()
   findAll() {
-    // Return all drivers
-    return 'This action returns all drivers';
+    return this.driverServie.findAll();
   }
 
   @Get(':id')
