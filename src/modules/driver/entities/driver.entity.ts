@@ -38,7 +38,7 @@ export class Driver {
   @Column({ type: 'enum', enum: DriverAvailabiityEnum })
   availability_status: DriverAvailabiityEnum;
 
-  @Column({ type: 'boolean' })
+  @Column({ type: 'boolean', default: false })
   is_partner: boolean;
 
   @Column({ type: 'boolean', nullable: true })
@@ -89,46 +89,46 @@ export class Driver {
   @Column({ type: 'boolean' })
   is_released_or_failed_drug_test: boolean;
 
-  @Column({ type: 'boolean' })
+  @Column({ type: 'boolean', default: false })
   is_partner_with_cervello: boolean;
 
-  @Column({ type: 'boolean' })
+  @Column({ type: 'boolean', default: false })
   is_approved: boolean;
 
-  @Column({ type: 'boolean' })
+  @Column({ type: 'boolean', default: false })
   is_company_employee: boolean;
 
-  @Column({ type: 'boolean' })
+  @Column({ type: 'boolean', default: false })
   is_active: boolean;
 
-  @Column({ type: 'boolean' })
+  @Column({ type: 'boolean', default: false })
   is_able_to_Work_in_USA: boolean;
 
-  @Column({ type: 'boolean' })
+  @Column({ type: 'boolean', default: false })
   is_able_to_Work_abroad: boolean;
 
-  @Column({ type: 'boolean' })
+  @Column({ type: 'boolean', default: false })
   can_handle_endorsement_hazardous_material: boolean;
 
-  @Column({ type: 'boolean' })
+  @Column({ type: 'boolean', default: false })
   can_handle_endorsement_tank_vehicles: boolean;
 
-  @Column({ type: 'boolean' })
+  @Column({ type: 'boolean', default: false })
   can_handle_endorsement_passengers_vehicle: boolean;
 
-  @Column({ type: 'boolean' })
+  @Column({ type: 'boolean', default: false })
   can_handle_endorsement_school_bus: boolean;
 
-  @Column({ type: 'boolean' })
+  @Column({ type: 'boolean', default: false })
   can_handle_endorsement_double_type_trailers: boolean;
 
-  @Column({ type: 'boolean' })
+  @Column({ type: 'boolean', default: false })
   can_handle_endorsement_tank_and_hazardous: boolean;
 
-  @Column({ type: 'boolean' })
+  @Column({ type: 'boolean', default: false })
   can_handle_endorsement_mammal: boolean;
 
-  @Column({ type: 'boolean' })
+  @Column({ type: 'boolean', default: false })
   can_handle_endorsement_automatic: boolean;
 
   @CreateDateColumn({ name: 'created_at' })
