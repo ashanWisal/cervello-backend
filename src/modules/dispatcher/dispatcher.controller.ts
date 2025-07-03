@@ -5,6 +5,7 @@ import {
   Delete,
   Get,
   Param,
+  Patch,
   Post,
   Put,
   Query,
@@ -19,6 +20,7 @@ import { CreateDispatcherDto } from './dtos/create-dispatcher.dto';
 import { FindAllDispatcherFilterDto } from './dtos/find-all-dispatcher-filter.dto';
 import { UpdateDispatcherDto } from './dtos/update-dispatcher.dto';
 import { Dispatcher } from './entities/dispatcher.entity';
+import { UpdateShipmentOrderDto } from '../shipment/dtos/update-shipment-order.dto';
 import { DriverService } from '../driver/driver.service';
 
 ApiTags('dispatchers');
@@ -69,6 +71,14 @@ export class DispatcherController {
     @Body() updateDispatcherDto: UpdateDispatcherDto,
   ): Promise<Dispatcher> {
     return this.dispatcherService.update(+id, updateDispatcherDto);
+  }
+
+  @Patch('update/:id/shipment-order')
+  async updateShipmentOrder(
+    @Param('id') id: number,
+    dto: UpdateShipmentOrderDto,
+  ) {
+    return await this.dispatcherService.updateOrder(id, dto);
   }
 
   @Delete(':id')

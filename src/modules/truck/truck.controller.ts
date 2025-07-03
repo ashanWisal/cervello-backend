@@ -26,8 +26,8 @@ export class TruckController {
   }
 
   @Get()
-  findAll(): Promise<Truck[]> {
-    return this.truckService.findAll();
+  findAll(@GetUser() user: User): Promise<Truck[]> {
+    return this.truckService.findAll(user);
   }
 
   @Get(':id')
