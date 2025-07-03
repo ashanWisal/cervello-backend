@@ -36,7 +36,7 @@ export class TruckService {
     }
   }
 
-  async findAll(user): Promise<Truck[]> {
+  async findAll(user: User): Promise<Truck[]> {
     return this.queryBuilder()
       .leftJoinAndSelect(
         `${TableAlias.TRUCK}.created_by_user`,
