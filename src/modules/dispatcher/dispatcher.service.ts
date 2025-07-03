@@ -71,6 +71,10 @@ export class DispatcherService {
     return await this.shipmentOrderService.findAll(filterDto);
   }
 
+  async shipmentOrderDetail(id: number) {
+    return await this.shipmentOrderService.findOne(id);
+  }
+
   async findOne(id: number): Promise<Dispatcher> {
     const query = this.queryBuilder()
       .leftJoinAndSelect(`${TableAlias.DISPATCHER}.user`, 'user')
