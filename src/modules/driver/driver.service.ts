@@ -9,7 +9,7 @@ import { Driver } from './entities/driver.entity';
 import { Repository, SelectQueryBuilder } from 'typeorm';
 import { AuthService } from '../auth/auth.service';
 import { TableAlias } from '@app/database/enums/table-alias.enum';
-import { User } from '../user/entities/user.entity';
+import { FindAllDriverFilterDto } from './dtos/find.driver.filter.dto';
 
 @Injectable()
 export class DriverService {
@@ -24,17 +24,25 @@ export class DriverService {
     return this.driverRepository.createQueryBuilder(TableAlias.DRIVER);
   }
 
-  async findDriversByDispatcherOrigin(user: User): Promise<Driver[]> {
-    if (!user || !user.region_id) {
+  async findDriversByOrigin(dto: FindAllDriverFilterDto): Promise<Driver[]> {
+    const { region_id, role, driver_type } = dto;
+    if (!role || !region_id) {
       throw new BadRequestException(
         'Logged in user does not have a region assigned',
       );
     }
 
-    return this.queryBuilder()
+    const query = this.queryBuilder()
       .leftJoinAndSelect(`${TableAlias.DRIVER}.user`, `user`)
-      .where(`user.region_id = :regionId`, { regionId: user.region_id })
-      .getMany();
+      .where(`user.region_id = :regionId`, { regionId: region_id });
+
+    if (!!driver_type) {
+      query.andWhere(`${TableAlias.DRIVER}.driver_type = :driver_type`, {
+        driver_type,
+      });
+    }
+
+    return await query.getMany();
   }
 
   async findAll(): Promise<Driver[]> {
