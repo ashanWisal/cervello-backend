@@ -23,6 +23,7 @@ import { Dispatcher } from './entities/dispatcher.entity';
 import { UpdateShipmentOrderDto } from '../shipment/dtos/update-shipment-order.dto';
 import { DriverService } from '../driver/driver.service';
 import { TruckService } from '../truck/truck.service';
+import { FindAllDriverFilterDto } from '../driver/dtos/find.driver.filter.dto';
 
 ApiTags('dispatchers');
 @Controller('dispatchers')
@@ -53,8 +54,15 @@ export class DispatcherController {
   }
 
   @Get('drivers')
-  async getDrivers(@GetUser() user: User) {
-    return await this.driverService.findDriversByDispatcherOrigin(user);
+  async getDrivers(
+    @GetUser() { region_id, role }: User,
+    @Query() query: FindAllDriverFilterDto,
+  ) {
+    return await this.driverService.findDriversByOrigin({
+      ...query,
+      region_id,
+      role: role as unknown as UserRoleEnum,
+    });
   }
 
   @Get('trucks')
