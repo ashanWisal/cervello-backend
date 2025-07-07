@@ -96,8 +96,10 @@ export class DispatcherController {
   @Patch('update/:id/shipment-order')
   async updateShipmentOrder(
     @Param('id') id: number,
-    dto: UpdateShipmentOrderDto,
+    @Body() dto: UpdateShipmentOrderDto,
   ) {
+    console.log('DTO In updateOrder: ', dto);
+
     return await this.dispatcherService.updateOrder(id, dto);
   }
 

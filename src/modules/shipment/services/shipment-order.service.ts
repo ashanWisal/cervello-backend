@@ -92,12 +92,15 @@ export class ShipmentOrderService {
   ): Promise<ShipmentOrder> {
     const shipmentOrder = this.findOne(id);
     try {
+      console.log('ID we are getting  : ', id);
+      console.log('dto we are getting  : ', dto);
+
       const updated = Object.assign(shipmentOrder, dto);
 
       return await this.shipmentOrderRepository.save(updated);
     } catch (error) {
       throw new InternalServerErrorException(
-        'Failed to update Shipment order',
+        'Failed to update Shipment order || ',
         error.message,
       );
     }
