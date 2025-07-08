@@ -6,9 +6,11 @@ import {
   Param,
   Post,
   Put,
+  Query,
 } from '@nestjs/common';
 import { DriverService } from './driver.service';
 import { CreateDriverDto } from './dtos/create.driver.dto';
+import { FindAllDriverFilterDto } from './dtos/find.driver.filter.dto';
 
 @Controller('drivers')
 export class DriverController {
@@ -21,8 +23,8 @@ export class DriverController {
 
   // This will give us all the drivers in this origin
   @Get()
-  findAll() {
-    return this.driverServie.findAll();
+  findAll(@Query() filterDto: FindAllDriverFilterDto) {
+    return this.driverServie.findAll(filterDto);
   }
 
   @Get(':id')

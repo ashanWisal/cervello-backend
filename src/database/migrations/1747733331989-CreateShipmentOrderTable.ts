@@ -56,6 +56,8 @@ export class CreateShipmentOrderTable1747733331989
           },
           { name: 'mode_of_transport', type: 'varchar', isNullable: true },
           { name: 'notes', type: 'text', isNullable: true },
+          { name: 'issues', type: 'text', isNullable: true },
+          { name: 'receipt', type: 'text', isNullable: true },
           {
             name: 'created_at',
             type: 'timestamp',

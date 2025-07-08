@@ -45,11 +45,27 @@ export class DriverService {
     return await query.getMany();
   }
 
-  async findAll(): Promise<Driver[]> {
+  async findAll(
+    filterDto?: Partial<FindAllDriverFilterDto>,
+  ): Promise<Driver[]> {
+    const { region_id, role, driver_type } = filterDto;
+
     const query = this.queryBuilder().leftJoinAndSelect(
       `${TableAlias.DRIVER}.user`,
       `user`,
     );
+
+    if (driver_type) {
+      query.andWhere(`${TableAlias.DRIVER}.driver_type = :driver_type`, {
+        driver_type,
+      });
+    }
+    if (region_id) {
+      query.andWhere(`user.region_id = :region_id`, { region_id });
+    }
+    if (role) {
+      query.andWhere(`user.role = :role`, { role });
+    }
     return await query.getMany();
   }
 

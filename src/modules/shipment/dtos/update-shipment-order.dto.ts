@@ -116,4 +116,12 @@ export class UpdateShipmentOrderDto {
   @IsOptional()
   @IsString()
   issues?: string;
+
+  @ApiProperty({
+    description: 'Upload Move Receipt for shipment order',
+    example: 'image_url_or_base64_string',
+  })
+  @IsOptional()
+  @IsString()
+  receipt?: string;
 }
