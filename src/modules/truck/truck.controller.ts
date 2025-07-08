@@ -7,6 +7,7 @@ import {
   Param,
   Patch,
   Post,
+  Query,
 } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { User } from '../user/entities/user.entity';
@@ -14,6 +15,7 @@ import { CreateTruckDto } from './dtos/create-truck.dto';
 import { UpdateTruckDto } from './dtos/update-truck.dto';
 import { Truck } from './entities/truck.entity';
 import { TruckService } from './truck.service';
+import { TruckFilterDto } from './dtos/trucks.filter.dto';
 
 @ApiTags('trucks')
 @Controller('trucks')
@@ -26,8 +28,11 @@ export class TruckController {
   }
 
   @Get()
-  findAll(@GetUser() user: User): Promise<Truck[]> {
-    return this.truckService.findAll(user);
+  findAll(
+    @GetUser() user: User,
+    @Query() query: TruckFilterDto,
+  ): Promise<Truck[]> {
+    return this.truckService.findAll(user, query);
   }
 
   @Get(':id')
