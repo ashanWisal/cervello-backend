@@ -8,7 +8,9 @@ import {
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, SelectQueryBuilder } from 'typeorm';
 import { User } from '../user/entities/user.entity';
+import { UserRoleEnum } from '../user/enums/user-roles.enum';
 import { CreateTruckDto } from './dtos/create-truck.dto';
+import { TruckFilterDto } from './dtos/trucks.filter.dto';
 import { UpdateTruckDto } from './dtos/update-truck.dto';
 import { Truck } from './entities/truck.entity';
 
@@ -50,16 +52,42 @@ export class TruckService {
       .getMany();
   }
 
-  async findAll(user: User): Promise<Truck[]> {
-    return this.queryBuilder()
-      .leftJoinAndSelect(
-        `${TableAlias.TRUCK}.created_by_user`,
-        'created_by_user',
-      )
-      .where('created_by_user.region_id = :regionId', {
+  async findAll(user: User, query: TruckFilterDto): Promise<Truck[]> {
+    const qb = this.queryBuilder().leftJoinAndSelect(
+      `${TableAlias.TRUCK}.created_by_user`,
+      'created_by_user',
+    );
+
+    // Company drivers: exclude trucks created by lease-on or owner-operator
+    if (
+      user.role.toString() !== UserRoleEnum.LEASE_ON &&
+      user.role.toString() !== UserRoleEnum.OWNER_OPERATOR
+    ) {
+      qb.andWhere(`created_by_user.role NOT IN (:...roles)`, {
+        roles: ['lease-on', 'owner-operator'],
+      });
+    } else {
+      // Lease-on or owner-operator: only show their own trucks
+      qb.andWhere(`${TableAlias.TRUCK}.created_by = :userId`, {
+        userId: user.id,
+      });
+    }
+
+    // Always filter by region if present
+    if (user.region_id) {
+      qb.andWhere('created_by_user.region_id = :regionId', {
         regionId: user.region_id,
-      })
-      .getMany();
+      });
+    }
+
+    // Dynamic filters from query
+    Object.entries(query).forEach(([key, value]) => {
+      if (value !== undefined && value !== null && value !== '') {
+        qb.andWhere(`${TableAlias.TRUCK}.${key} = :${key}`, { [key]: value });
+      }
+    });
+
+    return qb.getMany();
   }
 
   async findOne(id: number): Promise<Truck> {
