@@ -108,4 +108,12 @@ export class UpdateShipmentOrderDto {
   @IsOptional()
   @IsString()
   notes?: string;
+
+  @ApiProperty({
+    description: 'Issues related to the shipment order, if any',
+    example: 'Delay due to weather conditions',
+  })
+  @IsOptional()
+  @IsString()
+  issues?: string;
 }

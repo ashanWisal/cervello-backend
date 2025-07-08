@@ -46,7 +46,11 @@ export class DriverService {
   }
 
   async findAll(): Promise<Driver[]> {
-    return this.queryBuilder().getMany();
+    const query = this.queryBuilder().leftJoinAndSelect(
+      `${TableAlias.DRIVER}.user`,
+      `user`,
+    );
+    return await query.getMany();
   }
 
   async findOne(id: number): Promise<Driver | null> {
