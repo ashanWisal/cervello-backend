@@ -20,19 +20,44 @@ export class ShipmentOrderService {
   private queryBuilder(alias: string): SelectQueryBuilder<ShipmentOrder> {
     return this.shipmentOrderRepository.createQueryBuilder(alias);
   }
-  async findAll(filterDto: ShipmentOrderFilterDto) {
-    const { shipment_type_id, dispatcher_id, customer_id, negotiating_status } =
-      filterDto;
 
-    const query = this.queryBuilder('shipment_order').leftJoinAndSelect(
-      'shipment_order.shipment',
-      'shipment',
-    );
+  async findAll(filterDto: ShipmentOrderFilterDto) {
+    const {
+      shipment_type_id,
+      dispatcher_id,
+      customer_id,
+      negotiating_status,
+      driver_id,
+      assignee_id,
+    } = filterDto;
+
+    const query = this.queryBuilder('shipment_order')
+      .leftJoinAndSelect('shipment_order.shipment', 'shipment')
+      .leftJoinAndSelect('shipment_order.truck', 'truck')
+      .leftJoinAndSelect('shipment_order.driver', 'driver')
+      .leftJoinAndSelect('shipment_order.assignee', 'assignee')
+      .leftJoinAndSelect('driver.user', 'driverUser')
+      .leftJoinAndSelect('assignee.user', 'assigneeUser');
 
     if (!!dispatcher_id) {
       query.andWhere('shipment_order.dispatcher_id = :dispatcher_id', {
         dispatcher_id,
       });
+    }
+
+    if (
+      (driver_id === null || driver_id === 'null') &&
+      (assignee_id === null || assignee_id === 'null')
+    ) {
+      query.andWhere(
+        'shipment_order.driver_id IS NULL AND shipment_order.assignee_id IS NULL',
+      );
+    }
+    // Check if either driver_id or assignee_id is provided (actual value)
+    else if (driver_id !== null || assignee_id !== null) {
+      query.andWhere(
+        '(shipment_order.driver_id IS NOT NULL OR shipment_order.assignee_id IS NOT NULL)',
+      );
     }
 
     if (!!shipment_type_id) {

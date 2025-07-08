@@ -17,4 +17,10 @@ export class ShipmentOrderFilterDto {
   @IsOptional()
   @IsEnum(NegotiationEnum)
   negotiating_status?: NegotiationEnum;
+
+  @IsOptional()
+  assignee_id?: string | number | null;
+
+  @IsOptional()
+  driver_id?: string | number | null;
 }

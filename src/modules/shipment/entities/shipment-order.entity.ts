@@ -14,6 +14,8 @@ import {
 } from 'typeorm';
 import { Shipment } from './shipment.entity';
 import { Invoice } from './shipment-invoice.entity';
+import { Driver } from '@app/modules/driver/entities/driver.entity';
+import { Truck } from '@app/modules/truck/entities/truck.entity';
 
 @Entity('shipment_orders')
 export class ShipmentOrder {
@@ -39,8 +41,16 @@ export class ShipmentOrder {
   @Column({ nullable: true })
   driver_id: number;
 
+  @ManyToOne(() => Driver, { nullable: true })
+  @JoinColumn({ name: 'driver_id' })
+  driver: Driver;
+
   @Column({ nullable: true })
   assignee_id: number;
+
+  @ManyToOne(() => Driver, { nullable: true })
+  @JoinColumn({ name: 'assignee_id' })
+  assignee: Driver;
 
   @Column({
     type: 'enum',
@@ -75,6 +85,12 @@ export class ShipmentOrder {
   @Column({ type: 'text', nullable: true })
   notes: string;
 
+  @Column({ type: 'text', nullable: true })
+  issues: string;
+
+  @Column({ type: 'text', nullable: true })
+  receipt: string;
+
   @CreateDateColumn({ type: 'timestamp' })
   created_at: Date;
 
@@ -86,6 +102,10 @@ export class ShipmentOrder {
 
   @Column({ nullable: true })
   truck_id: number;
+
+  @ManyToOne(() => Truck, { nullable: true })
+  @JoinColumn({ name: 'truck_id' })
+  truck: Truck;
 
   @OneToOne(() => Invoice, (invoice) => invoice.shipment_order)
   invoice: Invoice;
