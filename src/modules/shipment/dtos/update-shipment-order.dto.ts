@@ -8,6 +8,7 @@ import {
 } from 'class-validator';
 import { DriverTypeEnum } from '@app/modules/driver/Enums/driver-type.enum';
 import { DeliveryStatusEnum } from '@app/shared/enums/delivery-status.enum';
+import { Transform } from 'class-transformer';
 
 export class UpdateShipmentOrderDto {
   // @ApiProperty({
@@ -32,6 +33,7 @@ export class UpdateShipmentOrderDto {
   })
   @IsOptional()
   @IsNumber()
+  @Transform(({ value }) => (value === '' ? null : value))
   driver_id?: number;
 
   @ApiProperty({
@@ -40,6 +42,7 @@ export class UpdateShipmentOrderDto {
   })
   @IsOptional()
   @IsNumber()
+  @Transform(({ value }) => (value === '' ? null : value))
   assignee_id?: number;
 
   @ApiProperty({
@@ -48,6 +51,7 @@ export class UpdateShipmentOrderDto {
   })
   @IsOptional()
   @IsNumber()
+  @Transform(({ value }) => (value === '' ? null : value))
   truck_id?: number;
 
   @ApiProperty({

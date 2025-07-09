@@ -100,6 +100,18 @@ export class ShipmentOrderService {
     const query = this.queryBuilder('shipment_order')
       .leftJoinAndSelect('shipment_order.dispatcher', 'dispatcher')
       .leftJoinAndSelect('shipment_order.shipment', 'shipment')
+      .leftJoinAndSelect(
+        'shipment_order.assignee',
+        'assignee',
+        'shipment_order.assignee_id IS NOT NULL',
+      )
+      .leftJoinAndSelect(
+        'shipment_order.driver',
+        'driver',
+        'shipment_order.driver_id IS NOT NULL',
+      )
+      .leftJoinAndSelect('driver.user', 'driverUser')
+      .leftJoinAndSelect('assignee.user', 'assigneeUser')
       .where('shipment_order.id = :id', { id });
 
     const shipmentOrder = await query.getOne();
@@ -123,6 +135,7 @@ export class ShipmentOrderService {
       }
 
       const updated = Object.assign(shipmentOrder, dto);
+
       return await this.shipmentOrderRepository.save(updated);
     } catch (error) {
       if (error instanceof NotFoundException) {
