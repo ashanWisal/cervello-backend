@@ -44,20 +44,22 @@ export class ShipmentOrderService {
         dispatcher_id,
       });
     }
-
-    if (
-      (driver_id === null || driver_id === 'null') &&
-      (assignee_id === null || assignee_id === 'null')
-    ) {
-      query.andWhere(
-        'shipment_order.driver_id IS NULL AND shipment_order.assignee_id IS NULL',
-      );
-    }
-    // Check if either driver_id or assignee_id is provided (actual value)
-    else if (driver_id !== null || assignee_id !== null) {
-      query.andWhere(
-        '(shipment_order.driver_id IS NOT NULL OR shipment_order.assignee_id IS NOT NULL)',
-      );
+    if (driver_id !== undefined || assignee_id !== undefined) {
+      if (
+        (driver_id === null || driver_id === 'null') &&
+        (assignee_id === null || assignee_id === 'null')
+      ) {
+        query.andWhere(
+          'shipment_order.driver_id IS NULL AND shipment_order.assignee_id IS NULL',
+        );
+      } else if (
+        (driver_id !== null && driver_id !== 'null') ||
+        (assignee_id !== null && assignee_id !== 'null')
+      ) {
+        query.andWhere(
+          '(shipment_order.driver_id IS NOT NULL OR shipment_order.assignee_id IS NOT NULL)',
+        );
+      }
     }
 
     if (!!shipment_type_id) {
