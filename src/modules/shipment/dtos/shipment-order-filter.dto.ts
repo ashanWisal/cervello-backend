@@ -23,4 +23,7 @@ export class ShipmentOrderFilterDto {
 
   @IsOptional()
   driver_id?: string | number | null;
+
+  @IsOptional()
+  quotation_manager_id?: string | number | null;
 }
