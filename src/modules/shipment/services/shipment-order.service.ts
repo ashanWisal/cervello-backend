@@ -29,6 +29,7 @@ export class ShipmentOrderService {
       negotiating_status,
       driver_id,
       assignee_id,
+      quotation_manager_id,
     } = filterDto;
 
     const query = this.queryBuilder('shipment_order')
@@ -77,6 +78,11 @@ export class ShipmentOrderService {
     if (!!customer_id) {
       query.andWhere('shipment.customer_id = :customer_id', {
         customer_id,
+      });
+    }
+    if (!!quotation_manager_id) {
+      query.andWhere('shipment.quotation_manager_id = :quotation_manager_id', {
+        quotation_manager_id,
       });
     }
     return await query.getMany();

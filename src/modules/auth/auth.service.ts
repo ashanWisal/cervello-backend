@@ -43,41 +43,40 @@ export class AuthService {
   async login(email: string, password: string) {
     try {
       const user = await this.validateUser(email, password);
-
       if (!user) throw new UnauthorizedException('Invalid credentials');
       if (!user.is_verified)
         throw new UnauthorizedException('User is not Active!');
 
       let extraRelationKey: string | null = null;
+      let relationPropertyName: string | null = null;
 
       switch (user.role.name) {
-        // case UserRoleEnum.SUPER_ADMIN:
-        //   extraRelationKey = 'user.super_admin';
-        //   break;
-        // case UserRoleEnum.ADMIN:
-        //   extraRelationKey = 'user.admin';
-        //   break;
         case UserRoleEnum.CUSTOMER:
           extraRelationKey = 'user.customer';
+          relationPropertyName = 'customer';
           break;
         case UserRoleEnum.DRIVER:
           extraRelationKey = 'user.driver';
+          relationPropertyName = 'driver';
           break;
         case UserRoleEnum.DISPATCHER:
           extraRelationKey = 'user.dispatcher';
+          relationPropertyName = 'dispatcher';
           break;
         case UserRoleEnum.QUOTE_MANAGER:
           extraRelationKey = 'user.quote_manager';
+          relationPropertyName = 'quote_manager';
           break;
         case UserRoleEnum.HR:
           extraRelationKey = 'user.hr';
+          relationPropertyName = 'hr';
           break;
         default:
           extraRelationKey = null;
+          relationPropertyName = null;
       }
 
       let userWithExtraRelation = user;
-
       if (extraRelationKey) {
         userWithExtraRelation = await this.userService.userEntityDetails(
           extraRelationKey,
@@ -91,9 +90,13 @@ export class AuthService {
         region: user.region.name,
       };
 
-      if (extraRelationKey) {
-        const relationKey = user.role.name.toLowerCase(); // e.g., 'customer'
-        payload[relationKey] = userWithExtraRelation?.[relationKey];
+      // Add the extra relation data to payload
+      if (
+        relationPropertyName &&
+        userWithExtraRelation?.[relationPropertyName]
+      ) {
+        payload[relationPropertyName] =
+          userWithExtraRelation[relationPropertyName];
       }
 
       const accessToken = this.jwtService.sign(payload);
