@@ -14,7 +14,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, SelectQueryBuilder } from 'typeorm';
+import { Brackets, Repository, SelectQueryBuilder } from 'typeorm';
 import { CreateShipmentOrderDto } from '../dtos/create-shipment-order.dto';
 import { CreateShipmentDto } from '../dtos/create-shipment.dto';
 import { FindAllShipmentsDto } from '../dtos/find-all-shipments-dto';
@@ -98,6 +98,16 @@ export class ShipmentService {
       !!region_id
     ) {
       query.andWhere(`pickup_country_id = :region_id`, { region_id });
+    }
+
+    if (role === UserRoleEnum.QUOTE_MANAGER) {
+      query.andWhere(
+        new Brackets((qb) => {
+          qb.where('shipment_order.id IS NULL').orWhere(
+            'shipment_order.dispatcher_id IS NULL',
+          );
+        }),
+      );
     }
 
     if (!!negotiating_status) {

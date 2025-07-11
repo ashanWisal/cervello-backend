@@ -42,13 +42,21 @@ export class QuoteManagerController {
     return await this.quoteManagerService.create(dto);
   }
 
+  // Get the logged in user and send his id to the quotation_manager_id in this shipment
+  // Get the role and id of the user and query on that table ( select table from table alias )
+  // and pass that quote-manager id to this shipment which is being sent quotation
   @QuoteManagerOnly()
   @Patch('send-quotation/:id')
   async sendQuotation(
+    @GetUser() loggedInUser: User,
     @Param('id') id: number,
     @Body() { quote_amount }: QuoteAmountDto,
   ): Promise<Shipment> {
-    return this.quoteManagerService.createQuotation(id, quote_amount);
+    return this.quoteManagerService.createQuotation(
+      id,
+      quote_amount,
+      loggedInUser,
+    );
   }
 
   @Get('all')

@@ -22,6 +22,7 @@ import { RegionFilterShipmentDto } from './dtos/region-shipments-filter.dto';
 import { UpdateQuoteManagerDto } from './dtos/update-quote-manager.dto';
 import { QuoteManager } from './entities/quote-manager.entity';
 import { ShipmentInvoiceService } from '../shipment/services/shipment-invoice.service';
+import { User } from '../user/entities/user.entity';
 
 @Injectable()
 export class QuoteManagerService {
@@ -67,7 +68,25 @@ export class QuoteManagerService {
   async createQuotation(
     shipmentId: number,
     quote_amount: number,
+    loggedInUser?: User,
   ): Promise<Shipment> {
+    const userId = loggedInUser?.id;
+
+    if (!userId) {
+      throw new BadRequestException('Logged in user is required');
+    }
+
+    const quoteManager = await this.quoteManagerRepository.findOne({
+      where: { user: { id: userId } },
+      relations: ['user'],
+    });
+
+    if (!quoteManager) {
+      throw new NotFoundException(
+        `Quote manager not found for user id ${userId}`,
+      );
+    }
+
     return await this.shipmentService.updateQuoteDetails(
       shipmentId,
       quote_amount,
