@@ -90,6 +90,7 @@ export class QuoteManagerService {
     return await this.shipmentService.updateQuoteDetails(
       shipmentId,
       quote_amount,
+      quoteManager.id,
     );
   }
 
