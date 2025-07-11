@@ -185,6 +185,7 @@ export class ShipmentService {
   async updateQuoteDetails(
     shipmentId: number,
     quote_amount: number,
+    quotation_manager_id?: number,
   ): Promise<Shipment> {
     const shipment = await this.findOne(shipmentId);
 
@@ -194,6 +195,7 @@ export class ShipmentService {
 
     shipment.quote_amount = quote_amount;
     shipment.negotiating_status = NegotiationEnum.UNDER_REVIEW;
+    shipment.quotation_manager_id = quotation_manager_id;
 
     return await this.shipmentRepository.save(shipment);
   }
