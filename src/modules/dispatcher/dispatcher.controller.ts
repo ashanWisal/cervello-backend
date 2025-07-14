@@ -24,6 +24,7 @@ import { UpdateShipmentOrderDto } from '../shipment/dtos/update-shipment-order.d
 import { DriverService } from '../driver/driver.service';
 import { TruckService } from '../truck/truck.service';
 import { FindAllDriverFilterDto } from '../driver/dtos/find.driver.filter.dto';
+import { TruckFilterDto } from '../truck/dtos/trucks.filter.dto';
 
 ApiTags('dispatchers');
 @Controller('dispatchers')
@@ -66,8 +67,8 @@ export class DispatcherController {
   }
 
   @Get('trucks')
-  async getTrucks(@GetUser() user: User) {
-    return await this.truckService.findTrucksByDispatcherOrigin(user);
+  async getTrucks(@Query() filterDto: TruckFilterDto) {
+    return await this.truckService.findTrucksByDispatcherOrigin(filterDto);
   }
 
   @Get('shipment-orders')

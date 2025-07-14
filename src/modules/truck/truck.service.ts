@@ -1,6 +1,5 @@
 import { TableAlias } from '@app/database/enums/table-alias.enum';
 import {
-  BadRequestException,
   Injectable,
   InternalServerErrorException,
   NotFoundException,
@@ -39,17 +38,24 @@ export class TruckService {
     }
   }
 
-  async findTrucksByDispatcherOrigin(user: User): Promise<Truck[]> {
-    if (!user || !user.region_id) {
-      throw new BadRequestException(
-        'Logged in user does not have a region assigned',
+  async findTrucksByDispatcherOrigin(
+    filterDto?: TruckFilterDto,
+  ): Promise<Truck[]> {
+    const { is_company_vehicle } = filterDto;
+    const qb = this.queryBuilder()
+      .leftJoinAndSelect(`${TableAlias.TRUCK}.created_by_user`, 'user')
+      .where(`${TableAlias.TRUCK}.deleted_at IS NULL`);
+
+    if (!!is_company_vehicle) {
+      qb.andWhere(
+        `${TableAlias.TRUCK}.is_company_vehicle = :isCompanyVehicle`,
+        {
+          isCompanyVehicle: is_company_vehicle,
+        },
       );
     }
 
-    return this.queryBuilder()
-      .leftJoinAndSelect(`${TableAlias.TRUCK}.created_by_user`, `user`)
-      .where(`user.region_id = :regionId`, { regionId: user.region_id })
-      .getMany();
+    return qb.getMany();
   }
 
   async findAll(user: User, query: TruckFilterDto): Promise<Truck[]> {
