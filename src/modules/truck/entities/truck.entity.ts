@@ -52,6 +52,30 @@ export class Truck {
   @Column()
   truck_reg_no: string;
 
+  @Column({ nullable: true })
+  interior_unit: string;
+
+  @Column({ type: 'decimal', nullable: true })
+  interior_length: number;
+
+  @Column({ type: 'decimal', nullable: true })
+  interior_width: number;
+
+  @Column({ type: 'decimal', nullable: true })
+  interior_height: number;
+
+  @Column({ nullable: true })
+  exterior_unit: string;
+
+  @Column({ type: 'decimal', nullable: true })
+  exterior_length: number;
+
+  @Column({ type: 'decimal', nullable: true })
+  exterior_width: number;
+
+  @Column({ type: 'decimal', nullable: true })
+  exterior_height: number;
+
   @Column()
   make: string;
 
