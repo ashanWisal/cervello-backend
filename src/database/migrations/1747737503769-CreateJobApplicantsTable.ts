@@ -1,4 +1,3 @@
-import { ApplicationStatusEnum } from '@app/modules/job/enums/application-status.enum';
 import {
   MigrationInterface,
   QueryRunner,
@@ -6,8 +5,10 @@ import {
   TableForeignKey,
 } from 'typeorm';
 
-export class CreateApplicantsTable1747737661064 implements MigrationInterface {
-  private readonly tableName = 'applicants';
+export class CreateJobApplicationsTable1747737503769
+  implements MigrationInterface
+{
+  private readonly tableName = 'job_applicants';
 
   public async up(queryRunner: QueryRunner): Promise<void> {
     await queryRunner.createTable(
@@ -21,19 +22,26 @@ export class CreateApplicantsTable1747737661064 implements MigrationInterface {
             isGenerated: true,
             generationStrategy: 'increment',
           },
-          { name: 'user_id', type: 'int', isNullable: false },
+          { name: 'job_id', type: 'int', isNullable: false },
           {
-            name: 'resume_url',
-            type: 'varchar',
-            length: '512',
-            isNullable: true,
+            name: 'applicant_id',
+            type: 'int',
+            isNullable: false,
           },
-          { name: 'cover_letter', type: 'text', isNullable: true },
           {
             name: 'application_status',
-            type: 'enum',
-            enum: Object.keys(ApplicationStatusEnum),
+            type: 'varchar',
             default: `'pending'`,
+          },
+          {
+            name: 'applied_at',
+            type: 'timestamp',
+            default: 'CURRENT_TIMESTAMP',
+          },
+          {
+            name: 'scheduled_at',
+            type: 'timestamp',
+            isNullable: true,
           },
           {
             name: 'created_at',
@@ -46,31 +54,32 @@ export class CreateApplicantsTable1747737661064 implements MigrationInterface {
             default: 'CURRENT_TIMESTAMP',
             onUpdate: 'CURRENT_TIMESTAMP',
           },
-          {
-            name: 'deleted_at',
-            type: 'timestamp',
-            isNullable: true,
-          },
         ],
       }),
     );
 
-    await queryRunner.createForeignKey(
-      this.tableName,
+    await queryRunner.createForeignKeys(this.tableName, [
       new TableForeignKey({
-        columnNames: ['user_id'],
+        columnNames: ['job_id'],
         referencedColumnNames: ['id'],
-        referencedTableName: 'users',
+        referencedTableName: 'jobs',
         onDelete: 'CASCADE',
       }),
-    );
+
+      new TableForeignKey({
+        columnNames: ['applicant_id'],
+        referencedColumnNames: ['id'],
+        referencedTableName: 'applicants',
+        onDelete: 'CASCADE',
+      }),
+    ]);
   }
 
   public async down(queryRunner: QueryRunner): Promise<void> {
     const table = await queryRunner.getTable(this.tableName);
     if (table) {
       for (const foreignKey of table.foreignKeys?.filter((fk) =>
-        ['user_id'].includes(fk.name),
+        ['job_id', 'applicant_id'].includes(fk.name),
       )) {
         await queryRunner.dropForeignKey(this.tableName, foreignKey);
       }
