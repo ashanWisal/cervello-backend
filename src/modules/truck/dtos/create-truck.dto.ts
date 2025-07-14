@@ -71,6 +71,64 @@ export class CreateTruckDto {
 
   @IsString()
   @IsNotEmpty()
+  @ApiProperty({
+    description: 'Interior unit of measurement (e.g., feet, meters)',
+    example: 'feet',
+  })
+  interior_unit: string;
+
+  @IsNotEmpty()
+  @ApiProperty({
+    description: 'Interior length of the truck',
+    example: 20,
+  })
+  interior_length: number;
+
+  @IsNotEmpty()
+  @ApiProperty({
+    description: 'Interior width of the truck',
+    example: 8,
+  })
+  interior_width: number;
+
+  @IsNotEmpty()
+  @ApiProperty({
+    description: 'Interior height of the truck',
+    example: 8.5,
+  })
+  interior_height: number;
+
+  @IsString()
+  @IsNotEmpty()
+  @ApiProperty({
+    description: 'Exterior unit of measurement (e.g., feet, meters)',
+    example: 'feet',
+  })
+  exterior_unit: string;
+
+  @IsNotEmpty()
+  @ApiProperty({
+    description: 'Exterior length of the truck',
+    example: 24,
+  })
+  exterior_length: number;
+
+  @IsNotEmpty()
+  @ApiProperty({
+    description: 'Exterior width of the truck',
+    example: 8.5,
+  })
+  exterior_width: number;
+
+  @IsNotEmpty()
+  @ApiProperty({
+    description: 'Exterior height of the truck',
+    example: 9,
+  })
+  exterior_height: number;
+
+  @IsString()
+  @IsNotEmpty()
   @ApiProperty({ description: 'Make (brand) of the truck' })
   make: string;
 
