@@ -24,7 +24,7 @@ export enum TableAlias {
   TRUCK = 'trucks',
   INVOICE = 'invoices',
   JOB = 'jobs',
-  JOB_APPLICATION = 'job_applications',
+  JOB_APPLICANTS = 'job_applicants',
   APPLICANT = 'applicants',
   OTP = 'otps',
 }

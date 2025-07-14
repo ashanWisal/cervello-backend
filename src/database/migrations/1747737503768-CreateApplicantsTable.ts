@@ -5,10 +5,8 @@ import {
   TableForeignKey,
 } from 'typeorm';
 
-export class CreateJobApplicationsTable1747737503769
-  implements MigrationInterface
-{
-  private readonly tableName = 'job_applications';
+export class CreateApplicantsTable1747737503768 implements MigrationInterface {
+  private readonly tableName = 'applicants';
 
   public async up(queryRunner: QueryRunner): Promise<void> {
     await queryRunner.createTable(
@@ -22,12 +20,14 @@ export class CreateJobApplicationsTable1747737503769
             isGenerated: true,
             generationStrategy: 'increment',
           },
-          { name: 'job_id', type: 'int', isNullable: false },
+          { name: 'user_id', type: 'int', isNullable: false },
           {
-            name: 'applied_at',
-            type: 'timestamp',
-            default: 'CURRENT_TIMESTAMP',
+            name: 'resume_url',
+            type: 'varchar',
+            length: '512',
+            isNullable: true,
           },
+          { name: 'cover_letter', type: 'text', isNullable: true },
           {
             name: 'created_at',
             type: 'timestamp',
@@ -39,25 +39,31 @@ export class CreateJobApplicationsTable1747737503769
             default: 'CURRENT_TIMESTAMP',
             onUpdate: 'CURRENT_TIMESTAMP',
           },
+          {
+            name: 'deleted_at',
+            type: 'timestamp',
+            isNullable: true,
+          },
         ],
       }),
     );
 
-    await queryRunner.createForeignKeys(this.tableName, [
+    await queryRunner.createForeignKey(
+      this.tableName,
       new TableForeignKey({
-        columnNames: ['job_id'],
+        columnNames: ['user_id'],
         referencedColumnNames: ['id'],
-        referencedTableName: 'jobs',
+        referencedTableName: 'users',
         onDelete: 'CASCADE',
       }),
-    ]);
+    );
   }
 
   public async down(queryRunner: QueryRunner): Promise<void> {
     const table = await queryRunner.getTable(this.tableName);
     if (table) {
       for (const foreignKey of table.foreignKeys?.filter((fk) =>
-        ['job_id'].includes(fk.name),
+        ['user_id'].includes(fk.name),
       )) {
         await queryRunner.dropForeignKey(this.tableName, foreignKey);
       }

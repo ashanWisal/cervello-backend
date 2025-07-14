@@ -16,7 +16,7 @@ import { FindFilteredJobDto } from './dtos/find-filtered-jobs.dto';
 import { UpdateJobDto } from './dtos/update-job.dto';
 import { UpdateStatusDto } from './dtos/update-status.dto';
 import { Job } from './entities/job.entity';
-import { JobService } from './job.service';
+import { JobService } from './services/job.service';
 
 @Controller('job')
 export class JobController {

@@ -7,12 +7,14 @@ import {
   DeleteDateColumn,
   ManyToOne,
   JoinColumn,
+  OneToMany,
 } from 'typeorm';
 import { JobStatusEnum } from '../enums/job-status.enum';
 import { JobCategoryEnum } from '../enums/job-category.enum';
 import { JobTypeEnum } from '../enums/job-type.enum';
 import { User } from '@app/modules/user/entities/user.entity';
 import { TableAlias } from '@app/database/enums/table-alias.enum';
+import { JobApplicant } from './job-applicant.entity';
 @Entity(TableAlias.JOB)
 export class Job {
   @PrimaryGeneratedColumn()
@@ -78,4 +80,7 @@ export class Job {
 
   @DeleteDateColumn({ name: 'deleted_at' })
   deleted_at?: Date;
+
+  @OneToMany(() => JobApplicant, (job_applicant) => job_applicant.job)
+  applications: JobApplicant[];
 }
