@@ -156,6 +156,13 @@ export class CreateDriverDto {
   emergency_contact_relation?: string;
 
   @ApiProperty({
+    description: 'Identify driver whether he is company employee or not',
+    required: false,
+  })
+  @IsOptional()
+  is_company_employee?: boolean;
+
+  @ApiProperty({
     description: 'Entity Type - Required for Owner Operators',
     required: false,
     enum: DriverEntityTypeEnum,

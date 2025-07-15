@@ -19,6 +19,13 @@ export class FindAllDriverFilterDto {
   @IsEnum(UserRoleEnum)
   role?: UserRoleEnum;
 
+  @ApiPropertyOptional({
+    type: Boolean,
+    description: 'Company employee or not',
+  })
+  @IsOptional()
+  is_company_employee?: boolean;
+
   @ApiPropertyOptional({ enum: DriverTypeEnum, description: 'Driver Type' })
   @IsOptional()
   @IsEnum(DriverTypeEnum)

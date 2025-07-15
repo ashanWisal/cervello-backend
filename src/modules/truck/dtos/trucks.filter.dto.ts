@@ -1,19 +1,27 @@
+import { ApiPropertyOptional } from '@nestjs/swagger';
+import { Type } from 'class-transformer';
 import {
   IsBoolean,
   IsEnum,
+  IsIn,
   IsNumber,
   IsOptional,
   IsString,
 } from 'class-validator';
-import { TruckTypeEnum } from '../enums/truck-type.enum';
+import { AvailabilityStatusEnum } from '../enums/availability-status.enum';
 import { TrailerTypeEnum } from '../enums/trailer-type.enum';
 import { TransmissionEnum } from '../enums/transmission.enum';
-import { AvailabilityStatusEnum } from '../enums/availability-status.enum';
+import { TruckTypeEnum } from '../enums/truck-type.enum';
 
 export class TruckFilterDto {
+  @ApiPropertyOptional({
+    type: Number,
+    description: 'Company vehicle or not (0 or 1)',
+  })
   @IsOptional()
-  @IsBoolean()
-  is_company_vehicle?: boolean;
+  @IsIn([0, 1])
+  @Type(() => Number)
+  is_company_vehicle?: number;
 
   @IsOptional()
   @IsEnum(TruckTypeEnum)

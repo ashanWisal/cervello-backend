@@ -29,10 +29,10 @@ export class TruckController {
 
   @Get()
   findAll(
-    @GetUser() user: User,
     @Query() query: TruckFilterDto,
+    @GetUser() user: User,
   ): Promise<Truck[]> {
-    return this.truckService.findAll(user, query);
+    return this.truckService.findAll(query, user);
   }
 
   @Get(':id')

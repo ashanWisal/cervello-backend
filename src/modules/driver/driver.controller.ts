@@ -1,4 +1,8 @@
 import {
+  AdminAndManagerWithHr,
+  CervelloPartners,
+} from '@app/shared/decorators/user-access.decorators';
+import {
   Body,
   Controller,
   Delete,
@@ -17,31 +21,30 @@ export class DriverController {
   constructor(private readonly driverServie: DriverService) {}
 
   @Post()
-  create(@Body() body: CreateDriverDto) {
+  @CervelloPartners()
+  @AdminAndManagerWithHr()
+  async create(@Body() body: CreateDriverDto) {
     return this.driverServie.createDriver(body);
   }
 
   // This will give us all the drivers in this origin
   @Get()
-  findAll(@Query() filterDto: FindAllDriverFilterDto) {
+  async findAll(@Query() filterDto: FindAllDriverFilterDto) {
     return this.driverServie.findAll(filterDto);
   }
 
   @Get(':id')
-  findOne(@Param('id') id: string) {
-    // Return a single driver by id
+  async findOne(@Param('id') id: string) {
     return `This action returns driver #${id}`;
   }
 
   @Put(':id')
-  update(@Param('id') id: string) {
-    // Update a driver by id
+  async update(@Param('id') id: string) {
     return `This action updates driver #${id}`;
   }
 
   @Delete(':id')
-  remove(@Param('id') id: string) {
-    // Remove a driver by id
+  async remove(@Param('id') id: string) {
     return `This action removes driver #${id}`;
   }
 }

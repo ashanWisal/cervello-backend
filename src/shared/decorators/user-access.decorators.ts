@@ -22,6 +22,17 @@ export const AdminAndManager = () =>
     UserRoleEnum.QUOTE_MANAGER,
   );
 
+export const AdminAndManagerWithHr = () =>
+  RequireRoles(
+    UserRoleEnum.SUPER_ADMIN,
+    UserRoleEnum.ADMIN,
+    UserRoleEnum.QUOTE_MANAGER,
+    UserRoleEnum.HR,
+  );
+
+export const CervelloPartners = () =>
+  RequireRoles(UserRoleEnum.OWNER_OPERATOR, UserRoleEnum.LEASE_ON);
+
 export const OperationalRoles = () =>
   RequireRoles(
     UserRoleEnum.DISPATCHER,

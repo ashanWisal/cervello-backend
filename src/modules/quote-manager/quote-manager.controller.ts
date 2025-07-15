@@ -29,11 +29,19 @@ import { ShipmentOrderFilterDto } from '../shipment/dtos/shipment-order-filter.d
 import { AssignDispatcherDto } from '../dispatcher/dtos/assign-dispatcher.dto';
 import { ShipmentOrder } from '../shipment/entities/shipment-order.entity';
 import { GenerateInvoiceDto } from './dtos/generate-invoice.dto';
+import { FindAllDriverFilterDto } from '../driver/dtos/find.driver.filter.dto';
+import { DriverService } from '../driver/driver.service';
+import { TruckService } from '../truck/truck.service';
+import { TruckFilterDto } from '../truck/dtos/trucks.filter.dto';
 
 ApiTags('quote-managers');
 @Controller('quote-managers')
 export class QuoteManagerController {
-  constructor(private readonly quoteManagerService: QuoteManagerService) {}
+  constructor(
+    private readonly quoteManagerService: QuoteManagerService,
+    private readonly driverService: DriverService,
+    protected readonly truckService: TruckService,
+  ) {}
 
   @Post()
   @AdminOnly()
@@ -71,6 +79,18 @@ export class QuoteManagerController {
   @Get('shipment-orders')
   async getShipmentOrder(@Query() dto: ShipmentOrderFilterDto) {
     return await this.quoteManagerService.getShipmentOrder(dto);
+  }
+
+  @Get('drivers')
+  async getDrivers(@Query() query: FindAllDriverFilterDto) {
+    return await this.driverService.findAll({
+      ...query,
+    });
+  }
+
+  @Get('trucks')
+  async getTrucks(@Query() filterDto: TruckFilterDto) {
+    return await this.truckService.findAll(filterDto);
   }
 
   @Get('details/:id')

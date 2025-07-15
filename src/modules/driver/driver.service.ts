@@ -16,7 +16,6 @@ export class DriverService {
   constructor(
     @InjectRepository(Driver)
     private readonly driverRepository: Repository<Driver>,
-    // private readonly userService: UserService,
     private readonly authService: AuthService,
   ) {}
 
@@ -48,18 +47,28 @@ export class DriverService {
   async findAll(
     filterDto?: Partial<FindAllDriverFilterDto>,
   ): Promise<Driver[]> {
-    const { region_id, role, driver_type } = filterDto;
+    const { region_id, role, driver_type, is_company_employee } = filterDto;
 
     const query = this.queryBuilder().leftJoinAndSelect(
       `${TableAlias.DRIVER}.user`,
       `user`,
     );
 
-    if (driver_type) {
+    if (!!driver_type) {
       query.andWhere(`${TableAlias.DRIVER}.driver_type = :driver_type`, {
         driver_type,
       });
     }
+
+    if (!!is_company_employee) {
+      query.andWhere(
+        `${TableAlias.DRIVER}.is_company_employee = :is_company_employee`,
+        {
+          is_company_employee,
+        },
+      );
+    }
+
     if (region_id) {
       query.andWhere(`user.region_id = :region_id`, { region_id });
     }
