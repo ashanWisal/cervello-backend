@@ -55,7 +55,11 @@ export class AuthService {
           extraRelationKey = 'user.customer';
           relationPropertyName = 'customer';
           break;
-        case UserRoleEnum.DRIVER:
+        case UserRoleEnum.OWNER_OPERATOR:
+          extraRelationKey = 'user.driver';
+          relationPropertyName = 'driver';
+          break;
+        case UserRoleEnum.LEASE_ON:
           extraRelationKey = 'user.driver';
           relationPropertyName = 'driver';
           break;

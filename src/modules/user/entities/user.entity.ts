@@ -19,6 +19,7 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 import { RegionEntity } from './region.entity';
+import { Driver } from '@app/modules/driver/entities/driver.entity';
 
 @Entity(TableAlias.USER)
 export class User {
@@ -96,6 +97,9 @@ export class User {
 
   @OneToOne(() => Dispatcher, (dispatcher) => dispatcher.user)
   dispatcher: Dispatcher;
+
+  @OneToOne(() => Driver, (driver) => driver.user)
+  driver: Driver;
 
   @OneToOne(() => HrEntity, (hr) => hr.user)
   hr: HrEntity;
