@@ -3,9 +3,6 @@ export enum DeliveryStatusEnum {
   IN_PROGRESS = 'in-progress',
   DISPATCHED = 'dispatched',
   IN_TRANSIT = 'in-transit',
-  COMPLETED = 'completed',
-  CANCELLED = 'cancelled',
   DELIVERED = 'delivered',
-  RETURNED = 'returned',
-  DELIVERY_FAILED = 'delivery-failed',
+  COMPLETED = 'completed',
 }
