@@ -1,4 +1,5 @@
 import { DriverTypeEnum } from '@app/modules/driver/Enums/driver-type.enum';
+import { AssigneeStatusEnum } from '@app/modules/shipment/enums/assginee-status.enum';
 import { DeliveryStatusEnum } from '@app/shared/enums/delivery-status.enum';
 import {
   MigrationInterface,
@@ -28,6 +29,12 @@ export class CreateShipmentOrderTable1747733331989
           { name: 'dispatcher_id', type: 'int', isNullable: true },
           { name: 'driver_id', type: 'int', isNullable: true },
           { name: 'assignee_id', type: 'int', isNullable: true },
+          {
+            name: 'assignee_status',
+            type: 'enum',
+            enum: Object.keys(AssigneeStatusEnum),
+            isNullable: true,
+          },
           {
             name: 'assigned_driver_type',
             type: 'enum',

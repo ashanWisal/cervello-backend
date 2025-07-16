@@ -16,6 +16,7 @@ import { Shipment } from './shipment.entity';
 import { Invoice } from './shipment-invoice.entity';
 import { Driver } from '@app/modules/driver/entities/driver.entity';
 import { Truck } from '@app/modules/truck/entities/truck.entity';
+import { AssigneeStatusEnum } from '../enums/assginee-status.enum';
 
 @Entity('shipment_orders')
 export class ShipmentOrder {
@@ -47,6 +48,14 @@ export class ShipmentOrder {
 
   @Column({ nullable: true })
   assignee_id: number;
+
+  @Column({
+    type: 'enum',
+    enum: AssigneeStatusEnum,
+    default: AssigneeStatusEnum.PENDING,
+    nullable: true,
+  })
+  assignee_status: AssigneeStatusEnum;
 
   @ManyToOne(() => Driver, { nullable: true })
   @JoinColumn({ name: 'assignee_id' })
