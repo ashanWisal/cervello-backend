@@ -9,6 +9,8 @@ import { CreateShipmentOrderDto } from '../dtos/create-shipment-order.dto';
 import { ShipmentOrderFilterDto } from '../dtos/shipment-order-filter.dto';
 import { ShipmentOrder } from '../entities/shipment-order.entity';
 import { UpdateShipmentOrderDto } from '../dtos/update-shipment-order.dto';
+import { OrderAssignedFilters } from '@app/modules/driver/dtos/order-assigned.dto';
+import { TableAlias } from '@app/database/enums/table-alias.enum';
 
 @Injectable()
 export class ShipmentOrderService {
@@ -157,5 +159,149 @@ export class ShipmentOrderService {
         error.message,
       );
     }
+  }
+
+  async findOrderForPartners(filterDto: Partial<OrderAssignedFilters>) {
+    const {
+      shipment_id,
+      dispatcher_id,
+      driver_id,
+      shipment_type_id,
+      assignee_id,
+      assignee_status,
+      assigned_driver_type,
+      delivery_status,
+      order_status,
+      dispatched_date,
+      estimated_delivery_date,
+      mode_of_transport,
+      notes,
+      issues,
+      receipt,
+      truck_id,
+    } = filterDto || {};
+
+    const query = this.queryBuilder(`${TableAlias.SHIPMENT_ORDER}`)
+      .leftJoinAndSelect(`${TableAlias.SHIPMENT_ORDER}.driver`, `driver`)
+      .leftJoinAndSelect(
+        `${TableAlias.SHIPMENT_ORDER}.dispatcher`,
+        `dispatcher`,
+      )
+      .leftJoinAndSelect(`${TableAlias.SHIPMENT_ORDER}.assignee`, `assignee`)
+      .leftJoinAndSelect(`${TableAlias.SHIPMENT_ORDER}.truck`, `truck`)
+      .leftJoinAndSelect(`${TableAlias.SHIPMENT_ORDER}.shipment`, `shipment`)
+      .leftJoinAndSelect('shipment.customer', 'customer')
+      .leftJoinAndSelect('customer.user', 'customerUser')
+      .leftJoinAndSelect('driver.user', 'driverUser')
+      .leftJoinAndSelect('assignee.user', 'assigneeUser')
+      .leftJoinAndSelect('dispatcher.user', 'dispatcherUser');
+
+    if (!!shipment_type_id) {
+      query.andWhere(`shipment.shipment_type_id = :shipment_type_id`, {
+        shipment_type_id,
+      });
+    }
+
+    if (shipment_id !== undefined) {
+      query.andWhere(
+        `${TableAlias.SHIPMENT_ORDER}.shipment_id = :shipment_id`,
+        { shipment_id },
+      );
+    }
+
+    if (dispatcher_id !== undefined) {
+      query.andWhere(
+        `${TableAlias.SHIPMENT_ORDER}.dispatcher_id = :dispatcher_id`,
+        { dispatcher_id },
+      );
+    }
+
+    if (driver_id !== undefined) {
+      query.andWhere(`${TableAlias.SHIPMENT_ORDER}.driver_id = :driver_id`, {
+        driver_id,
+      });
+    }
+
+    if (assignee_id !== undefined) {
+      query.andWhere(
+        `${TableAlias.SHIPMENT_ORDER}.assignee_id = :assignee_id`,
+        { assignee_id },
+      );
+    }
+
+    if (assignee_status !== undefined) {
+      query.andWhere(
+        `${TableAlias.SHIPMENT_ORDER}.assignee_status = :assignee_status`,
+        { assignee_status },
+      );
+    }
+
+    if (assigned_driver_type !== undefined) {
+      query.andWhere(
+        `${TableAlias.SHIPMENT_ORDER}.assigned_driver_type = :assigned_driver_type`,
+        { assigned_driver_type },
+      );
+    }
+
+    if (delivery_status !== undefined) {
+      query.andWhere(
+        `${TableAlias.SHIPMENT_ORDER}.delivery_status = :delivery_status`,
+        { delivery_status },
+      );
+    }
+
+    if (order_status !== undefined) {
+      query.andWhere(
+        `${TableAlias.SHIPMENT_ORDER}.order_status = :order_status`,
+        { order_status },
+      );
+    }
+
+    if (dispatched_date !== undefined) {
+      query.andWhere(
+        `${TableAlias.SHIPMENT_ORDER}.dispatched_date = :dispatched_date`,
+        { dispatched_date },
+      );
+    }
+
+    if (estimated_delivery_date !== undefined) {
+      query.andWhere(
+        `${TableAlias.SHIPMENT_ORDER}.estimated_delivery_date = :estimated_delivery_date`,
+        { estimated_delivery_date },
+      );
+    }
+
+    if (mode_of_transport !== undefined && mode_of_transport !== '') {
+      query.andWhere(
+        `${TableAlias.SHIPMENT_ORDER}.mode_of_transport LIKE :mode_of_transport`,
+        { mode_of_transport: `%${mode_of_transport}%` },
+      );
+    }
+
+    if (notes !== undefined && notes !== '') {
+      query.andWhere(`${TableAlias.SHIPMENT_ORDER}.notes LIKE :notes`, {
+        notes: `%${notes}%`,
+      });
+    }
+
+    if (issues !== undefined && issues !== '') {
+      query.andWhere(`${TableAlias.SHIPMENT_ORDER}.issues LIKE :issues`, {
+        issues: `%${issues}%`,
+      });
+    }
+
+    if (receipt !== undefined && receipt !== '') {
+      query.andWhere(`${TableAlias.SHIPMENT_ORDER}.receipt LIKE :receipt`, {
+        receipt: `%${receipt}%`,
+      });
+    }
+
+    if (truck_id !== undefined) {
+      query.andWhere(`${TableAlias.SHIPMENT_ORDER}.truck_id = :truck_id`, {
+        truck_id,
+      });
+    }
+
+    return await query.getMany();
   }
 }
