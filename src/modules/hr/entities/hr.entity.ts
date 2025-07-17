@@ -9,6 +9,7 @@ import {
   DeleteDateColumn,
   JoinColumn,
   OneToOne,
+  ManyToOne,
 } from 'typeorm';
 
 @Entity(TableAlias.HR)
@@ -29,6 +30,13 @@ export class HrEntity {
 
   @Column({ type: 'int', nullable: true })
   created_by: number;
+
+  @ManyToOne(() => User, (user) => user.created_hrs, {
+    onDelete: 'CASCADE',
+    eager: false,
+  })
+  @JoinColumn({ name: 'created_by' })
+  created_by_user: User;
 
   @Column({ type: 'date' })
   date_of_joining: string;

@@ -11,6 +11,7 @@ import {
   Param,
   Post,
   Put,
+  Query,
 } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { User } from '../user/entities/user.entity';
@@ -40,8 +41,8 @@ export class HrController {
   }
 
   @Get()
-  async findAll(): Promise<HrEntity[]> {
-    return await this.hrService.findAll();
+  async findAll(@Query() user: User): Promise<HrEntity[]> {
+    return await this.hrService.findAll(user);
   }
 
   @Get(':id')

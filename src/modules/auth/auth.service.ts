@@ -51,6 +51,10 @@ export class AuthService {
       let relationPropertyName: string | null = null;
 
       switch (user.role.name) {
+        case UserRoleEnum.ADMIN:
+          extraRelationKey = 'user.admin';
+          relationPropertyName = 'admin';
+          break;
         case UserRoleEnum.CUSTOMER:
           extraRelationKey = 'user.customer';
           relationPropertyName = 'customer';

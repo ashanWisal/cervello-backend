@@ -16,6 +16,7 @@ import { CreateHrDto } from './dtos/create-hr.dto';
 import { TableAlias } from '@app/database/enums/table-alias.enum';
 import { UpdateHrDto } from './dtos/updare-hr.dto';
 import { UserService } from '../user/user.service';
+import { User } from '../user/entities/user.entity';
 
 @Injectable()
 export class HrService {
@@ -88,8 +89,18 @@ export class HrService {
     }
   }
 
-  async findAll(): Promise<HrEntity[]> {
-    return await this.queryBuilder().getMany();
+  async findAll(user: User): Promise<HrEntity[]> {
+    const query = this.queryBuilder().where(
+      `${TableAlias.QUOTE_MANAGER}.deleted_at IS NULL`,
+    );
+
+    if (user.role.name === UserRoleEnum.ADMIN) {
+      query.andWhere(`${TableAlias.ADMIN}.created_by = :userId`, {
+        userId: user.id,
+      });
+    }
+
+    return await query.getMany();
   }
 
   async findOne(id: number): Promise<HrEntity> {
