@@ -9,6 +9,7 @@ import { CreateShipmentOrderDto } from '../dtos/create-shipment-order.dto';
 import { ShipmentOrderFilterDto } from '../dtos/shipment-order-filter.dto';
 import { ShipmentOrder } from '../entities/shipment-order.entity';
 import { UpdateShipmentOrderDto } from '../dtos/update-shipment-order.dto';
+import { DeliveryStatusEnum } from '@app/shared/enums/delivery-status.enum';
 
 @Injectable()
 export class ShipmentOrderService {
@@ -103,6 +104,7 @@ export class ShipmentOrderService {
   ): Promise<ShipmentOrder> {
     const shipmentOrder = await this.findOne(id);
     shipmentOrder.dispatcher_id = dispatcher_id;
+    shipmentOrder.delivery_status = DeliveryStatusEnum.IN_PROGRESS;
     return await this.shipmentOrderRepository.save(shipmentOrder);
   }
 

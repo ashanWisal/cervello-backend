@@ -19,6 +19,7 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 import { RegionEntity } from './region.entity';
+import { Admin } from '@app/modules/admin/entities/admin.entity';
 
 @Entity(TableAlias.USER)
 export class User {
@@ -100,6 +101,9 @@ export class User {
   @OneToOne(() => HrEntity, (hr) => hr.user)
   hr: HrEntity;
 
+  @OneToOne(() => Admin, (admin) => admin.user)
+  admin: Admin;
+
   @OneToMany(() => Job, (job) => job.user)
   jobs: Job[];
 
@@ -108,4 +112,7 @@ export class User {
 
   @OneToMany(() => Truck, (truck) => truck.updated_by_user)
   updated_trucks: Truck[];
+
+  @OneToMany(() => HrEntity, (hr) => hr.created_by_user)
+  created_hrs: HrEntity[];
 }
