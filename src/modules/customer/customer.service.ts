@@ -13,6 +13,7 @@ import { ShipmentService } from '../shipment/services/shipment.service';
 import { CreateCustomerDto } from './dto/create-customer.dto';
 import { QuoteAcceptReject } from './dto/quote-accept-reject.dto';
 import { Customer } from './entities/customer.entity';
+import { UpdateCustomerDto } from './dto/update.customer.dto';
 
 @Injectable()
 export class CustomerService {
@@ -48,7 +49,7 @@ export class CustomerService {
   async findAll(): Promise<Customer[]> {
     return await this.queryBuilder()
       .leftJoinAndSelect(`${TableAlias.CUSTOMER}.user`, 'user')
-      .leftJoinAndSelect(`${TableAlias.CUSTOMER}.role`, 'role')
+      .leftJoinAndSelect('user.role', 'role')
       .getMany();
   }
 
@@ -64,8 +65,8 @@ export class CustomerService {
       .getOne();
   }
 
-  async update(id: number, customer: Partial<Customer>): Promise<Customer> {
-    const entity = this.queryBuilder()
+  async update(id: number, customer: UpdateCustomerDto): Promise<Customer> {
+    const entity = await this.queryBuilder()
       .where(`${TableAlias.CUSTOMER}.id = :id`, { id })
       .getOne();
 

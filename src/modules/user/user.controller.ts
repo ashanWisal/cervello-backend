@@ -14,7 +14,7 @@ import { UserService } from './user.service';
 import { User } from './entities/user.entity';
 import { JwtAuthGuard } from '../auth/gaurds/auth.gaurd';
 import { GetUser } from '@app/shared/decorators/get-user.decorator';
-import { AdminOnly, Public } from '@shared/decorators/user-access.decorators';
+import { Public } from '@shared/decorators/user-access.decorators';
 import { RegionService } from './region.service';
 
 @ApiTags('user')
@@ -36,12 +36,11 @@ export class UserController {
     return this.userService.findOne(id);
   }
 
-  @AdminOnly()
   @Get()
   async findAll(): Promise<User[]> {
     return this.userService.findAll();
   }
-
+  // @Public()
   @Post()
   async create(@Body() user: Partial<User>): Promise<User> {
     return this.userService.create(user);
