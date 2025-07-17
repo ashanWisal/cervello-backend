@@ -10,6 +10,8 @@ import { Repository, SelectQueryBuilder } from 'typeorm';
 import { AuthService } from '../auth/auth.service';
 import { TableAlias } from '@app/database/enums/table-alias.enum';
 import { FindAllDriverFilterDto } from './dtos/find.driver.filter.dto';
+import { OrderAssignedFilters } from './dtos/order-assigned.dto';
+import { ShipmentOrderService } from '../shipment/services/shipment-order.service';
 
 @Injectable()
 export class DriverService {
@@ -17,6 +19,7 @@ export class DriverService {
     @InjectRepository(Driver)
     private readonly driverRepository: Repository<Driver>,
     private readonly authService: AuthService,
+    private readonly orderService: ShipmentOrderService,
   ) {}
 
   private queryBuilder(): SelectQueryBuilder<Driver> {
@@ -44,6 +47,12 @@ export class DriverService {
     return await query.getMany();
   }
 
+  // All assigned shipments to this drivers
+  async findAllShipments(filterDto?: Partial<OrderAssignedFilters>) {
+    return this.orderService.findOrderForPartners(filterDto);
+  }
+
+  // Drivers
   async findAll(
     filterDto?: Partial<FindAllDriverFilterDto>,
   ): Promise<Driver[]> {
