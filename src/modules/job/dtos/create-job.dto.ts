@@ -16,7 +16,7 @@ export class CreateJobDto {
   @ApiProperty({
     description: 'The unique identifier of user who posted the job',
   })
-  posted_by: number;
+  posted_by?: number;
 
   @IsString()
   @ApiProperty({ description: 'The title of the job' })
