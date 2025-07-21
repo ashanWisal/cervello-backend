@@ -1,10 +1,17 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsDateString, IsEnum, IsNumber, IsString } from 'class-validator';
+import {
+  IsDateString,
+  IsEnum,
+  IsNumber,
+  IsOptional,
+  IsString,
+} from 'class-validator';
 import { JobTypeEnum } from '../enums/job-type.enum';
 import { JobCategoryEnum } from '../enums/job-category.enum';
 import { JobStatusEnum } from '../enums/job-status.enum';
 
 export class CreateJobDto {
+  @IsOptional()
   @IsNumber()
   @ApiProperty({
     description: 'The unique identifier of user who posted the job',
