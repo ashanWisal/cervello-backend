@@ -71,6 +71,6 @@ export class JobController {
     @Param('id') id: number,
     @Body() dto: ChangeApplicationStatusDto,
   ) {
-    return await this.jobService.updateApplicationStatus(id, dto);
+    return await this.jobService.jobApplicantService.updateStatus(id, dto);
   }
 }

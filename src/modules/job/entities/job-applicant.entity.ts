@@ -1,15 +1,16 @@
 import { TableAlias } from '@app/database/enums/table-alias.enum';
 import {
-  Entity,
-  PrimaryGeneratedColumn,
   Column,
   CreateDateColumn,
-  UpdateDateColumn,
-  ManyToOne,
+  Entity,
   JoinColumn,
+  ManyToOne,
+  PrimaryGeneratedColumn,
+  UpdateDateColumn,
 } from 'typeorm';
-import { Job } from './job.entity';
+import { ApplicationStatusEnum } from '../enums/application-status.enum';
 import { Applicant } from './applicant.entity';
+import { Job } from './job.entity';
 
 @Entity(TableAlias.JOB_APPLICANTS)
 export class JobApplicant {
@@ -26,7 +27,7 @@ export class JobApplicant {
   @JoinColumn({ name: 'applicant_id' })
   applicant: Applicant;
 
-  @Column({ type: 'varchar', default: 'pending' })
+  @Column({ default: ApplicationStatusEnum.PENDING })
   application_status: string;
 
   @Column({ type: 'timestamp' })
