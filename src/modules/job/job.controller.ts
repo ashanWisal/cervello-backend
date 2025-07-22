@@ -1,4 +1,5 @@
 import { GetUser } from '@app/shared/decorators/get-user.decorator';
+import { HROnly } from '@app/shared/decorators/user-access.decorators';
 import {
   Body,
   Controller,
@@ -11,6 +12,7 @@ import {
   Query,
 } from '@nestjs/common';
 import { User } from '../user/entities/user.entity';
+import { ChangeApplicationStatusDto } from './dtos/change-application-status.dto';
 import { CreateJobDto } from './dtos/create-job.dto';
 import { FindFilteredJobDto } from './dtos/find-filtered-jobs.dto';
 import { UpdateJobDto } from './dtos/update-job.dto';
@@ -61,5 +63,14 @@ export class JobController {
     @Body() dto: UpdateStatusDto,
   ): Promise<Job> {
     return await this.jobService.updateJobStatus(id, dto);
+  }
+
+  @HROnly()
+  @Patch('application/:id/update-status')
+  async changeApplicationStatus(
+    @Param('id') id: number,
+    @Body() dto: ChangeApplicationStatusDto,
+  ) {
+    return await this.jobService.updateApplicationStatus(id, dto);
   }
 }

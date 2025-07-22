@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { forwardRef, Module } from '@nestjs/common';
 import { JobService } from './services/job.service';
 import { JobController } from './job.controller';
 import { Job } from './entities/job.entity';
@@ -13,6 +13,7 @@ import { JobApplicantService } from './services/job-applicant.service';
   imports: [
     TypeOrmModule.forFeature([Job, Applicant, JobApplicant]),
     AuthModule,
+    forwardRef(() => JobModule),
   ],
   providers: [JobService, ApplicantService, JobApplicantService],
   controllers: [JobController],

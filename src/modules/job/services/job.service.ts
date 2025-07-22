@@ -1,5 +1,11 @@
 import { TableAlias } from '@app/database/enums/table-alias.enum';
-import { Injectable, InternalServerErrorException } from '@nestjs/common';
+import {
+  forwardRef,
+  Inject,
+  Injectable,
+  InternalServerErrorException,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, SelectQueryBuilder } from 'typeorm';
 import { CreateJobDto } from '../dtos/create-job.dto';
@@ -7,12 +13,18 @@ import { FindFilteredJobDto } from '../dtos/find-filtered-jobs.dto';
 import { UpdateJobDto } from '../dtos/update-job.dto';
 import { UpdateStatusDto } from '../dtos/update-status.dto';
 import { Job } from '../entities/job.entity';
+import { ChangeApplicationStatusDto } from '../dtos/change-application-status.dto';
+import { ApplicantService } from './applicant.service';
+import { JobApplicantService } from './job-applicant.service';
 
 @Injectable()
 export class JobService {
   constructor(
     @InjectRepository(Job)
     private readonly jobRepository: Repository<Job>,
+    private readonly applicantService: ApplicantService,
+    @Inject(forwardRef(() => JobApplicantService))
+    private readonly jobApplicantService: JobApplicantService,
   ) {}
 
   private queryBuilder(): SelectQueryBuilder<Job> {
@@ -103,5 +115,30 @@ export class JobService {
         error.message,
       );
     }
+  }
+
+  async updateApplicationStatus(id: number, dto: ChangeApplicationStatusDto) {
+    const applicant = await this.applicantService.findOne(id);
+
+    if (!applicant) {
+      throw new NotFoundException('Applicant not found.');
+    }
+
+    const application =
+      await this.jobApplicantService.findByJobIdAndApplicantId(
+        dto.job_id,
+        applicant.id,
+      );
+
+    if (!application) {
+      throw new NotFoundException(
+        'Application not found for given job and user',
+      );
+    }
+
+    application.application_status = dto.application_status;
+    application.scheduled_at = new Date(dto.scheduled_at);
+
+    return await this.jobApplicantService.saveApplication(application);
   }
 }

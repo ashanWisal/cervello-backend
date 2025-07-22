@@ -14,7 +14,6 @@ import {
   Query,
 } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
-import { ChangeApplicationStatusDto } from '../job/dtos/change-application-status.dto';
 import { User } from '../user/entities/user.entity';
 import { CreateQEmployeeDto } from './dtos/create-employee.dto';
 import { CreateHrDto } from './dtos/create-hr.dto';
@@ -62,11 +61,5 @@ export class HrController {
   @Delete(':id')
   remove(@Param('id') id: string): Promise<void> {
     return this.hrService.remove(+id);
-  }
-
-  @HROnly()
-  @Post('update-application-status')
-  async changeApplicationStatus(@Body() dto: ChangeApplicationStatusDto) {
-    return await this.hrService.updateApplicationStatus(dto);
   }
 }

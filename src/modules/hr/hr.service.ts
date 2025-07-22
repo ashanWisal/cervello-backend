@@ -1,3 +1,4 @@
+import { TableAlias } from '@app/database/enums/table-alias.enum';
 import {
   BadRequestException,
   Injectable,
@@ -5,21 +6,17 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
+import { Repository, SelectQueryBuilder } from 'typeorm';
 import { AuthService } from '../auth/auth.service';
 import { DispatcherService } from '../dispatcher/dispatcher.service';
-import { UserRoleEnum } from '../user/enums/user-roles.enum';
-import { CreateQEmployeeDto } from './dtos/create-employee.dto';
-import { HrEntity } from './entities/hr.entity';
 import { QuoteManagerService } from '../quote-manager/quote-manager.service';
-import { Repository, SelectQueryBuilder } from 'typeorm';
-import { CreateHrDto } from './dtos/create-hr.dto';
-import { TableAlias } from '@app/database/enums/table-alias.enum';
-import { UpdateHrDto } from './dtos/updare-hr.dto';
-import { UserService } from '../user/user.service';
 import { User } from '../user/entities/user.entity';
-import { ChangeApplicationStatusDto } from '../job/dtos/change-application-status.dto';
-import { ApplicantService } from '../job/services/applicant.service';
-import { JobApplicantService } from '../job/services/job-applicant.service';
+import { UserRoleEnum } from '../user/enums/user-roles.enum';
+import { UserService } from '../user/user.service';
+import { CreateQEmployeeDto } from './dtos/create-employee.dto';
+import { CreateHrDto } from './dtos/create-hr.dto';
+import { UpdateHrDto } from './dtos/updare-hr.dto';
+import { HrEntity } from './entities/hr.entity';
 
 @Injectable()
 export class HrService {
@@ -30,8 +27,6 @@ export class HrService {
     private readonly quoteManagerService: QuoteManagerService,
     private readonly authService: AuthService,
     private readonly userService: UserService,
-    private readonly applicantService: ApplicantService,
-    private readonly jobApplicantService: JobApplicantService,
   ) {}
 
   private queryBuilder(): SelectQueryBuilder<HrEntity> {
@@ -150,30 +145,5 @@ export class HrService {
       throw new NotFoundException(`HR with ID ${id} not found`);
     }
     await this.hrRepository.remove(hr);
-  }
-
-  async updateApplicationStatus(dto: ChangeApplicationStatusDto) {
-    const applicant = await this.applicantService.findOne(dto.applicant_id);
-
-    if (!applicant) {
-      throw new NotFoundException('Applicant not found.');
-    }
-
-    const application =
-      await this.jobApplicantService.findByJobIdAndApplicantId(
-        dto.job_id,
-        applicant.id,
-      );
-
-    if (!application) {
-      throw new NotFoundException(
-        'Application not found for given job and user',
-      );
-    }
-
-    application.application_status = dto.application_status;
-    application.scheduled_at = new Date(dto.scheduled_at);
-
-    return await this.jobApplicantService.saveApplication(application);
   }
 }
