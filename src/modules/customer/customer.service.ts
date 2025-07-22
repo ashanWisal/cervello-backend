@@ -67,7 +67,7 @@ export class CustomerService {
 
   async update(id: number, customer: UpdateCustomerDto): Promise<Customer> {
     const entity = await this.queryBuilder()
-      .where(`${TableAlias.CUSTOMER}.id = :id`, { id })
+      .where(`${TableAlias.CUSTOMER}.user_id = :id`, { id })
       .getOne();
 
     if (!entity) {
