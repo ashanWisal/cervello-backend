@@ -24,6 +24,7 @@ export class ApplicantService {
     const applicant = await this.queryBuilder()
       .where('id = :id', { id })
       .getOne();
+
     if (!applicant) {
       throw new InternalServerErrorException('Applicant not found');
     }

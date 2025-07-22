@@ -1,3 +1,4 @@
+import { TableAlias } from '@app/database/enums/table-alias.enum';
 import {
   BadRequestException,
   Injectable,
@@ -5,18 +6,17 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
+import { Repository, SelectQueryBuilder } from 'typeorm';
 import { AuthService } from '../auth/auth.service';
 import { DispatcherService } from '../dispatcher/dispatcher.service';
-import { UserRoleEnum } from '../user/enums/user-roles.enum';
-import { CreateQEmployeeDto } from './dtos/create-employee.dto';
-import { HrEntity } from './entities/hr.entity';
 import { QuoteManagerService } from '../quote-manager/quote-manager.service';
-import { Repository, SelectQueryBuilder } from 'typeorm';
-import { CreateHrDto } from './dtos/create-hr.dto';
-import { TableAlias } from '@app/database/enums/table-alias.enum';
-import { UpdateHrDto } from './dtos/updare-hr.dto';
-import { UserService } from '../user/user.service';
 import { User } from '../user/entities/user.entity';
+import { UserRoleEnum } from '../user/enums/user-roles.enum';
+import { UserService } from '../user/user.service';
+import { CreateQEmployeeDto } from './dtos/create-employee.dto';
+import { CreateHrDto } from './dtos/create-hr.dto';
+import { UpdateHrDto } from './dtos/updare-hr.dto';
+import { HrEntity } from './entities/hr.entity';
 
 @Injectable()
 export class HrService {

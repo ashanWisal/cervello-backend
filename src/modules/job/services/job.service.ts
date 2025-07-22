@@ -1,5 +1,10 @@
 import { TableAlias } from '@app/database/enums/table-alias.enum';
-import { Injectable, InternalServerErrorException } from '@nestjs/common';
+import {
+  forwardRef,
+  Inject,
+  Injectable,
+  InternalServerErrorException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, SelectQueryBuilder } from 'typeorm';
 import { CreateJobDto } from '../dtos/create-job.dto';
@@ -7,12 +12,16 @@ import { FindFilteredJobDto } from '../dtos/find-filtered-jobs.dto';
 import { UpdateJobDto } from '../dtos/update-job.dto';
 import { UpdateStatusDto } from '../dtos/update-status.dto';
 import { Job } from '../entities/job.entity';
+import { JobApplicantService } from './job-applicant.service';
 
 @Injectable()
 export class JobService {
   constructor(
     @InjectRepository(Job)
     private readonly jobRepository: Repository<Job>,
+
+    @Inject(forwardRef(() => JobApplicantService))
+    readonly jobApplicantService: JobApplicantService,
   ) {}
 
   private queryBuilder(): SelectQueryBuilder<Job> {

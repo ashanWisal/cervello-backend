@@ -1,0 +1,16 @@
+// dto/update-application-status.dto.ts
+import { IsDateString, IsEnum, IsNotEmpty } from 'class-validator';
+import { ApplicationStatusEnum } from '../enums/application-status.enum';
+
+export class ChangeApplicationStatusDto {
+  @IsNotEmpty()
+  job_id: number;
+
+  @IsNotEmpty()
+  @IsEnum(ApplicationStatusEnum)
+  application_status: ApplicationStatusEnum;
+
+  @IsNotEmpty()
+  @IsDateString()
+  scheduled_at: Date;
+}
