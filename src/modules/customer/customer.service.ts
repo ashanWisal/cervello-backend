@@ -65,23 +65,10 @@ export class CustomerService {
       .getOne();
   }
 
-  // async update(id: number, customer: UpdateCustomerDto): Promise<Customer> {
-  //   const entity = await this.queryBuilder()
-  //     .where(`${TableAlias.CUSTOMER}.id = :id`, { id })
-  //     .getOne();
-
-  //   if (!entity) {
-  //     throw new NotFoundException('Customer not found');
-  //   }
-
-  //   const updated = Object.assign(entity, customer);
-  //   return await this.customerRepository.save(updated);
-  // }
-
   async update(id: number, customer: UpdateCustomerDto): Promise<Customer> {
-    const entity = await this.customerRepository.findOne({
-      where: { user_id: id },
-    });
+    const entity = await this.queryBuilder()
+      .where(`${TableAlias.CUSTOMER}.user_id = :id`, { id })
+      .getOne();
 
     if (!entity) {
       throw new NotFoundException('Customer not found');
