@@ -63,10 +63,6 @@ export class JobApplicantService {
     return application;
   }
 
-  async saveApplication(application: JobApplicant): Promise<JobApplicant> {
-    return await this.jobApplicantRepository.save(application);
-  }
-
   async updateStatus(applicant_id: number, dto: ChangeApplicationStatusDto) {
     const { job_id: jodId, application_status, scheduled_at } = dto;
 
