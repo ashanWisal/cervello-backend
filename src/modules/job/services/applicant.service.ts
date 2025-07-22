@@ -21,12 +21,14 @@ export class ApplicantService {
   }
 
   async findOne(id: number): Promise<Applicant> {
-    const applicant = await this.queryBuilder()
-      .where('id = :id', { id })
-      .getOne();
+    const applicant = await this.queryBuilder().where(
+      `${TableAlias.APPLICANT}.id = :id`,
+      { id },
+    );
+
     if (!applicant) {
       throw new InternalServerErrorException('Applicant not found');
     }
-    return applicant;
+    return await applicant.getOne();
   }
 }

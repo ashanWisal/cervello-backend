@@ -17,6 +17,9 @@ import { TableAlias } from '@app/database/enums/table-alias.enum';
 import { UpdateHrDto } from './dtos/updare-hr.dto';
 import { UserService } from '../user/user.service';
 import { User } from '../user/entities/user.entity';
+import { ChangeApplicationStatusDto } from '../job/dtos/change-application-status.dto';
+import { ApplicantService } from '../job/services/applicant.service';
+import { JobApplicantService } from '../job/services/job-applicant.service';
 
 @Injectable()
 export class HrService {
@@ -27,6 +30,8 @@ export class HrService {
     private readonly quoteManagerService: QuoteManagerService,
     private readonly authService: AuthService,
     private readonly userService: UserService,
+    private readonly applicantService: ApplicantService,
+    private readonly jobApplicantService: JobApplicantService,
   ) {}
 
   private queryBuilder(): SelectQueryBuilder<HrEntity> {
@@ -145,5 +150,30 @@ export class HrService {
       throw new NotFoundException(`HR with ID ${id} not found`);
     }
     await this.hrRepository.remove(hr);
+  }
+
+  async updateApplicationStatus(dto: ChangeApplicationStatusDto) {
+    const applicant = await this.applicantService.findOne(dto.applicant_id);
+
+    if (!applicant) {
+      throw new NotFoundException('Applicant not found.');
+    }
+
+    const application =
+      await this.jobApplicantService.findByJobIdAndApplicantId(
+        dto.job_id,
+        applicant.id,
+      );
+
+    if (!application) {
+      throw new NotFoundException(
+        'Application not found for given job and user',
+      );
+    }
+
+    application.application_status = dto.application_status;
+    application.scheduled_at = new Date(dto.scheduled_at);
+
+    return await this.jobApplicantService.saveApplication(application);
   }
 }
