@@ -15,22 +15,34 @@ import {
 import { DriverService } from './driver.service';
 import { CreateDriverDto } from './dtos/create.driver.dto';
 import { FindAllDriverFilterDto } from './dtos/find.driver.filter.dto';
+import { OrderAssignedFilters } from './dtos/order-assigned.dto';
 
 @Controller('drivers')
 export class DriverController {
   constructor(private readonly driverServie: DriverService) {}
 
-  @Post()
+  @Post('create-driver')
   @CervelloPartners()
   @AdminAndManagerWithHr()
   async create(@Body() body: CreateDriverDto) {
     return this.driverServie.createDriver(body);
   }
 
-  // This will give us all the drivers in this origin
+  @Post('create-truck')
+  @CervelloPartners()
+  @AdminAndManagerWithHr()
+  async createTruck(@Body() body: CreateDriverDto) {
+    return this.driverServie.createDriver(body);
+  }
+
   @Get()
   async findAll(@Query() filterDto: FindAllDriverFilterDto) {
     return this.driverServie.findAll(filterDto);
+  }
+
+  @Get('shipments')
+  async findAllShipments(@Query() filterDto: OrderAssignedFilters) {
+    return this.driverServie.findAllShipments(filterDto);
   }
 
   @Get(':id')

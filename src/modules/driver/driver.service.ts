@@ -12,6 +12,8 @@ import { JobApplicantService } from '../job/services/job-applicant.service';
 import { CreateDriverDto } from './dtos/create.driver.dto';
 import { FindAllDriverFilterDto } from './dtos/find.driver.filter.dto';
 import { Driver } from './entities/driver.entity';
+import { OrderAssignedFilters } from './dtos/order-assigned.dto';
+import { ShipmentOrderService } from '../shipment/services/shipment-order.service';
 
 @Injectable()
 export class DriverService {
@@ -21,6 +23,7 @@ export class DriverService {
     private readonly authService: AuthService,
     private readonly applicantService: ApplicantService,
     private readonly jobApplicantService: JobApplicantService,
+    private readonly orderService: ShipmentOrderService,
   ) {}
 
   private queryBuilder(): SelectQueryBuilder<Driver> {
@@ -48,6 +51,12 @@ export class DriverService {
     return await query.getMany();
   }
 
+  // All assigned shipments to this drivers
+  async findAllShipments(filterDto?: Partial<OrderAssignedFilters>) {
+    return this.orderService.findOrderForPartners(filterDto);
+  }
+
+  // Drivers
   async findAll(
     filterDto?: Partial<FindAllDriverFilterDto>,
   ): Promise<Driver[]> {

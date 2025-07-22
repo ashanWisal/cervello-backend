@@ -10,6 +10,7 @@ import { JobApplicantService } from '../job/services/job-applicant.service';
 import { Applicant } from '../job/entities/applicant.entity';
 import { JobApplicant } from '../job/entities/job-applicant.entity';
 import { JobModule } from '../job/job.module';
+import { ShipmentModule } from '../shipment/shipment.module';
 
 @Module({
   imports: [
@@ -17,6 +18,7 @@ import { JobModule } from '../job/job.module';
     UserModule,
     AuthModule,
     JobModule,
+    ShipmentModule,
   ],
   providers: [DriverService, ApplicantService, JobApplicantService],
   controllers: [DriverController],
