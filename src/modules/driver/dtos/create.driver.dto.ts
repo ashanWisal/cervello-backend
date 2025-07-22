@@ -116,7 +116,7 @@ export class CreateDriverDto {
   )
   @IsString()
   @IsNotEmpty()
-  scae?: string;
+  scale?: string;
 
   @ApiProperty({
     description: 'Federal ID (EIN)',

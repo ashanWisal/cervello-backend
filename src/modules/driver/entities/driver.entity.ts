@@ -32,6 +32,14 @@ export class Driver {
   @JoinColumn({ name: 'approved_by_id' })
   approved_by_user: User;
 
+  // Driver(partner) will be utilizing this field for adding new driver undder it
+  @Column({ type: 'int', nullable: true })
+  created_by_id: number;
+
+  @OneToOne(() => Driver, { nullable: true })
+  @JoinColumn({ name: 'created_by_id' })
+  created_by_user: Driver;
+
   @Column({ type: 'enum', enum: DriverTypeEnum, nullable: false })
   driver_type: DriverTypeEnum;
 
