@@ -17,6 +17,7 @@ import { ShipmentOrderFilterDto } from '../shipment/dtos/shipment-order-filter.d
 import { CustomerService } from './customer.service';
 import { QuoteAcceptReject } from './dto/quote-accept-reject.dto';
 import { Customer } from './entities/customer.entity';
+import { UpdateCustomerDto } from './dto/update.customer.dto';
 
 @Controller('customers')
 export class CustomerController {
@@ -44,10 +45,11 @@ export class CustomerController {
 
   @Put(':id')
   async update(
-    @Param('id') id: number,
-    @Body() customer: Partial<Customer>,
+    @Param('id') id: string,
+    @Body() updateCustomerDto: UpdateCustomerDto,
   ): Promise<Customer> {
-    return this.customerService.update(+id, customer);
+    console.log('id', id);
+    return this.customerService.update(+id, updateCustomerDto);
   }
 
   @CustomerOnly()

@@ -198,10 +198,9 @@ export class OrderAssignedFilters {
   @IsNumber()
   dispatcher_id?: number;
 
-  @ApiPropertyOptional({ type: Number })
   @IsOptional()
-  @IsNumber()
-  driver_id?: number;
+  @ApiPropertyOptional()
+  driver_id?: number | 'not_null' | null;
 
   @ApiPropertyOptional({ type: Number })
   @IsOptional()

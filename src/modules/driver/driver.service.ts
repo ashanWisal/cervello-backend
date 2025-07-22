@@ -14,6 +14,7 @@ import { FindAllDriverFilterDto } from './dtos/find.driver.filter.dto';
 import { Driver } from './entities/driver.entity';
 import { OrderAssignedFilters } from './dtos/order-assigned.dto';
 import { ShipmentOrderService } from '../shipment/services/shipment-order.service';
+import { AcceptRejectInviteDto } from './dtos/accept-reject-invite.dto';
 
 @Injectable()
 export class DriverService {
@@ -93,6 +94,14 @@ export class DriverService {
 
   async findOne(id: number): Promise<Driver | null> {
     return this.driverRepository.findOneBy({ id });
+  }
+
+  async singleOrderDetails(id: number | string) {
+    return this.orderService.findOne(id);
+  }
+
+  async acceptRejectOrder(order_id: number, flag: AcceptRejectInviteDto) {
+    return this.orderService.updatePartnerInvite(order_id, flag);
   }
 
   async createDriver(data: CreateDriverDto): Promise<Driver> {

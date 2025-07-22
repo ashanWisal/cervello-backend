@@ -12,6 +12,7 @@ import { UpdateShipmentOrderDto } from '../dtos/update-shipment-order.dto';
 import { DeliveryStatusEnum } from '@app/shared/enums/delivery-status.enum';
 import { OrderAssignedFilters } from '@app/modules/driver/dtos/order-assigned.dto';
 import { TableAlias } from '@app/database/enums/table-alias.enum';
+import { AcceptRejectInviteDto } from '@app/modules/driver/dtos/accept-reject-invite.dto';
 
 @Injectable()
 export class ShipmentOrderService {
@@ -110,7 +111,7 @@ export class ShipmentOrderService {
     return await this.shipmentOrderRepository.save(shipmentOrder);
   }
 
-  async findOne(id: number): Promise<ShipmentOrder> {
+  async findOne(id: number | string): Promise<ShipmentOrder> {
     const query = this.queryBuilder('shipment_order')
       .leftJoinAndSelect('shipment_order.dispatcher', 'dispatcher')
       .leftJoinAndSelect('shipment_order.shipment', 'shipment')
@@ -126,6 +127,9 @@ export class ShipmentOrderService {
       )
       .leftJoinAndSelect('driver.user', 'driverUser')
       .leftJoinAndSelect('assignee.user', 'assigneeUser')
+      .leftJoinAndSelect('shipment.customer', 'customer')
+      .leftJoinAndSelect('customer.user', 'customerUser')
+      .leftJoinAndSelect('dispatcher.user', 'dispatcherUser')
       .where('shipment_order.id = :id', { id });
 
     const shipmentOrder = await query.getOne();
@@ -158,6 +162,33 @@ export class ShipmentOrderService {
 
       throw new InternalServerErrorException(
         'Failed to update Shipment order',
+        error.message,
+      );
+    }
+  }
+
+  async updatePartnerInvite(
+    order_id: number,
+    inviteFlag: AcceptRejectInviteDto,
+  ) {
+    try {
+      const { assignee_status } = inviteFlag;
+
+      const shipmentOrder = await this.findOne(order_id);
+      if (!shipmentOrder) {
+        throw new NotFoundException('Shipment order not found');
+      }
+
+      shipmentOrder.assignee_status = assignee_status;
+
+      return await this.shipmentOrderRepository.save(shipmentOrder);
+    } catch (error) {
+      if (error instanceof NotFoundException) {
+        throw error;
+      }
+
+      throw new InternalServerErrorException(
+        'Failed to update shipment order',
         error.message,
       );
     }
@@ -218,7 +249,11 @@ export class ShipmentOrderService {
       );
     }
 
-    if (driver_id !== undefined) {
+    if (driver_id === 'not_null') {
+      query.andWhere(`${TableAlias.SHIPMENT_ORDER}.driver_id IS NOT NULL`);
+    } else if (driver_id === null) {
+      query.andWhere(`${TableAlias.SHIPMENT_ORDER}.driver_id IS NULL`);
+    } else if (driver_id !== undefined) {
       query.andWhere(`${TableAlias.SHIPMENT_ORDER}.driver_id = :driver_id`, {
         driver_id,
       });

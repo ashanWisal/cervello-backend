@@ -93,6 +93,8 @@ export class CreateDriverTable1747666279748 implements MigrationInterface {
             isNullable: false,
           },
           { name: 'is_approved', type: 'boolean', isNullable: false },
+          { name: 'created_by_id', type: 'int', isNullable: true }, // New column added
+
           { name: 'is_company_employee', type: 'boolean', isNullable: false },
           { name: 'is_active', type: 'boolean', isNullable: false },
           {
@@ -172,6 +174,12 @@ export class CreateDriverTable1747666279748 implements MigrationInterface {
         columnNames: ['approved_by_id'],
         referencedColumnNames: ['id'],
         referencedTableName: 'users',
+        onDelete: 'SET NULL',
+      }),
+      new TableForeignKey({
+        columnNames: ['created_by_id'],
+        referencedColumnNames: ['id'],
+        referencedTableName: 'drivers', // References the same table
         onDelete: 'SET NULL',
       }),
     ]);
