@@ -45,9 +45,10 @@ export class CustomerController {
 
   @Put(':id')
   async update(
-    @Param('id') id: number,
+    @Param('id') id: string,
     @Body() updateCustomerDto: UpdateCustomerDto,
   ): Promise<Customer> {
+    console.log('id', id);
     return this.customerService.update(+id, updateCustomerDto);
   }
 
