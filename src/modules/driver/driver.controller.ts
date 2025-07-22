@@ -1,6 +1,8 @@
 import {
+  AdminAndManager,
   AdminAndManagerWithHr,
   CervelloPartners,
+  DriverOnly,
 } from '@app/shared/decorators/user-access.decorators';
 import {
   Body,
@@ -8,11 +10,13 @@ import {
   Delete,
   Get,
   Param,
+  Patch,
   Post,
   Put,
   Query,
 } from '@nestjs/common';
 import { DriverService } from './driver.service';
+import { AcceptRejectInviteDto } from './dtos/accept-reject-invite.dto';
 import { CreateDriverDto } from './dtos/create.driver.dto';
 import { FindAllDriverFilterDto } from './dtos/find.driver.filter.dto';
 import { OrderAssignedFilters } from './dtos/order-assigned.dto';
@@ -21,10 +25,18 @@ import { OrderAssignedFilters } from './dtos/order-assigned.dto';
 export class DriverController {
   constructor(private readonly driverServie: DriverService) {}
 
-  @Post('create-driver')
+  // Only for drivers who will register themseleves from outside of the portal
+  @Post()
+  @DriverOnly()
+  async create(@Body() body: CreateDriverDto) {
+    return this.driverServie.createDriver(body);
+  }
+
+  // When driver is being created from the portal inside
+  @Post('add-driver')
   @CervelloPartners()
   @AdminAndManagerWithHr()
-  async create(@Body() body: CreateDriverDto) {
+  async addDriver(@Body() body: CreateDriverDto) {
     return this.driverServie.createDriver(body);
   }
 
@@ -33,6 +45,16 @@ export class DriverController {
   @AdminAndManagerWithHr()
   async createTruck(@Body() body: CreateDriverDto) {
     return this.driverServie.createDriver(body);
+  }
+
+  @Patch('accept-reject-invite/:shipment_order_id')
+  @CervelloPartners()
+  @AdminAndManager()
+  async acceptRejectOrder(
+    @Param('shipment_order_id') shipment_order_id: number,
+    @Body() body: AcceptRejectInviteDto,
+  ) {
+    return this.driverServie.acceptRejectOrder(shipment_order_id, body);
   }
 
   @Get()
@@ -45,9 +67,9 @@ export class DriverController {
     return this.driverServie.findAllShipments(filterDto);
   }
 
-  @Get(':id')
-  async findOne(@Param('id') id: string) {
-    return `This action returns driver #${id}`;
+  @Get('single-order-details/:id')
+  async singleOrderDetails(@Param('id') id: string) {
+    return this.driverServie.singleOrderDetails(id);
   }
 
   @Put(':id')
