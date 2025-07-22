@@ -21,7 +21,7 @@ export class ApplicantService {
   }
 
   async findOne(id: number): Promise<Applicant> {
-    const applicant = await this.queryBuilder().where(
+    const applicant = this.queryBuilder().where(
       `${TableAlias.APPLICANT}.id = :id`,
       { id },
     );
