@@ -2,14 +2,31 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Applicant } from '../entities/applicant.entity';
 import { Repository, SelectQueryBuilder } from 'typeorm';
 import { TableAlias } from '@app/database/enums/table-alias.enum';
+import { CreateApplicantDto } from '../dtos/create-applicant.dto';
+import { InternalServerErrorException } from '@nestjs/common';
 
 export class ApplicantService {
   constructor(
     @InjectRepository(Applicant)
-    private readonly jobRepository: Repository<Applicant>,
+    private readonly applicantRepository: Repository<Applicant>,
   ) {}
 
   private queryBuilder(): SelectQueryBuilder<Applicant> {
-    return this.jobRepository.createQueryBuilder(TableAlias.APPLICANT);
+    return this.applicantRepository.createQueryBuilder(TableAlias.APPLICANT);
+  }
+
+  async createApplicant(dto: CreateApplicantDto): Promise<Applicant> {
+    const applicant = this.applicantRepository.create(dto);
+    return await this.applicantRepository.save(applicant);
+  }
+
+  async findOne(id: number): Promise<Applicant> {
+    const applicant = await this.queryBuilder()
+      .where('id = :id', { id })
+      .getOne();
+    if (!applicant) {
+      throw new InternalServerErrorException('Applicant not found');
+    }
+    return applicant;
   }
 }

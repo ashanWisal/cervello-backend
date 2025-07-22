@@ -5,16 +5,22 @@ import { Driver } from './entities/driver.entity';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { UserModule } from '../user/user.module';
 import { AuthModule } from '../auth/auth.module';
+import { ApplicantService } from '../job/services/applicant.service';
+import { JobApplicantService } from '../job/services/job-applicant.service';
+import { Applicant } from '../job/entities/applicant.entity';
+import { JobApplicant } from '../job/entities/job-applicant.entity';
+import { JobModule } from '../job/job.module';
 import { ShipmentModule } from '../shipment/shipment.module';
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([Driver]),
+    TypeOrmModule.forFeature([Driver, Applicant, JobApplicant]),
     UserModule,
     AuthModule,
+    JobModule,
     ShipmentModule,
   ],
-  providers: [DriverService],
+  providers: [DriverService, ApplicantService, JobApplicantService],
   controllers: [DriverController],
   exports: [DriverService],
 })

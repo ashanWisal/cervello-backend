@@ -12,6 +12,8 @@ import {
   IsBoolean,
 } from 'class-validator';
 import { Type } from 'class-transformer';
+import { CreateApplicantDto } from '@app/modules/job/dtos/create-applicant.dto';
+import { CreateJobApplicantDto } from '@app/modules/job/dtos/create-job-applicant.dto';
 
 export class CreateDriverDto {
   @Type(() => CreateUserDto)
@@ -22,6 +24,24 @@ export class CreateDriverDto {
   })
   @IsOptional()
   user?: CreateUserDto;
+
+  @Type(() => CreateApplicantDto)
+  @ApiProperty({
+    description: 'An applicant associated with the driver',
+    type: CreateApplicantDto,
+    required: false,
+  })
+  @IsOptional()
+  applicant?: CreateApplicantDto;
+
+  @Type(() => CreateJobApplicantDto)
+  @ApiProperty({
+    description: 'Job applicant associated with the job and applicant',
+    type: CreateJobApplicantDto,
+    required: false,
+  })
+  @IsOptional()
+  job_applicant?: CreateJobApplicantDto;
 
   @ApiProperty({
     description: 'Type of driver',

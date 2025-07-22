@@ -1,15 +1,17 @@
+import { TableAlias } from '@app/database/enums/table-alias.enum';
 import {
   BadRequestException,
   Injectable,
   InternalServerErrorException,
 } from '@nestjs/common';
-import { CreateDriverDto } from './dtos/create.driver.dto';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Driver } from './entities/driver.entity';
 import { Repository, SelectQueryBuilder } from 'typeorm';
 import { AuthService } from '../auth/auth.service';
-import { TableAlias } from '@app/database/enums/table-alias.enum';
+import { ApplicantService } from '../job/services/applicant.service';
+import { JobApplicantService } from '../job/services/job-applicant.service';
+import { CreateDriverDto } from './dtos/create.driver.dto';
 import { FindAllDriverFilterDto } from './dtos/find.driver.filter.dto';
+import { Driver } from './entities/driver.entity';
 import { OrderAssignedFilters } from './dtos/order-assigned.dto';
 import { ShipmentOrderService } from '../shipment/services/shipment-order.service';
 
@@ -19,6 +21,8 @@ export class DriverService {
     @InjectRepository(Driver)
     private readonly driverRepository: Repository<Driver>,
     private readonly authService: AuthService,
+    private readonly applicantService: ApplicantService,
+    private readonly jobApplicantService: JobApplicantService,
     private readonly orderService: ShipmentOrderService,
   ) {}
 
@@ -97,8 +101,32 @@ export class DriverService {
     }
 
     let createdUser;
+    let createdApplicant;
+
+    if (!data.applicant) {
+      throw new BadRequestException(
+        'Applicant data is required to create Driver',
+      );
+    }
+
+    if (!data.job_applicant) {
+      throw new BadRequestException(
+        'Job Applicant data is required to create Driver',
+      );
+    }
+
     try {
       createdUser = await this.authService.register(data.user);
+      createdApplicant = await this.applicantService.createApplicant({
+        ...data.applicant,
+        user_id: createdUser.id,
+      });
+      const jobId = data.job_applicant?.job_id;
+      await this.jobApplicantService.createJobApplicant({
+        ...data.job_applicant,
+        applicant_id: createdApplicant.id,
+        job_id: jobId,
+      });
     } catch (error) {
       throw new InternalServerErrorException(
         'Failed to create User',
