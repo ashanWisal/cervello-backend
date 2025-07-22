@@ -6,9 +6,6 @@ export class ChangeApplicationStatusDto {
   job_id: number;
 
   @IsOptional()
-  applicant_id: number;
-
-  @IsOptional()
   application_status: string;
 
   @IsOptional()
