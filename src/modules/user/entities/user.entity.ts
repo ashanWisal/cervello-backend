@@ -119,4 +119,7 @@ export class User {
 
   @OneToMany(() => HrEntity, (hr) => hr.created_by_user)
   created_hrs: HrEntity[];
+
+  @OneToMany(() => Driver, (driver) => driver.created_by_user)
+  drivers: Driver[];
 }
