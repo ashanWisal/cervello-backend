@@ -1,17 +1,18 @@
-import {
-  Entity,
-  PrimaryGeneratedColumn,
-  Column,
-  CreateDateColumn,
-  UpdateDateColumn,
-  DeleteDateColumn,
-  JoinColumn,
-  OneToOne,
-} from 'typeorm';
-import { User } from '@modules/user/entities/user.entity';
-import { DriverTypeEnum } from '@app/modules/driver/Enums/driver-type.enum';
 import { DriverAvailabiityEnum } from '@app/modules/driver/Enums/driver-availability';
 import { DriverEntityTypeEnum } from '@app/modules/driver/Enums/driver-entity-type.enum';
+import { DriverTypeEnum } from '@app/modules/driver/Enums/driver-type.enum';
+import { User } from '@modules/user/entities/user.entity';
+import {
+  Column,
+  CreateDateColumn,
+  DeleteDateColumn,
+  Entity,
+  JoinColumn,
+  ManyToOne,
+  OneToOne,
+  PrimaryGeneratedColumn,
+  UpdateDateColumn,
+} from 'typeorm';
 
 @Entity('drivers')
 export class Driver {
@@ -32,13 +33,16 @@ export class Driver {
   @JoinColumn({ name: 'approved_by_id' })
   approved_by_user: User;
 
-  // Driver(partner) will be utilizing this field for adding new driver undder it
+  // Driver(partner) will be utilizing this field for adding new driver under it
   @Column({ type: 'int', nullable: true })
   created_by_id: number;
 
-  @OneToOne(() => Driver, { nullable: true })
+  @ManyToOne(() => User, (user) => user.drivers, {
+    nullable: true,
+    onDelete: 'SET NULL',
+  })
   @JoinColumn({ name: 'created_by_id' })
-  created_by_user: Driver;
+  created_by_user: User;
 
   @Column({ type: 'enum', enum: DriverTypeEnum, nullable: false })
   driver_type: DriverTypeEnum;
