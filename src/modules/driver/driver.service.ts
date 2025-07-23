@@ -113,7 +113,7 @@ export class DriverService {
     user: User,
     data: CreateOwnerOperatorDriverDto,
   ): Promise<Driver> {
-    if (!data.user) {
+    if (!data) {
       throw new BadRequestException('User data is required to create Driver');
     }
 
