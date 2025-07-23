@@ -19,6 +19,7 @@ import { CreateOwnerOperatorDriverDto } from './dtos/owner-operator-driver.dto';
 import { Driver } from './entities/driver.entity';
 import { DriverAvailabiityEnum } from './Enums/driver-availability';
 import { DriverEntityTypeEnum } from './Enums/driver-entity-type.enum';
+import { DriverTypeEnum } from './Enums/driver-type.enum';
 
 @Injectable()
 export class DriverService {
@@ -137,6 +138,8 @@ export class DriverService {
       driver.is_active = true;
       driver.entity_type = DriverEntityTypeEnum.INDIVIDUAL;
       driver.is_released_or_failed_drug_test = true;
+      driver.is_company_employee = false;
+      driver.driver_type = DriverTypeEnum.W2;
 
       return await this.driverRepository.save(driver);
     } catch (error) {

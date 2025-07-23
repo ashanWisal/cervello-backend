@@ -1,8 +1,7 @@
 import { CreateUserDto } from '@modules/user/dto/create-user.dto';
 import { ApiProperty } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
-import { IsEnum, IsInt, IsNotEmpty, IsOptional } from 'class-validator';
-import { DriverTypeEnum } from '../Enums/driver-type.enum';
+import { IsInt, IsOptional } from 'class-validator';
 
 export class CreateOwnerOperatorDriverDto {
   @Type(() => CreateUserDto)
@@ -21,13 +20,4 @@ export class CreateOwnerOperatorDriverDto {
     required: false,
   })
   user_id?: number;
-
-  @IsNotEmpty()
-  @IsEnum(DriverTypeEnum)
-  @ApiProperty({
-    description: 'Type of driver',
-    enum: DriverTypeEnum,
-    required: true,
-  })
-  driver_type: DriverTypeEnum;
 }
