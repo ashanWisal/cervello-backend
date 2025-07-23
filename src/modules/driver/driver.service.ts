@@ -9,12 +9,16 @@ import { Repository, SelectQueryBuilder } from 'typeorm';
 import { AuthService } from '../auth/auth.service';
 import { ApplicantService } from '../job/services/applicant.service';
 import { JobApplicantService } from '../job/services/job-applicant.service';
+import { ShipmentOrderService } from '../shipment/services/shipment-order.service';
+import { User } from '../user/entities/user.entity';
+import { AcceptRejectInviteDto } from './dtos/accept-reject-invite.dto';
 import { CreateDriverDto } from './dtos/create.driver.dto';
 import { FindAllDriverFilterDto } from './dtos/find.driver.filter.dto';
-import { Driver } from './entities/driver.entity';
 import { OrderAssignedFilters } from './dtos/order-assigned.dto';
-import { ShipmentOrderService } from '../shipment/services/shipment-order.service';
-import { AcceptRejectInviteDto } from './dtos/accept-reject-invite.dto';
+import { CreateOwnerOperatorDriverDto } from './dtos/owner-operator-driver.dto';
+import { Driver } from './entities/driver.entity';
+import { DriverAvailabiityEnum } from './Enums/driver-availability';
+import { DriverEntityTypeEnum } from './Enums/driver-entity-type.enum';
 
 @Injectable()
 export class DriverService {
@@ -102,6 +106,45 @@ export class DriverService {
 
   async acceptRejectOrder(order_id: number, flag: AcceptRejectInviteDto) {
     return this.orderService.updatePartnerInvite(order_id, flag);
+  }
+
+  async createOwnerOperatorDriver(
+    user: User,
+    data: CreateOwnerOperatorDriverDto,
+  ): Promise<Driver> {
+    if (!data.user) {
+      throw new BadRequestException('User data is required to create Driver');
+    }
+
+    let createdUser;
+    try {
+      createdUser = await this.authService.register(data.user);
+    } catch (error) {
+      throw new InternalServerErrorException(
+        'Failed to create User',
+        error.message,
+      );
+    }
+
+    try {
+      const driver = this.driverRepository.create({
+        ...data,
+        user: createdUser,
+      });
+      driver.created_by_id = user.id;
+      driver.availability_status = DriverAvailabiityEnum.AVAILABLE;
+      driver.is_partner = false;
+      driver.is_active = true;
+      driver.entity_type = DriverEntityTypeEnum.INDIVIDUAL;
+      driver.is_released_or_failed_drug_test = true;
+
+      return await this.driverRepository.save(driver);
+    } catch (error) {
+      throw new InternalServerErrorException(
+        'Failed to create Driver',
+        error.message,
+      );
+    }
   }
 
   async createDriver(data: CreateDriverDto): Promise<Driver> {
