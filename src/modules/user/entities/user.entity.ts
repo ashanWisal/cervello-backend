@@ -21,6 +21,7 @@ import {
 import { RegionEntity } from './region.entity';
 import { Admin } from '@app/modules/admin/entities/admin.entity';
 import { Driver } from '@app/modules/driver/entities/driver.entity';
+import { Applicant } from '@app/modules/job/entities/applicant.entity';
 
 @Entity(TableAlias.USER)
 export class User {
@@ -98,6 +99,9 @@ export class User {
 
   @OneToOne(() => Dispatcher, (dispatcher) => dispatcher.user)
   dispatcher: Dispatcher;
+
+  @OneToOne(() => Applicant, (applicant) => applicant.user)
+  applicant: Applicant;
 
   @OneToOne(() => Driver, (driver) => driver.user)
   driver: Driver;
