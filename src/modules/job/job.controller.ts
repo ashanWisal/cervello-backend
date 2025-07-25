@@ -19,6 +19,7 @@ import { UpdateJobDto } from './dtos/update-job.dto';
 import { UpdateStatusDto } from './dtos/update-status.dto';
 import { Job } from './entities/job.entity';
 import { JobService } from './services/job.service';
+import { FindAllApplicantDto } from './dtos/find-all-applicant.dto';
 
 @Controller('job')
 export class JobController {
@@ -37,6 +38,15 @@ export class JobController {
     return await this.jobService.findAll({
       ...query,
     });
+  }
+
+  @HROnly()
+  @Get('job-applicants')
+  async findAllJobApplicants(
+    @GetUser() user: User,
+    @Query() query: FindAllApplicantDto,
+  ) {
+    return await this.jobService.applicantService.findAll(user, query);
   }
 
   @Get(':id')

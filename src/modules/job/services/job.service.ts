@@ -13,6 +13,7 @@ import { UpdateJobDto } from '../dtos/update-job.dto';
 import { UpdateStatusDto } from '../dtos/update-status.dto';
 import { Job } from '../entities/job.entity';
 import { JobApplicantService } from './job-applicant.service';
+import { ApplicantService } from './applicant.service';
 
 @Injectable()
 export class JobService {
@@ -22,6 +23,7 @@ export class JobService {
 
     @Inject(forwardRef(() => JobApplicantService))
     readonly jobApplicantService: JobApplicantService,
+    readonly applicantService: ApplicantService,
   ) {}
 
   private queryBuilder(): SelectQueryBuilder<Job> {

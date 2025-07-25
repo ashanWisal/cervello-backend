@@ -1,9 +1,11 @@
-import { InjectRepository } from '@nestjs/typeorm';
-import { Applicant } from '../entities/applicant.entity';
-import { Repository, SelectQueryBuilder } from 'typeorm';
 import { TableAlias } from '@app/database/enums/table-alias.enum';
-import { CreateApplicantDto } from '../dtos/create-applicant.dto';
+import { User } from '@app/modules/user/entities/user.entity';
 import { InternalServerErrorException } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository, SelectQueryBuilder } from 'typeorm';
+import { CreateApplicantDto } from '../dtos/create-applicant.dto';
+import { FindAllApplicantDto } from '../dtos/find-all-applicant.dto';
+import { Applicant } from '../entities/applicant.entity';
 
 export class ApplicantService {
   constructor(
@@ -13,6 +15,38 @@ export class ApplicantService {
 
   private queryBuilder(): SelectQueryBuilder<Applicant> {
     return this.applicantRepository.createQueryBuilder(TableAlias.APPLICANT);
+  }
+
+  async findAll(user: User, dto: FindAllApplicantDto): Promise<Applicant[]> {
+    const { job_id, application_status } = dto;
+
+    const query = this.queryBuilder()
+      .leftJoinAndSelect(
+        `${TableAlias.APPLICANT}.applications`,
+        'job_applicant',
+      )
+      .leftJoinAndSelect(`${TableAlias.APPLICANT}.user`, 'user')
+      .leftJoinAndSelect(`job_applicant.job`, 'job')
+      .where(`${TableAlias.APPLICANT}.deleted_at IS NULL`)
+      .andWhere(`job_applicant.id IS NOT NULL`);
+
+    if (user.region_id !== null && user.region_id !== undefined) {
+      query.andWhere('user.region_id = :region_id', {
+        region_id: user.region_id,
+      });
+    }
+
+    if (!!job_id) {
+      query.andWhere('job_applicant.job_id = :job_id', { job_id });
+    }
+
+    if (!!application_status) {
+      query.andWhere('job_applicant.application_status = :application_status', {
+        application_status,
+      });
+    }
+
+    return await query.getMany();
   }
 
   async createApplicant(dto: CreateApplicantDto): Promise<Applicant> {
