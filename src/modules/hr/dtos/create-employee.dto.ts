@@ -58,7 +58,7 @@ export class CreateQEmployeeDto {
   })
   highest_education: string;
 
-  @IsNotEmpty()
+  @IsOptional()
   @IsBoolean()
   @ApiProperty({
     description: 'Indicates if the user has refused or failed a drug test',
