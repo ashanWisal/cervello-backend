@@ -195,6 +195,7 @@ export class ShipmentService {
 
     shipment.quote_amount = quote_amount;
     shipment.negotiating_status = NegotiationEnum.UNDER_REVIEW;
+    shipment.negotiation_state = NegotiationStateEnum.PENDING;
     shipment.quotation_manager_id = quotation_manager_id;
 
     return await this.shipmentRepository.save(shipment);
