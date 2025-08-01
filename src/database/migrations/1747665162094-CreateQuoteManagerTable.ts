@@ -23,6 +23,7 @@ export class CreateQuoteManagerTable1747664642524
             generationStrategy: 'increment',
           },
           { name: 'user_id', type: 'int', isNullable: true },
+          { name: 'created_by', type: 'int', isNullable: false },
           {
             name: 'date_of_joining',
             type: 'date',
@@ -79,7 +80,13 @@ export class CreateQuoteManagerTable1747664642524
         columnNames: ['user_id'],
         referencedColumnNames: ['id'],
         referencedTableName: 'users',
-        onDelete: 'SET NULL',
+        onDelete: 'CASCADE',
+      }),
+      new TableForeignKey({
+        columnNames: ['created_by'],
+        referencedColumnNames: ['id'],
+        referencedTableName: 'users',
+        onDelete: 'CASCADE',
       }),
       new TableForeignKey({
         columnNames: ['drug_test_id'],
@@ -109,6 +116,7 @@ export class CreateQuoteManagerTable1747664642524
       for (const foreignKey of table.foreignKeys?.filter((fk) =>
         [
           'user_id',
+          'created_by',
           'employment_eligibility_questions_id',
           'license_id',
           'drug_test_id',

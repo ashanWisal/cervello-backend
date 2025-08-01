@@ -41,6 +41,13 @@ export class CreateQuoteManagerDto {
   })
   highest_education: string;
 
+  @IsOptional()
+  @ApiProperty({
+    description: 'The date of birth of the quote manager',
+    example: '1990-01-01',
+  })
+  created_by?: number;
+
   @IsNotEmpty()
   @IsBoolean()
   @ApiProperty({

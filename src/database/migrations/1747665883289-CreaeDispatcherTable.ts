@@ -21,6 +21,7 @@ export class CreaeDispatcherTable1747665883289 implements MigrationInterface {
             generationStrategy: 'increment',
           },
           { name: 'user_id', type: 'int', isNullable: false },
+          { name: 'created_by', type: 'int', isNullable: false },
           {
             name: 'date_of_joining',
             type: 'date',
@@ -84,6 +85,12 @@ export class CreaeDispatcherTable1747665883289 implements MigrationInterface {
         onDelete: 'CASCADE',
       }),
       new TableForeignKey({
+        columnNames: ['created_by'],
+        referencedColumnNames: ['id'],
+        referencedTableName: 'users',
+        onDelete: 'CASCADE',
+      }),
+      new TableForeignKey({
         columnNames: ['drug_test_id'],
         referencedColumnNames: ['id'],
         referencedTableName: 'drug_tests',
@@ -116,6 +123,7 @@ export class CreaeDispatcherTable1747665883289 implements MigrationInterface {
       for (const foreignKey of table.foreignKeys?.filter((fk) =>
         [
           'user_id',
+          'created_by',
           'employment_eligibility_questions_id',
           'license_id',
           'past_employment_experience_id',
