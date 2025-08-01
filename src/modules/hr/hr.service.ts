@@ -51,6 +51,10 @@ export class HrService {
           createdEmployee = await this.quoteManagerService.create(dto);
           break;
 
+        case UserRoleEnum.HR:
+          dto.created_by = user_id;
+          createdEmployee = await this.create(dto as CreateHrDto, user_id);
+          break;
         default:
           throw new BadRequestException('Unsupported employee role');
       }
