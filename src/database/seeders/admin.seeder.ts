@@ -1,0 +1,59 @@
+import { Admin } from '@app/modules/admin/entities/admin.entity';
+import { User } from '@app/modules/user/entities/user.entity';
+import { DataSource } from 'typeorm';
+import * as bcrypt from 'bcrypt';
+
+export async function seedAdmin(dataSource: DataSource) {
+  const adminRepository = dataSource.getRepository(Admin);
+  const userRepository = dataSource.getRepository(User);
+
+  const adminData = {
+    email: 'ashan.admin@gmail.com',
+    password: '123456',
+    role_id: 2,
+    region_id: 1,
+    full_name: 'Ashan Admin',
+  };
+
+  const existingUser = await userRepository.findOne({
+    where: { email: adminData.email },
+    relations: ['admin'],
+  });
+
+  if (existingUser?.admin) {
+    console.log(`Admin with email ${adminData.email} already exists.`);
+    return existingUser.admin;
+  }
+
+  const hashedPassword = await bcrypt.hash(adminData.password, 10);
+
+  const user = userRepository.create({
+    email: adminData.email,
+    password: hashedPassword,
+    role_id: adminData.role_id,
+    region_id: adminData.region_id,
+    is_active: true,
+    full_name: adminData.full_name,
+    is_verified: true,
+    phone: '+1234567890',
+    security_level: 'admin',
+    date_of_birth: '2001-04-07',
+    gender: 'male',
+    ssn: '123-45-6789',
+    city: 'Colombo',
+  });
+
+  await userRepository.save(user);
+
+  // Create admin record
+  const admin = adminRepository.create({
+    user: user,
+    is_active: true,
+    is_admin: true,
+    added_by: user.id,
+  });
+
+  await adminRepository.save(admin);
+  console.log(`Admin user created successfully for ${adminData.email}`);
+  return admin;
+}
