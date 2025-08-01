@@ -5,6 +5,7 @@ import { Type } from 'class-transformer';
 import {
   IsBoolean,
   IsDateString,
+  IsEnum,
   IsInt,
   IsNotEmpty,
   IsNumber,
@@ -43,7 +44,8 @@ export class CreateQEmployeeDto {
   @ApiProperty({ description: 'Date of joining', example: '2023-10-01' })
   date_of_joining: string;
 
-  @IsOptional()
+  @IsNotEmpty()
+  @IsEnum(UserRoleEnum)
   @ApiProperty({
     description: 'The date of birth of the employee',
     example: '1990-01-01',

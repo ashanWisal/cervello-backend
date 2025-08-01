@@ -14,6 +14,7 @@ import { AdminService } from './admin.service';
 import { CreateAdminDto } from './dtos/create-admin.dto';
 import { Admin } from './entities/admin.entity';
 import { UpdateAdminDto } from './dtos/update-admin.dto';
+import { CreateQEmployeeDto } from '../hr/dtos/create-employee.dto';
 
 @Controller('admins')
 export class AdminController {
@@ -30,6 +31,14 @@ export class AdminController {
     @GetUser() user: User,
   ): Promise<Admin> {
     return await this.adminService.createAdmin(dto, user);
+  }
+
+  @Post('add-employee')
+  async createEmployee(
+    @Body() dto: CreateQEmployeeDto,
+    @GetUser() { id }: User,
+  ) {
+    return await this.adminService.createAdminEmployee(dto, id);
   }
 
   @Get(':id')
