@@ -13,6 +13,8 @@ import { Admin } from './entities/admin.entity';
 import { TableAlias } from '@app/database/enums/table-alias.enum';
 import { UserService } from '../user/user.service';
 import { UpdateAdminDto } from './dtos/update-admin.dto';
+import { CreateQEmployeeDto } from '../hr/dtos/create-employee.dto';
+import { HrService } from '../hr/hr.service';
 
 @Injectable()
 export class AdminService {
@@ -21,10 +23,15 @@ export class AdminService {
     private readonly adminRepository: Repository<Admin>,
     private readonly authService: AuthService,
     private readonly userService: UserService,
+    private readonly hrService: HrService,
   ) {}
 
   private queryBuilder(): SelectQueryBuilder<Admin> {
     return this.adminRepository.createQueryBuilder(TableAlias.ADMIN);
+  }
+
+  async createAdminEmployee(dto: CreateQEmployeeDto, user_id: number) {
+    return await this.hrService.addEmployee(dto, user_id);
   }
 
   async findAll(): Promise<Admin[]> {
