@@ -40,6 +40,7 @@ export class UserService {
     try {
       const user = await this.userRepository
         .createQueryBuilder('user')
+        .leftJoinAndSelect('user.role', 'role')
         .where('user.id = :id', { id })
         .getOne();
       if (!user) {

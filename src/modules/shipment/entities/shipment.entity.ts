@@ -15,6 +15,7 @@ import { NegotiationEnum } from '../enums/negotiation-status.enum';
 import { Package } from './package.entity';
 import { QuoteManager } from '@app/modules/quote-manager/entities/quote-manager.entity';
 import { ShipmentOrder } from './shipment-order.entity';
+import { ChatRoom } from '@app/modules/chat/entities/chat-room.entity';
 
 @Entity(TableAlias.SHIPMENT)
 export class Shipment {
@@ -30,6 +31,9 @@ export class Shipment {
   @ManyToOne(() => QuoteManager, (quote_manager) => quote_manager.shipments, {
     eager: false,
   })
+  @OneToOne(() => ChatRoom, (chatRoom) => chatRoom.shipment)
+  chat_room: ChatRoom;
+
   @JoinColumn({ name: 'quotation_manager_id' })
   quote_manager: QuoteManager;
 
