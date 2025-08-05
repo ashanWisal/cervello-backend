@@ -42,7 +42,7 @@ export class CreateChatMessagesTable1748445600002
         columnNames: ['sender_id'],
         referencedColumnNames: ['id'],
         referencedTableName: 'users',
-        onDelete: 'SET NULL',
+        onDelete: 'CASCADE',
       }),
     ]);
   }
