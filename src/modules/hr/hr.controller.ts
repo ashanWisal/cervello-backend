@@ -1,8 +1,5 @@
 import { GetUser } from '@app/shared/decorators/get-user.decorator';
-import {
-  AdminOnly,
-  HROnly,
-} from '@app/shared/decorators/user-access.decorators';
+import { AdminOnly } from '@app/shared/decorators/user-access.decorators';
 import {
   Body,
   Controller,
@@ -12,6 +9,7 @@ import {
   Post,
   Put,
   Query,
+  Patch,
 } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { User } from '../user/entities/user.entity';
@@ -25,10 +23,26 @@ ApiTags('hrs');
 @Controller('hrs')
 export class HrController {
   constructor(private readonly hrService: HrService) {}
+
   @Post('add-employees')
-  @HROnly()
   async addEmployee(@Body() dto: CreateQEmployeeDto, @GetUser() { id }: User) {
     return await this.hrService.addEmployee(dto, id);
+  }
+
+  @Get('get-allEmployees')
+  async getAllEmployees(@GetUser() user: User) {
+    return await this.hrService.getAllEmployee(user);
+  }
+
+  @Get('get-inactive-employees')
+  async getInactiveEmployees(@GetUser() user: User) {
+    return await this.hrService.getInactiveEmployees(user);
+  }
+
+  @Patch('update-employee/:id')
+  async updateEmployee(@Param('id') id: any, @Body() dto: any) {
+    const completeUpdate = await this.hrService.updateEmployee(+id, dto);
+    return completeUpdate;
   }
 
   @Post()
@@ -56,6 +70,11 @@ export class HrController {
     @Body() updateHrDto: UpdateHrDto,
   ): Promise<HrEntity> {
     return this.hrService.update(+id, updateHrDto);
+  }
+
+  @Patch('terminate-employee/:id')
+  async terminateEmployee(@Param('id') id: string) {
+    return this.hrService.deactivateEmployee(+id);
   }
 
   @Delete(':id')

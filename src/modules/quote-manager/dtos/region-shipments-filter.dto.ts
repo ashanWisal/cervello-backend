@@ -13,4 +13,8 @@ export class RegionFilterShipmentDto {
   @IsOptional()
   @IsNumber()
   shipment_type_id?: number;
+
+  @IsOptional()
+  @IsNumber()
+  created_by?: number;
 }

@@ -17,6 +17,8 @@ import { CreateQEmployeeDto } from './dtos/create-employee.dto';
 import { CreateHrDto } from './dtos/create-hr.dto';
 import { UpdateHrDto } from './dtos/updare-hr.dto';
 import { HrEntity } from './entities/hr.entity';
+import { FindAllDispatcherFilterDto } from '../dispatcher/dtos/find-all-dispatcher-filter.dto';
+import { RegionFilterShipmentDto } from '../quote-manager/dtos/region-shipments-filter.dto';
 
 @Injectable()
 export class HrService {
@@ -71,6 +73,99 @@ export class HrService {
     }
   }
 
+  async getAllEmployee(user: User) {
+    try {
+      const filterDispatcher: FindAllDispatcherFilterDto = {
+        region_id: user?.region_id,
+        role: user?.role?.name as UserRoleEnum,
+      };
+
+      const dispatchers =
+        await this.dispatcherService.findAll(filterDispatcher);
+
+      const filterQuoteManager: RegionFilterShipmentDto = {
+        region_id: user?.region_id,
+        role: user?.role?.name as UserRoleEnum,
+      };
+
+      const quoteManagers =
+        await this.quoteManagerService.findAll(filterQuoteManager);
+
+      const hrEmployees = await this.findAll(user);
+
+      return {
+        dispatchers: dispatchers.filter((d) => d.user?.is_active !== false),
+        quoteManagers: quoteManagers.filter((q) => q.user?.is_active !== false),
+        hrEmployees: hrEmployees.filter((h) => h.user?.is_active !== false),
+      };
+    } catch (error) {
+      throw new InternalServerErrorException(
+        'Failed to fetch all employees',
+        error.message,
+      );
+    }
+  }
+
+  async getInactiveEmployees(user: User) {
+    try {
+      const filterDispatcher: FindAllDispatcherFilterDto = {
+        region_id: user?.region_id,
+        role: user?.role?.name as UserRoleEnum,
+      };
+
+      const dispatchers =
+        await this.dispatcherService.findAll(filterDispatcher);
+
+      const filterQuoteManager: RegionFilterShipmentDto = {
+        region_id: user?.region_id,
+        role: user?.role?.name as UserRoleEnum,
+      };
+
+      const quoteManagers =
+        await this.quoteManagerService.findAll(filterQuoteManager);
+
+      const hrEmployees = await this.findAll(user);
+
+      return {
+        dispatchers: dispatchers.filter((d) => d.user?.is_active === false),
+        quoteManagers: quoteManagers.filter((q) => q.user?.is_active === false),
+        hrEmployees: hrEmployees.filter((h) => h.user?.is_active === false),
+      };
+    } catch (error) {
+      throw new InternalServerErrorException(
+        'Failed to fetch inactive employees',
+        error.message,
+      );
+    }
+  }
+
+  async updateEmployee(id: number, dto: CreateQEmployeeDto) {
+    const services = [
+      { service: this.dispatcherService, type: 'Dispatcher' },
+      { service: this.quoteManagerService, type: 'Quote Manager' },
+      { service: this, type: 'HR Employee' },
+    ];
+
+    for (const { service, type } of services) {
+      try {
+        // Try to find the employee
+        const employee = await service.findOne(id);
+        if (employee) {
+          // If found, update the employee
+          return await service.update(id, dto);
+        }
+      } catch (error) {
+        console.error(`Error updating ${type}:`, error.message);
+        continue;
+      }
+    }
+
+    // If no employee was found in any service
+    throw new NotFoundException(
+      `Employee with ID ${id} not found in any role table`,
+    );
+  }
+
   async create(dto: CreateHrDto, user_id: number): Promise<HrEntity> {
     if (!dto.user) {
       throw new BadRequestException('User data is required to create HR');
@@ -93,13 +188,34 @@ export class HrService {
     }
   }
 
-  async findAll(user: User): Promise<HrEntity[]> {
-    const query = this.queryBuilder().where(
-      `${TableAlias.QUOTE_MANAGER}.deleted_at IS NULL`,
-    );
+  async deactivateEmployee(id: number) {
+    return await this.userService.deactivateUser(id);
+  }
 
-    if (user.role.name === UserRoleEnum.ADMIN) {
-      query.andWhere(`${TableAlias.ADMIN}.created_by = :userId`, {
+  // async findAll(user: User): Promise<HrEntity[]> {
+  //   const query = this.queryBuilder().where(
+  //     `${TableAlias.}.deleted_at IS NULL`,
+  //   );
+
+  //   if (user.role.name === UserRoleEnum.ADMIN) {
+  //     query.andWhere(`${TableAlias.ADMIN}.created_by = :userId`, {
+  //       userId: user.id,
+  //     });
+  //   }
+
+  //   return await query.getMany();
+  // }
+
+  async findAll(user: User): Promise<HrEntity[]> {
+    const query = this.queryBuilder()
+      .leftJoinAndSelect(`${TableAlias.HR}.user`, 'user')
+      .where(`${TableAlias.HR}.deleted_at IS NULL`);
+
+    if (
+      user.role.name === UserRoleEnum.ADMIN ||
+      user.role.name === UserRoleEnum.HR
+    ) {
+      query.andWhere(`${TableAlias.HR}.created_by = :userId`, {
         userId: user.id,
       });
     }
@@ -115,6 +231,7 @@ export class HrService {
     return await query.getOne();
   }
   async update(id: number, dto: UpdateHrDto): Promise<HrEntity> {
+    let updatedValue;
     const hr = await this.queryBuilder()
       .leftJoinAndSelect(`${TableAlias.HR}.user`, 'user')
       .where(`${TableAlias.HR}.id = :id`, { id })
@@ -125,13 +242,13 @@ export class HrService {
     }
 
     if (dto.user) {
-      await this.userService.update(hr.user.id, dto.user);
+      updatedValue = await this.userService.update(hr.user.id, dto.user);
     }
 
     try {
       const updatedHr = Object.assign(hr, {
         ...dto,
-        user: hr.user,
+        user: updatedValue,
       });
 
       return await this.hrRepository.save(updatedHr);
