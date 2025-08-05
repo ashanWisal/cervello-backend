@@ -57,15 +57,8 @@ export class DriverController {
   ) {
     return this.driverServie.createOwnerOperatorDriver(user, body);
   }
-
   // When driver is being created from the portal inside
 
-  // @Post('create-truck')
-  // @CervelloPartners()
-  // @AdminAndManagerWithHr()
-  // async createTruck(@Body() body: CreateDriverDto) {
-  //   return this.driverServie.createDriver(body);
-  // }
   // @Post('create-truck')
   // @CervelloPartners()
   // @AdminAndManagerWithHr()
