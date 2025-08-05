@@ -10,10 +10,13 @@ import {
   ValidateIf,
   IsInt,
   IsBoolean,
+  ValidateNested,
 } from 'class-validator';
+
 import { Type } from 'class-transformer';
 import { CreateApplicantDto } from '@app/modules/job/dtos/create-applicant.dto';
 import { CreateJobApplicantDto } from '@app/modules/job/dtos/create-job-applicant.dto';
+import { CreateDriverDocumentMetaDto } from './create-driver-docment.dto';
 
 export class CreateDriverDto {
   @Type(() => CreateUserDto)
@@ -371,4 +374,9 @@ export class CreateDriverDto {
   @IsBoolean()
   @IsNotEmpty()
   can_handle_endorsement_automatic: boolean;
+
+  @IsOptional()
+  @ValidateNested({ each: true })
+  @Type(() => CreateDriverDocumentMetaDto)
+  documentsMeta?: string;
 }

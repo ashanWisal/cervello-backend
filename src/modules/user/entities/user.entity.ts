@@ -22,6 +22,7 @@ import { RegionEntity } from './region.entity';
 import { Admin } from '@app/modules/admin/entities/admin.entity';
 import { Driver } from '@app/modules/driver/entities/driver.entity';
 import { Applicant } from '@app/modules/job/entities/applicant.entity';
+import { DocumentEntity } from '@app/modules/document/entities/document.entity';
 
 @Entity(TableAlias.USER)
 export class User {
@@ -126,4 +127,7 @@ export class User {
 
   @OneToMany(() => Driver, (driver) => driver.created_by_user)
   drivers: Driver[];
+
+  @OneToMany(() => DocumentEntity, (document) => document.user)
+  documents: DocumentEntity[];
 }

@@ -79,6 +79,35 @@ export class DocumentService {
     return document;
   }
 
+  async uploadAndSaveDocuments(
+    files: Express.Multer.File[],
+    metaRaw: string,
+    user: User,
+    documentableId: number,
+    documentableType: string,
+  ): Promise<void> {
+    const documentsMeta = metaRaw ? JSON.parse(metaRaw) : [];
+
+    for (let i = 0; i < files.length; i++) {
+      const file = files[i];
+      const meta = documentsMeta[i];
+
+      const s3Path = await this.s3Service.uploadFile(file);
+
+      const document = this.documentRepository.create({
+        type: meta?.type,
+        name: meta?.name || file.originalname,
+        description: meta?.description,
+        user,
+        documentable_id: documentableId,
+        documentable_type: documentableType,
+        path: s3Path,
+      });
+
+      await this.documentRepository.save(document);
+    }
+  }
+
   async upsert(
     user_id: number,
     documentable: Documentable,

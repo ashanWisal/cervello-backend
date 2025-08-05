@@ -32,6 +32,25 @@ export class S3Service {
     return path;
   }
 
+  async uploadFile(
+    file: Express.Multer.File,
+    folder = 'documents',
+  ): Promise<string> {
+    const fileExtension = file.originalname.split('.').pop();
+    const key = `${folder}/${uuid()}.${fileExtension}`;
+
+    const command = new PutObjectCommand({
+      Bucket: this.bucketName,
+      Key: key,
+      Body: file.buffer,
+      ContentType: file.mimetype,
+      ACL: 'private',
+    });
+
+    await this.s3Client.send(command);
+    return key;
+  }
+
   async uploadBase64File(
     base64File: string,
     mimeType: string,

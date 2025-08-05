@@ -20,6 +20,7 @@ import { Driver } from './entities/driver.entity';
 import { DriverAvailabiityEnum } from './Enums/driver-availability';
 import { DriverEntityTypeEnum } from './Enums/driver-entity-type.enum';
 import { DriverTypeEnum } from './Enums/driver-type.enum';
+import { DocumentService } from '../document/services/document.service';
 
 @Injectable()
 export class DriverService {
@@ -30,6 +31,7 @@ export class DriverService {
     private readonly applicantService: ApplicantService,
     private readonly jobApplicantService: JobApplicantService,
     private readonly orderService: ShipmentOrderService,
+    private readonly documentService: DocumentService,
   ) {}
 
   private queryBuilder(): SelectQueryBuilder<Driver> {
@@ -150,13 +152,17 @@ export class DriverService {
     }
   }
 
-  async createDriver(data: CreateDriverDto): Promise<Driver> {
+  async createDriver(
+    data: CreateDriverDto,
+    files: Express.Multer.File[],
+  ): Promise<Driver> {
     if (!data.user) {
       throw new BadRequestException('User data is required to create Driver');
     }
 
     let createdUser;
     let createdApplicant;
+    let createdDriver: Driver;
 
     if (!data.applicant) {
       throw new BadRequestException(
@@ -194,12 +200,24 @@ export class DriverService {
         ...data,
         user: createdUser,
       });
-      return await this.driverRepository.save(driver);
+      createdDriver = await this.driverRepository.save(driver);
     } catch (error) {
       throw new InternalServerErrorException(
         'Failed to create Driver',
         error.message,
       );
     }
+
+    if (files?.length) {
+      await this.documentService.uploadAndSaveDocuments(
+        files,
+        data.documentsMeta,
+        createdUser,
+        createdDriver.id,
+        'Driver',
+      );
+    }
+
+    return createdDriver;
   }
 }

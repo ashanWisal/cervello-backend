@@ -11,6 +11,7 @@ import { Applicant } from '../job/entities/applicant.entity';
 import { JobApplicant } from '../job/entities/job-applicant.entity';
 import { JobModule } from '../job/job.module';
 import { ShipmentModule } from '../shipment/shipment.module';
+import { DocumentModule } from '../document/document.module';
 
 @Module({
   imports: [
@@ -19,6 +20,7 @@ import { ShipmentModule } from '../shipment/shipment.module';
     AuthModule,
     JobModule,
     ShipmentModule,
+    DocumentModule,
   ],
   providers: [DriverService, ApplicantService, JobApplicantService],
   controllers: [DriverController],

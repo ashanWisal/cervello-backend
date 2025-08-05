@@ -14,6 +14,7 @@ import {
   Post,
   Put,
   Query,
+  UploadedFiles,
 } from '@nestjs/common';
 import { DriverService } from './driver.service';
 import { AcceptRejectInviteDto } from './dtos/accept-reject-invite.dto';
@@ -42,16 +43,19 @@ export class DriverController {
   @Post('add-driver')
   @CervelloPartners()
   @AdminAndManagerWithHr()
-  async addDriver(@Body() body: CreateDriverDto) {
-    return this.driverServie.createDriver(body);
+  async addDriver(
+    @Body() body: CreateDriverDto,
+    @UploadedFiles() files: Express.Multer.File[],
+  ) {
+    return this.driverServie.createDriver(body, files);
   }
 
-  @Post('create-truck')
-  @CervelloPartners()
-  @AdminAndManagerWithHr()
-  async createTruck(@Body() body: CreateDriverDto) {
-    return this.driverServie.createDriver(body);
-  }
+  // @Post('create-truck')
+  // @CervelloPartners()
+  // @AdminAndManagerWithHr()
+  // async createTruck(@Body() body: CreateDriverDto) {
+  //   return this.driverServie.createDriver(body);
+  // }
 
   @Patch('accept-reject-invite/:shipment_order_id')
   @CervelloPartners()
