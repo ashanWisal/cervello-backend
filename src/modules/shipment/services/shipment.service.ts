@@ -150,6 +150,8 @@ export class ShipmentService {
         `${TableAlias.SHIPMENT}.shipment_order`,
         'shipment_order',
       )
+      .leftJoinAndSelect(`${TableAlias.SHIPMENT}.customer`, 'customer')
+      .leftJoinAndSelect(`customer.user`, 'user')
       .where(`${TableAlias.SHIPMENT}.id = :id`, { id });
 
     const shipment = await query.getOne();

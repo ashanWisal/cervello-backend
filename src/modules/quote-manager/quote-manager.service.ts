@@ -72,12 +72,8 @@ export class QuoteManagerService {
   ): Promise<Shipment> {
     const userId = loggedInUser?.id;
 
-    if (!userId) {
-      throw new BadRequestException('Logged in user is required');
-    }
-
     const quoteManager = await this.quoteManagerRepository.findOne({
-      where: { user: { id: userId } },
+      where: { user: { id: Number(userId) } },
       relations: ['user'],
     });
 
@@ -90,7 +86,7 @@ export class QuoteManagerService {
     return await this.shipmentService.updateQuoteDetails(
       shipmentId,
       quote_amount,
-      quoteManager.id,
+      loggedInUser?.id,
     );
   }
 

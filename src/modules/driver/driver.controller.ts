@@ -1,3 +1,4 @@
+import { GetUser } from '@app/shared/decorators/get-user.decorator';
 import {
   AdminAndManager,
   AdminAndManagerWithHr,
@@ -15,14 +16,12 @@ import {
   Put,
   Query,
 } from '@nestjs/common';
+import { User } from '../user/entities/user.entity';
 import { DriverService } from './driver.service';
 import { AcceptRejectInviteDto } from './dtos/accept-reject-invite.dto';
 import { CreateDriverDto } from './dtos/create.driver.dto';
 import { FindAllDriverFilterDto } from './dtos/find.driver.filter.dto';
 import { OrderAssignedFilters } from './dtos/order-assigned.dto';
-import { CreateOwnerOperatorDriverDto } from './dtos/owner-operator-driver.dto';
-import { GetUser } from '@app/shared/decorators/get-user.decorator';
-import { User } from '../user/entities/user.entity';
 
 @Controller('drivers')
 export class DriverController {
@@ -31,10 +30,7 @@ export class DriverController {
   // Only for drivers who will register themseleves from outside of the portal
   @Post()
   @DriverOnly()
-  async create(
-    @GetUser() user: User,
-    @Body() body: CreateOwnerOperatorDriverDto,
-  ) {
+  async create(@GetUser() user: User, @Body() body: CreateDriverDto) {
     return this.driverServie.createOwnerOperatorDriver(user, body);
   }
 
