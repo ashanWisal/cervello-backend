@@ -13,9 +13,9 @@ import { Server, Socket } from 'socket.io';
 import { ChatService } from './chat.service';
 import { WsAuthGuard } from './gaurds/ws.gaurds';
 
-@WebSocketGateway(5007, {
+@WebSocketGateway({
   cors: true,
-  namespace: '/chat',
+  namespace: '/chat_space',
   path: '/socket.io',
   transports: ['websocket'],
 })
@@ -44,6 +44,9 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
       client.data.user = payload;
       client.data.userId = payload.id;
       client.join(`${client.data.userId}`);
+      console.log(
+        `User connected: ${client.data.userId} (${client.data.user.full_name || 'Unknown User'})`,
+      );
     } catch (error) {
       console.error('Connection authentication failed:', error.message);
       client.emit('error', { message: 'Authentication failed' });

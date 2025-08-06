@@ -30,7 +30,7 @@ export class Dispatcher {
   @JoinColumn({ name: 'user_id' })
   user: User;
 
-  @Column({ type: 'int', nullable: false })
+  @Column({ type: 'int', nullable: false, default: 1 })
   created_by: number;
 
   @ManyToOne(() => User, (user) => user.created_dispatchers, {

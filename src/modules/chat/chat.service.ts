@@ -79,6 +79,7 @@ export class ChatService {
     // await this.participantRepo.save(participants);
 
     for (const id of participantIds) {
+      const userDetails = await this.userService.findOne(id);
       const exists = await this.participantRepo.findOne({
         where: { chat_room: savedRoom, user_id: id },
       });
@@ -86,8 +87,8 @@ export class ChatService {
         await this.participantRepo.save(
           this.participantRepo.create({
             chat_room: savedRoom,
-            user_id: id,
-            // role: ...
+            user: userDetails,
+            role: userDetails.role.name as UserRoleEnum,
           }),
         );
       }

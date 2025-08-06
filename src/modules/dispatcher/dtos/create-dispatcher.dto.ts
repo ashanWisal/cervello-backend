@@ -41,11 +41,13 @@ export class CreateDispatcherDto {
   })
   highest_education: string;
 
-  @IsOptional()
+  @IsNotEmpty()
+  @IsInt()
   @ApiProperty({
-    description: 'The date of birth of the dispatcher',
+    description: 'The ID of the user who created the dispatcher',
+    example: 1,
   })
-  created_by?: number;
+  created_by: number;
 
   @IsNotEmpty()
   @IsBoolean()

@@ -8,7 +8,6 @@ import {
   IsEnum,
   IsInt,
   IsNotEmpty,
-  IsNumber,
   IsOptional,
   IsString,
 } from 'class-validator';
@@ -31,13 +30,13 @@ export class CreateQEmployeeDto {
   })
   user_id?: number;
 
-  @IsOptional()
-  @IsNumber()
+  @IsNotEmpty()
+  @IsInt()
   @ApiProperty({
-    description: 'The unique identifier for the created by user',
-    required: false,
+    description: 'The ID of the user who created the dispatcher',
+    example: 1,
   })
-  created_by?: number;
+  created_by: number;
 
   @IsNotEmpty()
   @IsDateString()
