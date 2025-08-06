@@ -13,4 +13,8 @@ export class FindAllDispatcherFilterDto {
   @IsOptional()
   @IsEnum(UserRoleEnum)
   role?: UserRoleEnum;
+
+  @IsOptional()
+  @IsNumber()
+  created_by?: number;
 }

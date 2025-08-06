@@ -129,6 +129,7 @@ export class QuoteManagerService {
   }
 
   async update(id: number, dto: UpdateQuoteManagerDto): Promise<QuoteManager> {
+    let updatedQuoteManagerUser;
     const quoteManager = await this.queryBuilder()
       .leftJoinAndSelect(`${TableAlias.QUOTE_MANAGER}.user`, 'user')
       .where(`${TableAlias.QUOTE_MANAGER}.id = :id`, { id })
@@ -139,13 +140,16 @@ export class QuoteManagerService {
     }
 
     if (dto.user) {
-      await this.userService.update(quoteManager.user.id, dto.user);
+      updatedQuoteManagerUser = await this.userService.update(
+        quoteManager.user.id,
+        dto.user,
+      );
     }
 
     try {
       const updatedQuoteManager = Object.assign(quoteManager, {
         ...dto,
-        user: quoteManager.user,
+        user: updatedQuoteManagerUser,
       });
 
       return await this.quoteManagerRepository.save(updatedQuoteManager);

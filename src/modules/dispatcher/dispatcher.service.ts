@@ -84,6 +84,7 @@ export class DispatcherService {
   }
 
   async update(id: number, dto: UpdateDispatcherDto): Promise<Dispatcher> {
+    let updatedDispatcherUser;
     const dispatcher = await this.queryBuilder()
       .leftJoinAndSelect(`${TableAlias.DISPATCHER}.user`, 'user')
       .where(`${TableAlias.DISPATCHER}.id = :id`, { id })
@@ -94,13 +95,16 @@ export class DispatcherService {
     }
 
     if (dto.user) {
-      await this.userService.update(dispatcher.user.id, dto.user);
+      updatedDispatcherUser = await this.userService.update(
+        dispatcher.user.id,
+        dto.user,
+      );
     }
 
     try {
       const updatedDispatcher = Object.assign(dispatcher, {
         ...dto,
-        user: dispatcher.user,
+        user: updatedDispatcherUser,
       });
 
       return await this.dispatcherRepository.save(updatedDispatcher);

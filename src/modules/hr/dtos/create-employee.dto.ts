@@ -43,7 +43,7 @@ export class CreateQEmployeeDto {
   @ApiProperty({ description: 'Date of joining', example: '2023-10-01' })
   date_of_joining: string;
 
-  @IsNotEmpty()
+  @IsOptional()
   @IsEnum(UserRoleEnum)
   @ApiProperty({
     description: 'The date of birth of the employee',
@@ -65,5 +65,5 @@ export class CreateQEmployeeDto {
     description: 'Indicates if the user has refused or failed a drug test',
     example: false,
   })
-  is_refused_or_failed_drug_test: boolean;
+  is_refused_or_failed_drug_test: boolean = false;
 }
