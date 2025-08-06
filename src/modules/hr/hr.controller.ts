@@ -16,6 +16,7 @@ import { User } from '../user/entities/user.entity';
 import { CreateQEmployeeDto } from './dtos/create-employee.dto';
 import { CreateHrDto } from './dtos/create-hr.dto';
 import { UpdateHrDto } from './dtos/updare-hr.dto';
+import { GetEmployeesQueryDto } from './dtos/get-employees.dto';
 import { HrEntity } from './entities/hr.entity';
 import { HrService } from './hr.service';
 
@@ -29,17 +30,15 @@ export class HrController {
     return await this.hrService.addEmployee(dto, id);
   }
 
-  @Get('get-allEmployees')
-  async getAllEmployees(@GetUser() user: User) {
-    return await this.hrService.getAllEmployee(user);
+  @Get('get-employees')
+  async getEmployees(
+    @GetUser() user: User,
+    @Query() query: GetEmployeesQueryDto,
+  ) {
+    return await this.hrService.getEmployees(user, query);
   }
 
-  @Get('get-inactive-employees')
-  async getInactiveEmployees(@GetUser() user: User) {
-    return await this.hrService.getInactiveEmployees(user);
-  }
-
-  @Patch('update-employee/:id')
+  @Put('update-employee/:id')
   async updateEmployee(@Param('id') id: any, @Body() dto: any) {
     const completeUpdate = await this.hrService.updateEmployee(+id, dto);
     return completeUpdate;

@@ -19,6 +19,7 @@ import { UpdateHrDto } from './dtos/updare-hr.dto';
 import { HrEntity } from './entities/hr.entity';
 import { FindAllDispatcherFilterDto } from '../dispatcher/dtos/find-all-dispatcher-filter.dto';
 import { RegionFilterShipmentDto } from '../quote-manager/dtos/region-shipments-filter.dto';
+import { GetEmployeesQueryDto } from './dtos/get-employees.dto';
 
 @Injectable()
 export class HrService {
@@ -73,7 +74,7 @@ export class HrService {
     }
   }
 
-  async getAllEmployee(user: User) {
+  async getEmployees(user: User, query: GetEmployeesQueryDto) {
     try {
       const filterDispatcher: FindAllDispatcherFilterDto = {
         region_id: user?.region_id,
@@ -93,47 +94,20 @@ export class HrService {
 
       const hrEmployees = await this.findAll(user);
 
+      const filterFn = (isActive: boolean) => {
+        if (query.status === 'active') return isActive === true;
+        if (query.status === 'inactive') return isActive === false;
+        return true;
+      };
+
       return {
-        dispatchers: dispatchers.filter((d) => d.user?.is_active !== false),
-        quoteManagers: quoteManagers.filter((q) => q.user?.is_active !== false),
-        hrEmployees: hrEmployees.filter((h) => h.user?.is_active !== false),
+        dispatchers: dispatchers.filter((d) => filterFn(d.user?.is_active)),
+        quoteManagers: quoteManagers.filter((q) => filterFn(q.user?.is_active)),
+        hrEmployees: hrEmployees.filter((h) => filterFn(h.user?.is_active)),
       };
     } catch (error) {
       throw new InternalServerErrorException(
-        'Failed to fetch all employees',
-        error.message,
-      );
-    }
-  }
-
-  async getInactiveEmployees(user: User) {
-    try {
-      const filterDispatcher: FindAllDispatcherFilterDto = {
-        region_id: user?.region_id,
-        role: user?.role?.name as UserRoleEnum,
-      };
-
-      const dispatchers =
-        await this.dispatcherService.findAll(filterDispatcher);
-
-      const filterQuoteManager: RegionFilterShipmentDto = {
-        region_id: user?.region_id,
-        role: user?.role?.name as UserRoleEnum,
-      };
-
-      const quoteManagers =
-        await this.quoteManagerService.findAll(filterQuoteManager);
-
-      const hrEmployees = await this.findAll(user);
-
-      return {
-        dispatchers: dispatchers.filter((d) => d.user?.is_active === false),
-        quoteManagers: quoteManagers.filter((q) => q.user?.is_active === false),
-        hrEmployees: hrEmployees.filter((h) => h.user?.is_active === false),
-      };
-    } catch (error) {
-      throw new InternalServerErrorException(
-        'Failed to fetch inactive employees',
+        'Failed to fetch employees',
         error.message,
       );
     }
@@ -141,9 +115,9 @@ export class HrService {
 
   async updateEmployee(id: number, dto: CreateQEmployeeDto) {
     const services = [
-      { service: this.dispatcherService, type: 'Dispatcher' },
-      { service: this.quoteManagerService, type: 'Quote Manager' },
-      { service: this, type: 'HR Employee' },
+      { service: this.dispatcherService, type: UserRoleEnum.DISPATCHER },
+      { service: this.quoteManagerService, type: UserRoleEnum.QUOTE_MANAGER },
+      { service: this, type: UserRoleEnum.HR },
     ];
 
     for (const { service, type } of services) {
