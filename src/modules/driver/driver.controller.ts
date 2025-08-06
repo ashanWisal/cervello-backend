@@ -4,6 +4,7 @@ import {
   AdminAndManagerWithHr,
   CervelloPartners,
   DriverOnly,
+  Public,
 } from '@app/shared/decorators/user-access.decorators';
 import {
   Body,
@@ -22,24 +23,27 @@ import { AcceptRejectInviteDto } from './dtos/accept-reject-invite.dto';
 import { CreateDriverDto } from './dtos/create.driver.dto';
 import { FindAllDriverFilterDto } from './dtos/find.driver.filter.dto';
 import { OrderAssignedFilters } from './dtos/order-assigned.dto';
+import { CreateOwnerOperatorDriverDto } from './dtos/owner-operator-driver.dto';
 
 @Controller('drivers')
 export class DriverController {
   constructor(private readonly driverServie: DriverService) {}
 
   // Only for drivers who will register themseleves from outside of the portal
-  @Post()
-  @DriverOnly()
-  async create(@GetUser() user: User, @Body() body: CreateDriverDto) {
-    return this.driverServie.createOwnerOperatorDriver(user, body);
+  @Post('add-driver')
+  @Public()
+  async addDriver(@Body() body: CreateDriverDto) {
+    return this.driverServie.createDriver(body);
   }
 
   // When driver is being created from the portal inside
-  @Post('add-driver')
-  @CervelloPartners()
-  @AdminAndManagerWithHr()
-  async addDriver(@Body() body: CreateDriverDto) {
-    return this.driverServie.createDriver(body);
+  @Post()
+  @DriverOnly()
+  async create(
+    @GetUser() user: User,
+    @Body() body: CreateOwnerOperatorDriverDto,
+  ) {
+    return this.driverServie.createOwnerOperatorDriver(user, body);
   }
 
   @Post('create-truck')
