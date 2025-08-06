@@ -103,9 +103,9 @@ async function bootstrap() {
   // );
   app.useGlobalInterceptors(new LoggingInterceptor());
 
-  await app.listen(configService.get<string>('PORT') ?? 4040);
+  await app.listen(configService.get<string>('PORT'));
   console.log(
-    `[Nest] Application is running on: http://localhost:${configService.get<number>('PORT') ?? 4040}`,
+    `[Nest] Application is running on: http://localhost:${configService.get<number>('PORT')}`,
   );
 }
 bootstrap();
