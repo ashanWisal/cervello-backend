@@ -1,14 +1,27 @@
-import { IsNotEmpty, IsOptional, IsString } from 'class-validator';
+import { ApiProperty } from '@nestjs/swagger';
+import { IsOptional, IsString } from 'class-validator';
 
 export class CreateDriverDocumentMetaDto {
-  @IsNotEmpty()
+  @ApiProperty({
+    description: 'Document type',
+    required: false,
+  })
+  @IsOptional()
   @IsString()
-  type: string;
+  type?: string;
 
+  @ApiProperty({
+    description: 'Document name',
+    required: false,
+  })
   @IsOptional()
   @IsString()
   name?: string;
 
+  @ApiProperty({
+    description: 'Document description',
+    required: false,
+  })
   @IsOptional()
   @IsString()
   description?: string;

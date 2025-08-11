@@ -27,4 +27,7 @@ export enum TableAlias {
   JOB_APPLICANTS = 'job_applicants',
   APPLICANT = 'applicants',
   OTP = 'otps',
+  CHAT_ROOM = 'chat_rooms',
+  CHAT_ROOM_PARTICIPANT = 'chat_room_participants',
+  CHAT_MESSAGE = 'chat_messages',
 }

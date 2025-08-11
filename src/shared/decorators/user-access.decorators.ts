@@ -10,7 +10,7 @@ export const SuperAdminOnly = () => RequireRoles(UserRoleEnum.SUPER_ADMIN);
 export const AdminOnly = () =>
   RequireRoles(UserRoleEnum.SUPER_ADMIN, UserRoleEnum.ADMIN);
 export const CustomerOnly = () => RequireRoles(UserRoleEnum.CUSTOMER);
-export const DriverOnly = () => RequireRoles(UserRoleEnum.DRIVER);
+export const DriverOnly = () => RequireRoles(UserRoleEnum.W2);
 export const DispatcherOnly = () => RequireRoles(UserRoleEnum.DISPATCHER);
 export const QuoteManagerOnly = () => RequireRoles(UserRoleEnum.QUOTE_MANAGER);
 export const HROnly = () => RequireRoles(UserRoleEnum.HR);
@@ -31,7 +31,7 @@ export const AdminAndManagerWithHr = () =>
   );
 
 export const CervelloPartners = () =>
-  RequireRoles(UserRoleEnum.OWNER_OPERATOR, UserRoleEnum.LEASE_ON);
+  RequireRoles(UserRoleEnum.OWNER_OPERATOR, UserRoleEnum.LEASE_OWN);
 
 export const OperationalRoles = () =>
   RequireRoles(

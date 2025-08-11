@@ -14,6 +14,7 @@ import { v4 as uuid } from 'uuid';
 export class S3Service {
   private readonly bucketName: string;
   private readonly signedUrlExpireSeconds: number;
+  private readonly s3BaseUrl: string;
 
   constructor(
     private readonly s3Client: S3Client,
@@ -22,6 +23,10 @@ export class S3Service {
     this.bucketName = this.configService.get<string>('AWS_BUCKET_NAME')!;
     this.signedUrlExpireSeconds =
       this.configService.get<number>('AWS_SIGNED_URL_EXPIRES_IN') ?? 600;
+    // Read S3 base URL from environment variable
+    this.s3BaseUrl =
+      this.configService.get<string>('AWS_S3_BASE_URL') ||
+      'https://cervello-test.s3.us-west-1.amazonaws.com';
   }
 
   fixPath(path: string): string {
@@ -48,7 +53,8 @@ export class S3Service {
     });
 
     await this.s3Client.send(command);
-    return key;
+    // Return the full URL instead of just the key
+    return this.getFullUrl(key);
   }
 
   async uploadBase64File(
@@ -64,13 +70,14 @@ export class S3Service {
     const command = new PutObjectCommand({
       Bucket: this.bucketName,
       Key: key,
+      ACL: 'private',
       Body: buffer,
       ContentType: mimeType,
-      ACL: 'private',
     });
 
     await this.s3Client.send(command);
-    return key;
+    // Return the full URL instead of just the key
+    return this.getFullUrl(key);
   }
 
   async getSignedUrl(key: string): Promise<string> {
@@ -105,5 +112,9 @@ export class S3Service {
 
     const response = await this.s3Client.send(command);
     return response.Body as Readable;
+  }
+
+  getFullUrl(key: string): string {
+    return `${this.s3BaseUrl}/${key}`;
   }
 }

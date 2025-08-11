@@ -23,6 +23,7 @@ import { Admin } from '@app/modules/admin/entities/admin.entity';
 import { Driver } from '@app/modules/driver/entities/driver.entity';
 import { Applicant } from '@app/modules/job/entities/applicant.entity';
 import { DocumentEntity } from '@app/modules/document/entities/document.entity';
+import { LicenseEntity } from './license.entity';
 
 @Entity(TableAlias.USER)
 export class User {
@@ -101,6 +102,15 @@ export class User {
   @OneToOne(() => Dispatcher, (dispatcher) => dispatcher.user)
   dispatcher: Dispatcher;
 
+  @OneToMany(() => Dispatcher, (dispatcher) => dispatcher.created_by_user)
+  created_dispatchers: Dispatcher[];
+
+  @OneToMany(
+    () => QuoteManager,
+    (quote_manager) => quote_manager.created_by_user,
+  )
+  created_quote_managers: QuoteManager[];
+
   @OneToOne(() => Applicant, (applicant) => applicant.user)
   applicant: Applicant;
 
@@ -130,4 +140,7 @@ export class User {
 
   @OneToMany(() => DocumentEntity, (document) => document.user)
   documents: DocumentEntity[];
+
+  @OneToMany(() => LicenseEntity, (license) => license.user)
+  licenses: LicenseEntity[];
 }

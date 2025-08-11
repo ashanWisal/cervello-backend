@@ -89,7 +89,7 @@ export class TruckService {
 
     if (user) {
       if (
-        user.role.toString() !== UserRoleEnum.LEASE_ON &&
+        user.role.toString() !== UserRoleEnum.LEASE_OWN &&
         user.role.toString() !== UserRoleEnum.OWNER_OPERATOR
       ) {
         qb.andWhere(`created_by_user.role NOT IN (:...roles)`, {

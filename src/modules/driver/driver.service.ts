@@ -21,6 +21,11 @@ import { DriverAvailabiityEnum } from './Enums/driver-availability';
 import { DriverEntityTypeEnum } from './Enums/driver-entity-type.enum';
 import { DriverTypeEnum } from './Enums/driver-type.enum';
 import { DocumentService } from '../document/services/document.service';
+// import { DriverMapperHelper } from './helpers/driver-mapper.helper';
+// import { DocumentMetadataHelper } from './helpers/document-metadata.helper';
+import { LicenseService } from '../user/services/license.service';
+import { DocumentMetadataHelper } from '@app/shared/helpers/document-metadata.helper';
+import { DriverMapperHelper } from '@app/shared/helpers/driver-mapper.helper';
 
 @Injectable()
 export class DriverService {
@@ -32,6 +37,7 @@ export class DriverService {
     private readonly jobApplicantService: JobApplicantService,
     private readonly orderService: ShipmentOrderService,
     private readonly documentService: DocumentService,
+    private readonly licenseService: LicenseService,
   ) {}
 
   private queryBuilder(): SelectQueryBuilder<Driver> {
@@ -161,33 +167,33 @@ export class DriverService {
     }
 
     let createdUser;
-    let createdApplicant;
+    // let createdApplicant;
     let createdDriver: Driver;
 
-    if (!data.applicant) {
-      throw new BadRequestException(
-        'Applicant data is required to create Driver',
-      );
-    }
+    // if (!data.applicant) {
+    //   throw new BadRequestException(
+    //     'Applicant data is required to create Driver',
+    //   );
+    // }
 
-    if (!data.job_applicant) {
-      throw new BadRequestException(
-        'Job Applicant data is required to create Driver',
-      );
-    }
+    // if (!data.job_applicant) {
+    //   throw new BadRequestException(
+    //     'Job Applicant data is required to create Driver',
+    //   );
+    // }
 
     try {
       createdUser = await this.authService.register(data.user);
-      createdApplicant = await this.applicantService.createApplicant({
-        ...data.applicant,
-        user_id: createdUser.id,
-      });
-      const jobId = data.job_applicant?.job_id;
-      await this.jobApplicantService.createJobApplicant({
-        ...data.job_applicant,
-        applicant_id: createdApplicant.id,
-        job_id: jobId,
-      });
+      // createdApplicant = await this.applicantService.createApplicant({
+      //   ...data.applicant,
+      //   user_id: createdUser.id,
+      // });
+      // const jobId = data.job_applicant?.job_id;
+      // await this.jobApplicantService.createJobApplicant({
+      //   ...data.job_applicant,
+      //   applicant_id: createdApplicant.id,
+      //   job_id: jobId,
+      // });
     } catch (error) {
       throw new InternalServerErrorException(
         'Failed to create User',
@@ -196,8 +202,12 @@ export class DriverService {
     }
 
     try {
+      // Use helper to filter and map data
+      const driverData = DriverMapperHelper.filterFileFields(data);
+      const driverEntityData = DriverMapperHelper.mapToDriverEntity(driverData);
+
       const driver = this.driverRepository.create({
-        ...data,
+        ...driverEntityData,
         user: createdUser,
       });
       createdDriver = await this.driverRepository.save(driver);
@@ -208,16 +218,161 @@ export class DriverService {
       );
     }
 
+    // Handle file uploads if files are provided
     if (files?.length) {
-      await this.documentService.uploadAndSaveDocuments(
-        files,
-        data.documentsMeta,
-        createdUser,
-        createdDriver.id,
-        'Driver',
+      try {
+        // Use helper to create document metadata
+        const documentsMeta = DocumentMetadataHelper.createDocumentMetadata(
+          data.driver_type,
+          files,
+        );
+
+        await this.documentService.uploadAndSaveDocuments(
+          files,
+          JSON.stringify(documentsMeta),
+          createdUser,
+          createdDriver.id,
+          'Driver',
+        );
+      } catch (error) {
+        console.error('Failed to upload documents:', error);
+        // Don't fail the entire driver creation if document upload fails
+      }
+    }
+
+    // Handle license creation if license data is provided
+    if (
+      data.license_number ||
+      data.license_expiry_date ||
+      data.license_country ||
+      data.license_state ||
+      data.cdl_class_type ||
+      data.cdl_experiense
+    ) {
+      try {
+        await this.licenseService.createLicense(
+          {
+            user_role: 'driver' as any, // Using driver role from enum
+            license_type: 'CDL',
+            license_country: data.license_country,
+            license_state: data.license_state,
+            license_number: data.license_number,
+            cdl_class_type: data.cdl_class_type,
+            cdl_experiense: data.cdl_experiense,
+            license_expiry_date: data.license_expiry_date,
+            license_front_image: '',
+            license_back_image: '',
+          },
+          createdUser,
+        );
+      } catch (error) {
+        console.error('Failed to create license:', error);
+        // Don't fail the entire driver creation if license creation fails
+      }
+    }
+
+    // Return driver with user, documents, and licenses (excluding password)
+    const finalDriver = await this.driverRepository
+      .createQueryBuilder('driver')
+      .leftJoinAndSelect('driver.user', 'user')
+      .leftJoinAndSelect('user.documents', 'documents')
+      .leftJoinAndSelect('user.licenses', 'licenses')
+      .select([
+        'driver.id',
+        'driver.driver_type',
+        'driver.availability_status',
+        'driver.is_partner',
+        'driver.having_sayrate_business',
+        'driver.dot_number',
+        'driver.mc_number',
+        'driver.entity_type',
+        'driver.ddb_number',
+        'driver.mc_authority_number',
+        'driver.scae',
+        'driver.fedral_id',
+        'driver.surety_company',
+        'driver.police_number',
+        'driver.emergency_contact_number',
+        'driver.emergency_contact_relation',
+        'driver.highest_level_of_education',
+        'driver.type_of_max_motor_vehicle_recond',
+        'driver.no_of_years_max_motor_vehicle_recond',
+        'driver.is_released_or_failed_drug_test',
+        'driver.is_partner_with_cervello',
+        'driver.is_approved',
+        'driver.is_company_employee',
+        'driver.is_active',
+        'driver.is_able_to_Work_in_USA',
+        'driver.is_able_to_Work_abroad',
+        'driver.can_handle_endorsement_hazardous_material',
+        'driver.can_handle_endorsement_tank_vehicles',
+        'driver.can_handle_endorsement_passengers_vehicle',
+        'driver.can_handle_endorsement_school_bus',
+        'driver.can_handle_endorsement_double_type_trailers',
+        'driver.can_handle_endorsement_tank_and_hazardous',
+        'driver.can_handle_endorsement_mammal',
+        'driver.can_handle_endorsement_automatic',
+        'driver.created_at',
+        'driver.updated_at',
+        'driver.deleted_at',
+      ])
+      .addSelect([
+        'user.id',
+        'user.email',
+        'user.security_level',
+        'user.is_active',
+        'user.job_title',
+        'user.role_id',
+        'user.region_id',
+        'user.phone',
+        'user.full_name',
+        'user.date_of_birth',
+        'user.gender',
+        'user.ssn',
+        'user.city',
+        'user.createdAt',
+        'user.updatedAt',
+        'user.deleted_at',
+        'user.is_verified',
+      ])
+      .addSelect([
+        'documents.id',
+        'documents.user_id',
+        'documents.documentable_id',
+        'documents.documentable_type',
+        'documents.type',
+        'documents.name',
+        'documents.path',
+        'documents.description',
+        'documents.created_at',
+        'documents.updated_at',
+      ])
+      .addSelect([
+        'licenses.id',
+        'licenses.user_id',
+        'licenses.user_role',
+        'licenses.license_type',
+        'licenses.license_country',
+        'licenses.license_state',
+        'licenses.license_number',
+        'licenses.cdl_class_type',
+        'licenses.cdl_experiense',
+        'licenses.license_expiry_date',
+        'licenses.license_front_image',
+        'licenses.license_back_image',
+        'licenses.created_at',
+        'licenses.updated_at',
+      ])
+      .where('driver.id = :id', { id: createdDriver.id })
+      .getOne();
+
+    // Transform document paths to full S3 URLs
+    if (finalDriver?.user?.documents) {
+      await this.documentService.transformDocumentPaths(
+        finalDriver.user.documents,
       );
     }
 
-    return createdDriver;
+    return finalDriver;
   }
 }

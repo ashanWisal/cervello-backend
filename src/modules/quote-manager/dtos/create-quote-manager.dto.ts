@@ -42,6 +42,14 @@ export class CreateQuoteManagerDto {
   highest_education: string;
 
   @IsNotEmpty()
+  @IsInt()
+  @ApiProperty({
+    description: 'The ID of the user who created the dispatcher',
+    example: 1,
+  })
+  created_by: number;
+
+  @IsNotEmpty()
   @IsBoolean()
   @ApiProperty({
     description: 'Indicates if the user has refused or failed a drug test',

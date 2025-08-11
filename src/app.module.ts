@@ -17,6 +17,7 @@ import { DispatcherModule } from './modules/dispatcher/dispatcher.module';
 import { HrModule } from './modules/hr/hr.module';
 import { TruckModule } from './modules/truck/truck.module';
 import { AdminModule } from './modules/admin/admin.module';
+import { ChatModule } from './modules/chat/chat.module';
 
 @Module({
   imports: [
@@ -48,6 +49,7 @@ import { AdminModule } from './modules/admin/admin.module';
     HrModule,
     TruckModule,
     AdminModule,
+    ChatModule,
   ],
   controllers: [AppController],
   providers: [AppService],

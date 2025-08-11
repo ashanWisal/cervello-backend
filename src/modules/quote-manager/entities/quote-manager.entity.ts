@@ -5,6 +5,7 @@ import {
   DeleteDateColumn,
   Entity,
   JoinColumn,
+  ManyToOne,
   OneToMany,
   OneToOne,
   PrimaryGeneratedColumn,
@@ -27,6 +28,15 @@ export class QuoteManager {
   })
   @JoinColumn({ name: 'user_id' })
   user: User;
+
+  @Column({ type: 'int', nullable: false, default: 1 })
+  created_by: number;
+
+  @ManyToOne(() => User, (user) => user.created_quote_managers, {
+    onDelete: 'CASCADE',
+  })
+  @JoinColumn({ name: 'created_by' })
+  created_by_user: User;
 
   @Column({ type: 'date' })
   date_of_joining: Date;

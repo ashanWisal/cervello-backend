@@ -42,10 +42,18 @@ export class CreateDispatcherDto {
   highest_education: string;
 
   @IsNotEmpty()
+  @IsInt()
+  @ApiProperty({
+    description: 'The ID of the user who created the dispatcher',
+    example: 1,
+  })
+  created_by: number;
+
+  @IsNotEmpty()
   @IsBoolean()
   @ApiProperty({
     description: 'Indicates if the user has refused or failed a drug test',
     example: false,
   })
-  is_refused_or_failed_drug_test: boolean;
+  is_refused_or_failed_drug_test: boolean = false;
 }

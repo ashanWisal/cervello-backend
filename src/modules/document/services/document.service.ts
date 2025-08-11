@@ -150,4 +150,22 @@ export class DocumentService {
       await this.documentRepository.delete(document.id);
     }
   }
+
+  async transformDocumentPaths(
+    documents: DocumentEntity[],
+  ): Promise<DocumentEntity[]> {
+    for (const document of documents) {
+      if (document.path && !document.path.startsWith('http')) {
+        document.path = this.s3Service.getFullUrl(document.path);
+      }
+    }
+    return documents;
+  }
+
+  getFullDocumentUrl(path: string): string {
+    if (path && !path.startsWith('http')) {
+      return this.s3Service.getFullUrl(path);
+    }
+    return path;
+  }
 }

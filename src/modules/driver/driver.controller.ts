@@ -1,8 +1,9 @@
+import { GetUser } from '@app/shared/decorators/get-user.decorator';
 import {
   AdminAndManager,
-  AdminAndManagerWithHr,
   CervelloPartners,
   DriverOnly,
+  Public,
 } from '@app/shared/decorators/user-access.decorators';
 import {
   Body,
@@ -15,21 +16,39 @@ import {
   Put,
   Query,
   UploadedFiles,
+  UseInterceptors,
 } from '@nestjs/common';
+import { FilesInterceptor } from '@nestjs/platform-express';
+import { User } from '../user/entities/user.entity';
 import { DriverService } from './driver.service';
 import { AcceptRejectInviteDto } from './dtos/accept-reject-invite.dto';
 import { CreateDriverDto } from './dtos/create.driver.dto';
 import { FindAllDriverFilterDto } from './dtos/find.driver.filter.dto';
 import { OrderAssignedFilters } from './dtos/order-assigned.dto';
 import { CreateOwnerOperatorDriverDto } from './dtos/owner-operator-driver.dto';
-import { GetUser } from '@app/shared/decorators/get-user.decorator';
-import { User } from '../user/entities/user.entity';
 
 @Controller('drivers')
 export class DriverController {
   constructor(private readonly driverServie: DriverService) {}
 
   // Only for drivers who will register themseleves from outside of the portal
+  // @Post('add-driver')
+  // @Public()
+  // async addDriver(@Body() body: CreateDriverDto) {
+  //   return this.driverServie.createDriver(body);
+  // }
+
+  @Post('add-driver')
+  @Public()
+  @UseInterceptors(FilesInterceptor('files'))
+  async addDriver(
+    @Body() body: CreateDriverDto,
+    @UploadedFiles() files: Express.Multer.File[],
+  ) {
+    return this.driverServie.createDriver(body, files);
+  }
+
+  // When driver is being created from the portal inside
   @Post()
   @DriverOnly()
   async create(
@@ -40,16 +59,13 @@ export class DriverController {
   }
 
   // When driver is being created from the portal inside
-  @Post('add-driver')
-  @CervelloPartners()
-  @AdminAndManagerWithHr()
-  async addDriver(
-    @Body() body: CreateDriverDto,
-    @UploadedFiles() files: Express.Multer.File[],
-  ) {
-    return this.driverServie.createDriver(body, files);
-  }
 
+  // @Post('create-truck')
+  // @CervelloPartners()
+  // @AdminAndManagerWithHr()
+  // async createTruck(@Body() body: CreateDriverDto) {
+  //   return this.driverServie.createDriver(body);
+  // }
   // @Post('create-truck')
   // @CervelloPartners()
   // @AdminAndManagerWithHr()

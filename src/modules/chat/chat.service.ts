@@ -1,0 +1,316 @@
+import {
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import { User } from '../user/entities/user.entity';
+import { UserRoleEnum } from '../user/enums/user-roles.enum';
+import { UserService } from '../user/user.service';
+import { FindChatRoomsDto } from './dtos/find-room.dto';
+import { ChatMessage } from './entities/chat-message.entity';
+import { ChatRoomParticipant } from './entities/chat-room-participants.entity';
+import { ChatRoom } from './entities/chat-room.entity';
+
+@Injectable()
+export class ChatService {
+  constructor(
+    @InjectRepository(ChatRoom) private chatRoomRepo: Repository<ChatRoom>,
+    @InjectRepository(ChatRoomParticipant)
+    private participantRepo: Repository<ChatRoomParticipant>,
+    @InjectRepository(ChatMessage) private messageRepo: Repository<ChatMessage>,
+    private userService: UserService,
+  ) {}
+
+  // chat.service.ts
+  async findOrCreateDirectRoom(
+    user1Id: number,
+    user2Id: number,
+    shipmentId: number,
+  ): Promise<ChatRoom> {
+    const existingRoom = await this.chatRoomRepo
+      .createQueryBuilder('room')
+      .innerJoin('room.participants', 'p1', 'p1.user_id = :user1Id', {
+        user1Id,
+      })
+      .innerJoin('room.participants', 'p2', 'p2.user_id = :user2Id', {
+        user2Id,
+      })
+      .where('room.is_private = true')
+      .andWhere('room.shipment_id = :shipmentId', { shipmentId })
+      .getOne();
+
+    if (existingRoom) {
+      return existingRoom;
+    }
+    // Create new room
+    return this.createRoom(user1Id, [user1Id, user2Id], true, shipmentId);
+  }
+
+  private async createRoom(
+    creatorId: number,
+    participantIds: number[],
+    isPrivate: boolean,
+    shipmentId: number,
+  ): Promise<ChatRoom> {
+    const creator = await this.userService.findOne(creatorId);
+    if (!creator) {
+      throw new NotFoundException('Creator user not found');
+    }
+    const room = this.chatRoomRepo.create({
+      is_private: isPrivate,
+      created_by_user: creator,
+      shipment_id: shipmentId,
+    });
+
+    const savedRoom = await this.chatRoomRepo.save(room);
+
+    // Add participants
+    // const participants = participantIds.map(id =>
+    //     this.participantRepo.create({
+    //         chat_room: savedRoom,
+    //         user_id: id,
+    //         // role: id === creatorId ?
+    //         //     UserRoleEnum.QUOTE_MANAGER :
+    //         //     UserRoleEnum.CUSTOMER
+    //     })
+    // );
+    // await this.participantRepo.save(participants);
+
+    for (const id of participantIds) {
+      const userDetails = await this.userService.findOne(id);
+      const exists = await this.participantRepo.findOne({
+        where: { chat_room: savedRoom, user_id: id },
+      });
+      if (!exists) {
+        await this.participantRepo.save(
+          this.participantRepo.create({
+            chat_room: savedRoom,
+            user: userDetails,
+            role: userDetails.role.name as UserRoleEnum,
+          }),
+        );
+      }
+    }
+
+    return await this.chatRoomRepo.findOne({
+      where: { id: savedRoom.id },
+      relations: ['participants', 'participants.user', 'shipment'],
+    });
+  }
+
+  async findRoomByShipment(dto: FindChatRoomsDto) {
+    const { shipmentId } = dto;
+
+    // Validate shipmentId
+    if (!shipmentId || isNaN(Number(shipmentId))) {
+      return null;
+    }
+
+    try {
+      const room = await this.chatRoomRepo.findOne({
+        where: { shipment_id: Number(shipmentId) },
+        relations: ['participants', 'participants.user', 'created_by_user'],
+      });
+
+      if (!room) {
+        return null;
+      }
+
+      return room;
+    } catch (error) {
+      throw error;
+    }
+  }
+
+  // private async createRoomForShipment(shipmentId: number, createdByUserId: number) {
+  //     // First verify shipment exists
+  //     const shipment = await this.shipmentService.findOne(shipmentId);
+
+  //     if (!shipment) {
+  //         throw new NotFoundException('Shipment not found');
+  //     }
+
+  //     const room = this.chatRoomRepo.create({
+  //         shipment_id: shipmentId,
+  //         is_private: true,
+  //         created_by_user: { id: createdByUserId }
+  //     });
+
+  //     const savedRoom = await this.chatRoomRepo.save(room);
+
+  //     // Add creator as participant
+  //     await this.addParticipantToRoom(savedRoom.id, createdByUserId);
+
+  //     return savedRoom;
+  // }
+
+  async sendMessage(
+    roomId: number,
+    userId: number,
+    content: string,
+  ): Promise<ChatMessage> {
+    const chatRoom = await this.chatRoomRepo.findOne({
+      where: { id: roomId },
+      relations: ['participants'],
+    });
+    if (!chatRoom) throw new Error('Room not found');
+
+    const isParticipant = chatRoom.participants.some(
+      (p) => p.user_id === userId,
+    );
+    if (!isParticipant) throw new Error('User not in room');
+
+    const user = await this.userService.findOne(userId);
+
+    const message = this.messageRepo.create({
+      chat_room: { id: roomId } as any,
+      sender: user,
+      message: content,
+    });
+
+    const savedMessage = await this.messageRepo.save(message);
+
+    return {
+      ...savedMessage,
+      sender: {
+        id: user.id,
+        full_name: user.full_name,
+        role: user.role.name,
+      },
+    } as any;
+  }
+
+  async isRoomParticipant(roomId: number, userId: number): Promise<boolean> {
+    const participant = await this.participantRepo.findOne({
+      where: {
+        chat_room: { id: roomId },
+        user_id: userId,
+      },
+    });
+    return !!participant;
+  }
+
+  async markMessageRead(messageId: number, userId: number): Promise<void> {
+    const message = await this.messageRepo.findOne({
+      where: { id: messageId },
+      relations: ['chat_room', 'chat_room.participants'],
+    });
+
+    if (!message) throw new NotFoundException('Message not found');
+
+    // Verify user is room participant
+    const isParticipant = message.chat_room.participants.some(
+      (p) => p.user.id === userId,
+    );
+    if (!isParticipant) throw new ForbiddenException();
+
+    await this.messageRepo.update(messageId, { is_read: true });
+  }
+
+  async joinRoom(roomId: number, user: User, role: UserRoleEnum) {
+    const room = await this.chatRoomRepo.findOne({ where: { id: roomId } });
+    const existing = await this.participantRepo.findOne({
+      where: { chat_room: room, user },
+    });
+    if (!existing) {
+      const participant = this.participantRepo.create({
+        chat_room: room,
+        user,
+        role,
+      });
+      return this.participantRepo.save(participant);
+    }
+    return existing;
+  }
+
+  async getMessages(roomId: number) {
+    return this.messageRepo.find({
+      where: { chat_room: { id: roomId } },
+      relations: ['sender'],
+      order: { sent_at: 'ASC' },
+    });
+  }
+
+  async getMessagesPaginated(roomId: number, page = 1, limit = 50) {
+    limit = Math.max(1, Math.min(limit, 100));
+    page = Math.max(1, page);
+
+    const [messages, total] = await this.messageRepo.findAndCount({
+      where: { chat_room: { id: roomId } },
+      relations: ['sender'],
+      order: { sent_at: 'ASC' },
+      skip: (page - 1) * limit,
+      take: limit,
+    });
+
+    // If requested page is out of range, return empty array
+    const maxPage = Math.ceil(total / limit);
+    if (page > maxPage && total > 0) {
+      return { messages: [], total, page, maxPage };
+    }
+
+    return { messages, total, page, maxPage };
+  }
+
+  async getRoomParticipants(roomId: number) {
+    const participants = await this.participantRepo.find({
+      where: { chat_room: { id: roomId } },
+      relations: ['user'],
+    });
+    return participants.map((p) => ({
+      id: p.user.id,
+      full_name: p.user.full_name,
+      role: p.role,
+    }));
+  }
+
+  // chat.service.ts
+  async getUserRooms(userId: number): Promise<ChatRoom[]> {
+    return this.chatRoomRepo
+      .createQueryBuilder('room')
+      .innerJoin('room.participants', 'participant')
+      .where('participant.user_id = :userId', { userId })
+      .leftJoinAndSelect('room.participants', 'allParticipants')
+      .leftJoinAndSelect('allParticipants.user', 'user')
+      .leftJoinAndSelect('room.shipment', 'shipment')
+      .getMany();
+  }
+
+  async addParticipantToRoom(
+    roomId: number,
+    userId: number,
+  ): Promise<ChatRoomParticipant> {
+    const existingParticipant = await this.participantRepo.findOne({
+      where: {
+        chat_room: { id: roomId },
+        user: { id: userId },
+      },
+    });
+
+    if (existingParticipant) {
+      return existingParticipant;
+    }
+
+    // Verify room
+    const room = await this.chatRoomRepo.findOne({
+      where: { id: roomId },
+    });
+
+    if (!room) {
+      throw new NotFoundException('Chat room not found');
+    }
+    const user = await this.userService.findOne(userId);
+
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+    const participant = this.participantRepo.create({
+      chat_room: { id: roomId } as any,
+      user: { id: userId } as any,
+      joined_at: new Date(),
+    });
+    return await this.participantRepo.save(participant);
+  }
+}

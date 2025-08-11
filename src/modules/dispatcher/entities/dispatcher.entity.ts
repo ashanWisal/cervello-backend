@@ -8,6 +8,7 @@ import {
   JoinColumn,
   OneToOne,
   OneToMany,
+  ManyToOne,
 } from 'typeorm';
 import { User } from '../../user/entities/user.entity';
 import { TableAlias } from '@app/database/enums/table-alias.enum';
@@ -28,6 +29,15 @@ export class Dispatcher {
   })
   @JoinColumn({ name: 'user_id' })
   user: User;
+
+  @Column({ type: 'int', nullable: false, default: 1 })
+  created_by: number;
+
+  @ManyToOne(() => User, (user) => user.created_dispatchers, {
+    onDelete: 'CASCADE',
+  })
+  @JoinColumn({ name: 'created_by' })
+  created_by_user: User;
 
   @Column({ type: 'date' })
   date_of_joining: Date;

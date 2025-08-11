@@ -7,6 +7,7 @@ import { seedPermissions } from './seeders/permission.seeder';
 import { seedRegions } from './seeders/region.seeder';
 import { seedShipmentTypes } from './seeders/shipment-type.seeder';
 import { seedShipmentCategories } from './seeders/shipment-category.seeder';
+import { seedAdmin } from './seeders/admin.seeder';
 
 async function bootstrap() {
   const app = await NestFactory.createApplicationContext(AppModule);
@@ -17,6 +18,7 @@ async function bootstrap() {
   await seedRegions(dataSource);
   await seedShipmentCategories(dataSource);
   await seedShipmentTypes(dataSource);
+  await seedAdmin(dataSource);
 
   await app.close();
 }

@@ -44,7 +44,7 @@ export class AuthService {
     try {
       const user = await this.validateUser(email, password);
       if (!user) throw new UnauthorizedException('Invalid credentials');
-      if (!user.is_verified)
+      if (!user.is_verified && !user.is_active)
         throw new UnauthorizedException('User is not Active!');
 
       let extraRelationKey: string | null = null;
@@ -63,7 +63,7 @@ export class AuthService {
           extraRelationKey = 'user.driver';
           relationPropertyName = 'driver';
           break;
-        case UserRoleEnum.LEASE_ON:
+        case UserRoleEnum.LEASE_OWN:
           extraRelationKey = 'user.driver';
           relationPropertyName = 'driver';
           break;

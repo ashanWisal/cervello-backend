@@ -5,9 +5,9 @@ import { Type } from 'class-transformer';
 import {
   IsBoolean,
   IsDateString,
+  IsEnum,
   IsInt,
   IsNotEmpty,
-  IsNumber,
   IsOptional,
   IsString,
 } from 'class-validator';
@@ -30,13 +30,13 @@ export class CreateQEmployeeDto {
   })
   user_id?: number;
 
-  @IsOptional()
-  @IsNumber()
+  @IsNotEmpty()
+  @IsInt()
   @ApiProperty({
-    description: 'The unique identifier for the created by user',
-    required: false,
+    description: 'The ID of the user who created the dispatcher',
+    example: 1,
   })
-  created_by?: number;
+  created_by: number;
 
   @IsNotEmpty()
   @IsDateString()
@@ -44,6 +44,7 @@ export class CreateQEmployeeDto {
   date_of_joining: string;
 
   @IsOptional()
+  @IsEnum(UserRoleEnum)
   @ApiProperty({
     description: 'The date of birth of the employee',
     example: '1990-01-01',
@@ -58,11 +59,11 @@ export class CreateQEmployeeDto {
   })
   highest_education: string;
 
-  @IsNotEmpty()
+  @IsOptional()
   @IsBoolean()
   @ApiProperty({
     description: 'Indicates if the user has refused or failed a drug test',
     example: false,
   })
-  is_refused_or_failed_drug_test: boolean;
+  is_refused_or_failed_drug_test: boolean = false;
 }

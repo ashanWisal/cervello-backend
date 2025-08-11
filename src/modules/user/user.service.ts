@@ -30,6 +30,7 @@ export class UserService {
         .where('user.email = :email', { email })
         .select(['user', 'role.name', 'region.name'])
         .getOne();
+      console.log('user matched', user);
       return user;
     } catch (error) {
       throw new Error('Failed to fetch user by email' + error.message);
@@ -40,6 +41,7 @@ export class UserService {
     try {
       const user = await this.userRepository
         .createQueryBuilder('user')
+        .leftJoinAndSelect('user.role', 'role')
         .where('user.id = :id', { id })
         .getOne();
       if (!user) {
@@ -92,15 +94,25 @@ export class UserService {
     }
   }
 
-  async update(id: number, userData: Partial<User>): Promise<User> {
+  async deactivateUser(id: number): Promise<User> {
     try {
-      const existingUser = await this.findOne(id);
-      if (!existingUser) {
-        throw new Error('User not found');
+      const user = await this.findOne(id);
+      if (!user) {
+        throw new Error(`User not found at ID: ${id}`);
       }
 
-      const updatedUser = this.userRepository.merge(existingUser, userData);
-      return await this.userRepository.save(updatedUser);
+      user.is_active = false;
+      const res = await this.userRepository.save(user);
+      return res;
+    } catch (error) {
+      throw new Error('Failed to deactivate user' + error.message);
+    }
+  }
+
+  async update(id: number, userData: Partial<User>): Promise<User> {
+    try {
+      await this.userRepository.update(id, userData);
+      return await this.findOne(id);
     } catch (error) {
       throw new Error('Failed to update user' + error.message);
     }

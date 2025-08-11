@@ -7,8 +7,12 @@ export class UpsertDocumentDto {
   id?: number;
 
   @ApiProperty()
-  @IsNotEmpty()
+  @IsOptional()
   name?: string;
+
+  @ApiProperty()
+  @IsNotEmpty()
+  type: string;
 
   @ApiProperty()
   @IsOptional()

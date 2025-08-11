@@ -52,5 +52,5 @@ export class CreateHrDto {
     description: 'Indicates if the user has refused or failed a drug test',
     example: false,
   })
-  is_refused_or_failed_drug_test: boolean;
+  is_refused_or_failed_drug_test: boolean = false;
 }
