@@ -32,11 +32,6 @@ export class DriverController {
   constructor(private readonly driverServie: DriverService) {}
 
   // Only for drivers who will register themseleves from outside of the portal
-  // @Post('add-driver')
-  // @Public()
-  // async addDriver(@Body() body: CreateDriverDto) {
-  //   return this.driverServie.createDriver(body);
-  // }
 
   @Post('add-driver')
   @Public()
@@ -58,14 +53,7 @@ export class DriverController {
     return this.driverServie.createOwnerOperatorDriver(user, body);
   }
 
-  // When driver is being created from the portal inside
 
-  // @Post('create-truck')
-  // @CervelloPartners()
-  // @AdminAndManagerWithHr()
-  // async createTruck(@Body() body: CreateDriverDto) {
-  //   return this.driverServie.createDriver(body);
-  // }
   // @Post('create-truck')
   // @CervelloPartners()
   // @AdminAndManagerWithHr()
