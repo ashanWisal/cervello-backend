@@ -12,7 +12,7 @@ export class LicenseService {
     private readonly licenseRepository: Repository<LicenseEntity>,
   ) {}
 
-  async createLicense(
+  async create(
     createLicenseDto: CreateLicenseDto,
     user: User,
   ): Promise<LicenseEntity> {
@@ -25,13 +25,13 @@ export class LicenseService {
     return Array.isArray(savedLicense) ? savedLicense[0] : savedLicense;
   }
 
-  async findLicensesByUserId(userId: number): Promise<LicenseEntity[]> {
+  async findByUserId(userId: number): Promise<LicenseEntity[]> {
     return await this.licenseRepository.find({
       where: { user_id: userId },
     });
   }
 
-  async findLicenseById(id: number): Promise<LicenseEntity | null> {
+  async findById(id: number): Promise<LicenseEntity | null> {
     return await this.licenseRepository.findOne({
       where: { id },
       relations: ['user'],

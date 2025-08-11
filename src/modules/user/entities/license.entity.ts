@@ -10,6 +10,7 @@ import {
 } from 'typeorm';
 import { User } from '@app/modules/user/entities/user.entity';
 import { UserRoleEnum } from '@app/modules/user/enums/user-roles.enum';
+import { LicenseTypeEnum } from '@app/shared/enums/license-type.enum';
 
 @Entity('licenses')
 export class LicenseEntity {
@@ -29,8 +30,12 @@ export class LicenseEntity {
   })
   user_role: UserRoleEnum;
 
-  @Column({ type: 'varchar', nullable: true })
-  license_type: string;
+  @Column({
+    type: 'enum',
+    enum: LicenseTypeEnum,
+    nullable: true,
+  })
+  license_type: LicenseTypeEnum;
 
   @Column({ type: 'varchar', nullable: true })
   license_country: string;

@@ -1,5 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsNotEmpty, IsOptional } from 'class-validator';
+import { IsNotEmpty, IsOptional, IsEnum } from 'class-validator';
+import { DocumentTypeEnum } from '@app/shared/enums/document-type.enum';
 
 export class UpsertDocumentDto {
   @ApiProperty()
@@ -10,9 +11,13 @@ export class UpsertDocumentDto {
   @IsOptional()
   name?: string;
 
-  @ApiProperty()
+  @ApiProperty({
+    enum: DocumentTypeEnum,
+    description: 'The type of document',
+  })
   @IsNotEmpty()
-  type: string;
+  @IsEnum(DocumentTypeEnum)
+  type: DocumentTypeEnum;
 
   @ApiProperty()
   @IsOptional()

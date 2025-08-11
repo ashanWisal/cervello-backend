@@ -11,6 +11,8 @@ import { ApplicantService } from '../job/services/applicant.service';
 import { JobApplicantService } from '../job/services/job-applicant.service';
 import { ShipmentOrderService } from '../shipment/services/shipment-order.service';
 import { User } from '../user/entities/user.entity';
+import { UserRoleEnum } from '../user/enums/user-roles.enum';
+import { LicenseTypeEnum } from '@app/shared/enums/license-type.enum';
 import { AcceptRejectInviteDto } from './dtos/accept-reject-invite.dto';
 import { CreateDriverDto } from './dtos/create.driver.dto';
 import { FindAllDriverFilterDto } from './dtos/find.driver.filter.dto';
@@ -250,10 +252,10 @@ export class DriverService {
       data.cdl_experiense
     ) {
       try {
-        await this.licenseService.createLicense(
+        await this.licenseService.create(
           {
-            user_role: 'driver' as any, // Using driver role from enum
-            license_type: 'CDL',
+            user_role: UserRoleEnum.DRIVER,
+            license_type: LicenseTypeEnum.CDL,
             license_country: data.license_country,
             license_state: data.license_state,
             license_number: data.license_number,

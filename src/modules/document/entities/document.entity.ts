@@ -1,5 +1,6 @@
 import { User } from '@app/modules/user/entities/user.entity';
 import { TableAlias } from '@database/enums/table-alias.enum';
+import { DocumentTypeEnum } from '@app/shared/enums/document-type.enum';
 import {
   Column,
   CreateDateColumn,
@@ -31,8 +32,11 @@ export class DocumentEntity {
   @Column({ nullable: true })
   documentable_type?: string;
 
-  @Column()
-  type: string;
+  @Column({
+    type: 'enum',
+    enum: DocumentTypeEnum,
+  })
+  type: DocumentTypeEnum;
 
   @Column({ nullable: true })
   name?: string;

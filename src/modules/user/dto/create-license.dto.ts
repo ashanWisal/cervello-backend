@@ -2,6 +2,7 @@ import { ApiProperty } from '@nestjs/swagger';
 
 import { IsDateString, IsEnum, IsOptional, IsString } from 'class-validator';
 import { UserRoleEnum } from '../enums/user-roles.enum';
+import { LicenseTypeEnum } from '@app/shared/enums/license-type.enum';
 
 export class CreateLicenseDto {
   @ApiProperty({
@@ -14,12 +15,13 @@ export class CreateLicenseDto {
 
   @ApiProperty({
     description: 'The type of license (e.g., CDL, Commercial, Personal)',
-    example: 'CDL',
+    enum: LicenseTypeEnum,
+    example: LicenseTypeEnum.CDL,
     required: false,
   })
   @IsOptional()
-  @IsString()
-  license_type?: string;
+  @IsEnum(LicenseTypeEnum)
+  license_type?: LicenseTypeEnum;
 
   @ApiProperty({
     description: 'The country where the license was issued',

@@ -7,6 +7,7 @@ import { Documentable } from '../classes/documentable.interface';
 import { UpsertDocumentDto } from '../dto/upsert-document.dto';
 import { DocumentEntity } from '../entities/document.entity';
 import { S3Service } from './s3.service';
+import { DocumentTypeEnum } from '@app/shared/enums/document-type.enum';
 
 @Injectable()
 export class DocumentService {
@@ -58,7 +59,7 @@ export class DocumentService {
   async findByType(
     user_id: number,
     documentable: Documentable,
-    type: string,
+    type: DocumentTypeEnum,
     withPath = false,
   ) {
     const document = await this.qb({ user_id, documentable })
@@ -95,7 +96,7 @@ export class DocumentService {
       const s3Path = await this.s3Service.uploadFile(file);
 
       const document = this.documentRepository.create({
-        type: meta?.type,
+        type: meta?.type as DocumentTypeEnum,
         name: meta?.name || file.originalname,
         description: meta?.description,
         user,
@@ -111,7 +112,7 @@ export class DocumentService {
   async upsert(
     user_id: number,
     documentable: Documentable,
-    type: string,
+    type: DocumentTypeEnum,
     dto: UpsertDocumentDto,
   ): Promise<DocumentEntity | null> {
     let document = await this.findByType(user_id, documentable, type);
@@ -140,7 +141,11 @@ export class DocumentService {
     return await this.documentRepository.save(document);
   }
 
-  async remove(user_id: number, documentable: Documentable, type: string) {
+  async remove(
+    user_id: number,
+    documentable: Documentable,
+    type: DocumentTypeEnum,
+  ) {
     const document = await this.qb({ user_id, documentable })
       .andWhere('document.type = :type', { type })
       .getOne();
