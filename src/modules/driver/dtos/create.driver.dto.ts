@@ -1,20 +1,17 @@
 import { CreateUserDto } from '@app/modules/user/dto/create-user.dto';
 import { ApiProperty } from '@nestjs/swagger';
 import { DriverTypeEnum } from '../Enums/driver-type.enum';
-import { DriverEntityTypeEnum } from '../Enums/driver-entity-type.enum';
 import {
   IsEnum,
   IsOptional,
   IsString,
   IsNotEmpty,
   ValidateIf,
-  IsInt,
   IsBoolean,
+  IsInt,
 } from 'class-validator';
-import { Type } from 'class-transformer';
-import { CreateApplicantDto } from '@app/modules/job/dtos/create-applicant.dto';
-import { CreateJobApplicantDto } from '@app/modules/job/dtos/create-job-applicant.dto';
 
+import { Type, Transform } from 'class-transformer';
 export class CreateDriverDto {
   @Type(() => CreateUserDto)
   @ApiProperty({
@@ -23,25 +20,17 @@ export class CreateDriverDto {
     required: false,
   })
   @IsOptional()
+  @Transform(({ value }) => {
+    if (typeof value === 'string') {
+      try {
+        return JSON.parse(value);
+      } catch {
+        return value;
+      }
+    }
+    return value;
+  })
   user?: CreateUserDto;
-
-  @Type(() => CreateApplicantDto)
-  @ApiProperty({
-    description: 'An applicant associated with the driver',
-    type: CreateApplicantDto,
-    required: false,
-  })
-  @IsOptional()
-  applicant?: CreateApplicantDto;
-
-  @Type(() => CreateJobApplicantDto)
-  @ApiProperty({
-    description: 'Job applicant associated with the job and applicant',
-    type: CreateJobApplicantDto,
-    required: false,
-  })
-  @IsOptional()
-  job_applicant?: CreateJobApplicantDto;
 
   @ApiProperty({
     description: 'Type of driver',
@@ -61,6 +50,68 @@ export class CreateDriverDto {
   @IsNotEmpty()
   highest_level_of_education: string;
 
+  // Motor vehicle record fields
+  @ApiProperty({
+    description: 'Type of max motor vehicle record',
+    required: false,
+  })
+  @IsOptional()
+  @IsString()
+  type_of_max_motor_vehicle_recond?: string;
+
+  @ApiProperty({
+    description: 'Number of years max motor vehicle record',
+    required: false,
+  })
+  @IsOptional()
+  @IsInt()
+  @Transform(({ value }) => parseInt(value))
+  no_of_years_max_motor_vehicle_recond?: number;
+
+  // Work eligibility fields
+  @ApiProperty({
+    description: 'Whether the driver has been released or failed a drug test',
+    required: false,
+  })
+  @IsOptional()
+  @Transform(({ value }) => {
+    if (typeof value === 'string') {
+      return value.toLowerCase() === 'true';
+    }
+    return value;
+  })
+  @IsBoolean()
+  is_released_or_failed_drug_test?: boolean;
+
+  @ApiProperty({
+    description: 'Whether the driver is able to work in USA',
+    required: false,
+  })
+  @IsOptional()
+  @Transform(({ value }) => {
+    if (typeof value === 'string') {
+      return value.toLowerCase() === 'true';
+    }
+    return value;
+  })
+  @IsBoolean()
+  is_able_to_Work_in_USA?: boolean;
+
+  @ApiProperty({
+    description: 'Whether the driver is able to work abroad',
+    required: false,
+  })
+  @IsOptional()
+  @Transform(({ value }) => {
+    if (typeof value === 'string') {
+      return value.toLowerCase() === 'true';
+    }
+    return value;
+  })
+  @IsBoolean()
+  is_able_to_Work_abroad?: boolean;
+
+  // Owner Operator specific fields
   @ApiProperty({
     description: 'DOT Number - Required for Owner Operators',
     required: false,
@@ -71,16 +122,8 @@ export class CreateDriverDto {
   dot_number?: string;
 
   @ApiProperty({
-    description: 'MC Number - Required for W2 drivers',
-    required: false,
-  })
-  @ValidateIf((o) => o.driver_type === DriverTypeEnum.W2)
-  @IsString()
-  @IsNotEmpty()
-  mc_number?: string;
-
-  @ApiProperty({
-    description: 'D&B Number',
+    description:
+      'D&B Number - Required for Owner Operators and Lease Own drivers',
     required: false,
   })
   @ValidateIf(
@@ -93,7 +136,8 @@ export class CreateDriverDto {
   ddb_number?: string;
 
   @ApiProperty({
-    description: 'MC Authority Number',
+    description:
+      'MC Authority Number - Required for Owner Operators and Lease Own drivers',
     required: false,
   })
   @ValidateIf(
@@ -106,7 +150,7 @@ export class CreateDriverDto {
   mc_authority_number?: string;
 
   @ApiProperty({
-    description: 'SCAC',
+    description: 'SCAC - Required for Owner Operators and Lease Own drivers',
     required: false,
   })
   @ValidateIf(
@@ -116,10 +160,11 @@ export class CreateDriverDto {
   )
   @IsString()
   @IsNotEmpty()
-  scale?: string;
+  scac?: string;
 
   @ApiProperty({
-    description: 'Federal ID (EIN)',
+    description:
+      'Federal ID (EIN) - Required for Owner Operators and Lease Own drivers',
     required: false,
   })
   @ValidateIf(
@@ -129,10 +174,11 @@ export class CreateDriverDto {
   )
   @IsString()
   @IsNotEmpty()
-  fedral_id?: string;
+  federal_id?: string;
 
   @ApiProperty({
-    description: 'Surety Company',
+    description:
+      'Surety Company - Required for Owner Operators and Lease Own drivers',
     required: false,
   })
   @ValidateIf(
@@ -145,7 +191,8 @@ export class CreateDriverDto {
   surety_company?: string;
 
   @ApiProperty({
-    description: 'Surety Policy Number',
+    description:
+      'Police Number - Required for Owner Operators and Lease Own drivers',
     required: false,
   })
   @ValidateIf(
@@ -158,6 +205,25 @@ export class CreateDriverDto {
   police_number?: string;
 
   @ApiProperty({
+    description: 'Entity Type - Required for Owner Operators',
+    required: false,
+  })
+  @ValidateIf((o) => o.driver_type === DriverTypeEnum.OWNER_OPERATOR)
+  @IsString()
+  @IsNotEmpty()
+  entity_type?: string;
+
+  // W2 specific fields
+  @ApiProperty({
+    description: 'MC Number - Required for W2 drivers',
+    required: false,
+  })
+  @ValidateIf((o) => o.driver_type === DriverTypeEnum.W2)
+  @IsString()
+  @IsNotEmpty()
+  mc_number?: string;
+
+  @ApiProperty({
     description: 'Emergency Contact Number - Required for W2 drivers',
     required: false,
   })
@@ -167,7 +233,7 @@ export class CreateDriverDto {
   emergency_contact_number?: string;
 
   @ApiProperty({
-    description: 'Emergency Contact Relationship - Required for W2 drivers',
+    description: 'Emergency Contact Relation - Required for W2 drivers',
     required: false,
   })
   @ValidateIf((o) => o.driver_type === DriverTypeEnum.W2)
@@ -176,199 +242,480 @@ export class CreateDriverDto {
   emergency_contact_relation?: string;
 
   @ApiProperty({
-    description: 'Identify driver whether he is company employee or not',
+    description: 'Is Company Employee - Required for W2 drivers',
+    required: false,
+  })
+  @ValidateIf((o) => o.driver_type === DriverTypeEnum.W2)
+  @Transform(({ value }) => {
+    if (typeof value === 'string') {
+      return value.toLowerCase() === 'true';
+    }
+    return value;
+  })
+  @IsBoolean()
+  is_company_employee?: boolean;
+
+  // Questionnaire fields
+  @ApiProperty({
+    description: 'Q1: Urinalysis',
     required: false,
   })
   @IsOptional()
-  is_company_employee?: boolean;
+  @Transform(({ value }) => {
+    if (typeof value === 'string') {
+      return value.toLowerCase() === 'true';
+    }
+    return value;
+  })
+  @IsBoolean()
+  q1_urinalysis?: boolean;
 
   @ApiProperty({
-    description: 'Entity Type - Required for Owner Operators',
+    description: 'Q2: Medical conditions',
     required: false,
-    enum: DriverEntityTypeEnum,
+  })
+  @IsOptional()
+  @Transform(({ value }) => {
+    if (typeof value === 'string') {
+      return value.toLowerCase() === 'true';
+    }
+    return value;
+  })
+  @IsBoolean()
+  q2_medical_conditions?: boolean;
+
+  @ApiProperty({
+    description: 'Q3: Clean driving record',
+    required: false,
+  })
+  @IsOptional()
+  @Transform(({ value }) => {
+    if (typeof value === 'string') {
+      return value.toLowerCase() === 'true';
+    }
+    return value;
+  })
+  @IsBoolean()
+  q3_clean_driving_record?: boolean;
+
+  @ApiProperty({
+    description: 'Q4: Able to lift',
+    required: false,
+  })
+  @IsOptional()
+  @Transform(({ value }) => {
+    if (typeof value === 'string') {
+      return value.toLowerCase() === 'true';
+    }
+    return value;
+  })
+  @IsBoolean()
+  q4_able_to_lift?: boolean;
+
+  @ApiProperty({
+    description: 'Q5: Able to sit',
+    required: false,
+  })
+  @IsOptional()
+  @Transform(({ value }) => {
+    if (typeof value === 'string') {
+      return value.toLowerCase() === 'true';
+    }
+    return value;
+  })
+  @IsBoolean()
+  q5_able_to_sit?: boolean;
+
+  @ApiProperty({
+    description: 'Q6: English proficiency',
+    required: false,
+  })
+  @IsOptional()
+  @Transform(({ value }) => {
+    if (typeof value === 'string') {
+      return value.toLowerCase() === 'true';
+    }
+    return value;
+  })
+  @IsBoolean()
+  q6_english_proficiency?: boolean;
+
+  @ApiProperty({
+    description: 'Q7: Night shifts',
+    required: false,
+  })
+  @IsOptional()
+  @Transform(({ value }) => {
+    if (typeof value === 'string') {
+      return value.toLowerCase() === 'true';
+    }
+    return value;
+  })
+  @IsBoolean()
+  q7_night_shifts?: boolean;
+
+  @ApiProperty({
+    description: 'Q8: Hazardous materials',
+    required: false,
+  })
+  @IsOptional()
+  @Transform(({ value }) => {
+    if (typeof value === 'string') {
+      return value.toLowerCase() === 'true';
+    }
+    return value;
+  })
+  @IsBoolean()
+  q8_hazardous_materials?: boolean;
+
+  @ApiProperty({
+    description: 'Q9: Refrigerated transport',
+    required: false,
+  })
+  @IsOptional()
+  @Transform(({ value }) => {
+    if (typeof value === 'string') {
+      return value.toLowerCase() === 'true';
+    }
+    return value;
+  })
+  @IsBoolean()
+  q9_refrigerated_transport?: boolean;
+
+  // Endorsement capabilities
+  @ApiProperty({
+    description: 'Can handle endorsement hazardous material',
+    required: false,
+  })
+  @IsOptional()
+  @Transform(({ value }) => {
+    if (typeof value === 'string') {
+      return value.toLowerCase() === 'true';
+    }
+    return value;
+  })
+  @IsBoolean()
+  can_handle_endorsement_hazardous_material?: boolean;
+
+  @ApiProperty({
+    description: 'Can handle endorsement tank vehicles',
+    required: false,
+  })
+  @IsOptional()
+  @Transform(({ value }) => {
+    if (typeof value === 'string') {
+      return value.toLowerCase() === 'true';
+    }
+    return value;
+  })
+  @IsBoolean()
+  can_handle_endorsement_tank_vehicles?: boolean;
+
+  @ApiProperty({
+    description: 'Can handle endorsement passenger vehicle',
+    required: false,
+  })
+  @IsOptional()
+  @Transform(({ value }) => {
+    if (typeof value === 'string') {
+      return value.toLowerCase() === 'true';
+    }
+    return value;
+  })
+  @IsBoolean()
+  can_handle_endorsement_passenger_vehicle?: boolean;
+
+  @ApiProperty({
+    description: 'Can handle endorsement passengers vehicle',
+    required: false,
+  })
+  @IsOptional()
+  @Transform(({ value }) => {
+    if (typeof value === 'string') {
+      return value.toLowerCase() === 'true';
+    }
+    return value;
+  })
+  @IsBoolean()
+  can_handle_endorsement_passengers_vehicle?: boolean;
+
+  @ApiProperty({
+    description: 'Can handle endorsement school bus',
+    required: false,
+  })
+  @IsOptional()
+  @Transform(({ value }) => {
+    if (typeof value === 'string') {
+      return value.toLowerCase() === 'true';
+    }
+    return value;
+  })
+  @IsBoolean()
+  can_handle_endorsement_school_bus?: boolean;
+
+  @ApiProperty({
+    description: 'Can handle endorsement double type trailers',
+    required: false,
+  })
+  @IsOptional()
+  @Transform(({ value }) => {
+    if (typeof value === 'string') {
+      return value.toLowerCase() === 'true';
+    }
+    return value;
+  })
+  @IsBoolean()
+  can_handle_endorsement_double_type_trailers?: boolean;
+
+  @ApiProperty({
+    description: 'Can handle endorsement tank and hazardous',
+    required: false,
+  })
+  @IsOptional()
+  @Transform(({ value }) => {
+    if (typeof value === 'string') {
+      return value.toLowerCase() === 'true';
+    }
+    return value;
+  })
+  @IsBoolean()
+  can_handle_endorsement_tank_and_hazardous?: boolean;
+
+  @ApiProperty({
+    description: 'Can handle endorsement manual transmission',
+    required: false,
+  })
+  @IsOptional()
+  @Transform(({ value }) => {
+    if (typeof value === 'string') {
+      return value.toLowerCase() === 'true';
+    }
+    return value;
+  })
+  @IsBoolean()
+  can_handle_endorsement_manual?: boolean;
+
+  @ApiProperty({
+    description: 'Can handle endorsement automatic transmission',
+    required: false,
+  })
+  @IsOptional()
+  @Transform(({ value }) => {
+    if (typeof value === 'string') {
+      return value.toLowerCase() === 'true';
+    }
+    return value;
+  })
+  @IsBoolean()
+  can_handle_endorsement_automatic?: boolean;
+
+  @ApiProperty({
+    description: 'Can handle endorsement mammal',
+    required: false,
+  })
+  @IsOptional()
+  @Transform(({ value }) => {
+    if (typeof value === 'string') {
+      return value.toLowerCase() === 'true';
+    }
+    return value;
+  })
+  @IsBoolean()
+  can_handle_endorsement_mammal?: boolean;
+
+  @ApiProperty({
+    description: 'Document metadata for file uploads',
+    required: false,
+  })
+  @IsOptional()
+  documentsMeta?: string;
+
+  // Owner Operator specific documents
+  @ApiProperty({
+    description: 'Proof of Vehicle Insurance - Required for Owner Operators',
+    required: false,
   })
   @ValidateIf((o) => o.driver_type === DriverTypeEnum.OWNER_OPERATOR)
-  @IsEnum(DriverEntityTypeEnum)
-  @IsNotEmpty()
-  entity_type?: DriverEntityTypeEnum;
+  @IsOptional()
+  proof_of_vehicle_insurance?: Express.Multer.File;
 
-  // Motor Vehicle Record fields
   @ApiProperty({
-    description: 'Type of Max Motor Vehicle Record',
-    required: true,
+    description: 'Maintenance Logs - Optional for Owner Operators',
+    required: false,
   })
+  @ValidateIf((o) => o.driver_type === DriverTypeEnum.OWNER_OPERATOR)
+  @IsOptional()
+  maintenance_logs?: Express.Multer.File;
+
+  @ApiProperty({
+    description: 'IFTA Registration - Optional for Owner Operators',
+    required: false,
+  })
+  @ValidateIf((o) => o.driver_type === DriverTypeEnum.OWNER_OPERATOR)
+  @IsOptional()
+  ifta_registration?: Express.Multer.File;
+
+  @ApiProperty({
+    description: 'W-9 Form - Required for Owner Operators',
+    required: false,
+  })
+  @ValidateIf((o) => o.driver_type === DriverTypeEnum.OWNER_OPERATOR)
+  @IsOptional()
+  w9_form?: Express.Multer.File;
+
+  @ApiProperty({
+    description: 'Operating Authority Docs - Required for Owner Operators',
+    required: false,
+  })
+  @ValidateIf((o) => o.driver_type === DriverTypeEnum.OWNER_OPERATOR)
+  @IsOptional()
+  operating_authority_docs?: Express.Multer.File;
+
+  @ApiProperty({
+    description: 'Vehicle Registration - Required for Owner Operators',
+    required: false,
+  })
+  @ValidateIf((o) => o.driver_type === DriverTypeEnum.OWNER_OPERATOR)
+  @IsOptional()
+  vehicle_registration?: Express.Multer.File;
+
+  @ApiProperty({
+    description: 'Other Document - Optional for Owner Operators',
+    required: false,
+  })
+  @ValidateIf((o) => o.driver_type === DriverTypeEnum.OWNER_OPERATOR)
+  @IsOptional()
+  other_document?: Express.Multer.File;
+
+  // W2 specific documents
+  @ApiProperty({
+    description: 'W-4 Form - Required for W2 drivers',
+    required: false,
+  })
+  @ValidateIf((o) => o.driver_type === DriverTypeEnum.W2)
+  @IsOptional()
+  w4_form?: Express.Multer.File;
+
+  @ApiProperty({
+    description: 'DOT Medical Card - Required for W2 drivers',
+    required: false,
+  })
+  @ValidateIf((o) => o.driver_type === DriverTypeEnum.W2)
+  @IsOptional()
+  dot_medical_card?: Express.Multer.File;
+
+  @ApiProperty({
+    description: 'I-9 Employment Eligibility - Required for W2 drivers',
+    required: false,
+  })
+  @ValidateIf((o) => o.driver_type === DriverTypeEnum.W2)
+  @IsOptional()
+  i9_employment_eligibility?: Express.Multer.File;
+
+  // Lease Own specific documents
+  @ApiProperty({
+    description: 'Truck Registration - Required for Lease Own drivers',
+    required: false,
+  })
+  @ValidateIf((o) => o.driver_type === DriverTypeEnum.LEASE_OWN)
+  @IsOptional()
+  truck_registration?: Express.Multer.File;
+
+  @ApiProperty({
+    description: 'Lease Agreement - Required for Lease Own drivers',
+    required: false,
+  })
+  @ValidateIf((o) => o.driver_type === DriverTypeEnum.LEASE_OWN)
+  @IsOptional()
+  lease_agreement?: Express.Multer.File;
+
+  @ApiProperty({
+    description:
+      'Lease Proof of Vehicle Insurance - Required for Lease Own drivers',
+    required: false,
+  })
+  @ValidateIf((o) => o.driver_type === DriverTypeEnum.LEASE_OWN)
+  @IsOptional()
+  lease_proof_of_vehicle_insurance?: Express.Multer.File;
+
+  @ApiProperty({
+    description: 'Lease Maintenance Logs - Required for Lease Own drivers',
+    required: false,
+  })
+  @ValidateIf((o) => o.driver_type === DriverTypeEnum.LEASE_OWN)
+  @IsOptional()
+  lease_maintenance_logs?: Express.Multer.File;
+
+  @ApiProperty({
+    description: 'Lease W-9 Form - Required for Lease Own drivers',
+    required: false,
+  })
+  @ValidateIf((o) => o.driver_type === DriverTypeEnum.LEASE_OWN)
+  @IsOptional()
+  lease_w9_form?: Express.Multer.File;
+
+  @ApiProperty({
+    description: 'Lease IFTA Registration - Optional for Lease Own drivers',
+    required: false,
+  })
+  @ValidateIf((o) => o.driver_type === DriverTypeEnum.LEASE_OWN)
+  @IsOptional()
+  lease_ifta_registration?: Express.Multer.File;
+
+  @ApiProperty({
+    description: 'Lease Other Document - Optional for Lease Own drivers',
+    required: false,
+  })
+  @ValidateIf((o) => o.driver_type === DriverTypeEnum.LEASE_OWN)
+  @IsOptional()
+  lease_other_document?: Express.Multer.File;
+
+  // License fields (common for all driver types)
+  @ApiProperty({
+    description: 'License number',
+    required: false,
+  })
+  @IsOptional()
   @IsString()
-  @IsNotEmpty()
-  type_of_max_motor_vehicle_recond: string;
+  license_number?: string;
 
   @ApiProperty({
-    description: 'Number of years for Max Motor Vehicle Record',
-    required: true,
+    description: 'License expiry date',
+    required: false,
   })
-  @IsInt()
-  @IsNotEmpty()
-  no_of_years_max_motor_vehicle_recond: number;
-
-  // Drug Test fields
-  @ApiProperty({
-    description: 'Whether the driver has refused or failed a drug test',
-    required: true,
-  })
-  @IsBoolean()
-  @IsNotEmpty()
-  is_released_or_failed_drug_test: boolean;
-
-  // Certification questions
-  @ApiProperty({
-    description: 'Ability to work in the USA',
-    required: true,
-  })
-  @IsBoolean()
-  @IsNotEmpty()
-  is_able_to_Work_in_USA: boolean;
+  @IsOptional()
+  @IsString()
+  license_expiry_date?: string;
 
   @ApiProperty({
-    description: 'Ability to work abroad',
-    required: true,
+    description: 'License country',
+    required: false,
   })
-  @IsBoolean()
-  @IsNotEmpty()
-  is_able_to_Work_abroad: boolean;
+  @IsOptional()
+  @IsString()
+  license_country?: string;
 
   @ApiProperty({
-    description: 'Able to pass random employment urinalysis',
-    required: true,
+    description: 'License state',
+    required: false,
   })
-  @IsBoolean()
-  @IsNotEmpty()
-  q1_urinalysis: boolean;
+  @IsOptional()
+  @IsString()
+  license_state?: string;
 
   @ApiProperty({
-    description: 'Medical conditions preventing work',
-    required: true,
+    description: 'CDL class type',
+    required: false,
   })
-  @IsBoolean()
-  @IsNotEmpty()
-  q2_medical_conditions: boolean;
+  @IsOptional()
+  @IsString()
+  cdl_class_type?: string;
 
   @ApiProperty({
-    description: 'Clean driving record/MVR',
-    required: true,
+    description: 'CDL experience',
+    required: false,
   })
-  @IsBoolean()
-  @IsNotEmpty()
-  q3_clean_driving_record: boolean;
-
-  @ApiProperty({
-    description: 'Able to lift 50lbs',
-    required: true,
-  })
-  @IsBoolean()
-  @IsNotEmpty()
-  q4_able_to_lift: boolean;
-
-  @ApiProperty({
-    description: 'Able to sit for long periods',
-    required: true,
-  })
-  @IsBoolean()
-  @IsNotEmpty()
-  q5_able_to_sit: boolean;
-
-  @ApiProperty({
-    description: 'Able to read, write, and speak English',
-    required: true,
-  })
-  @IsBoolean()
-  @IsNotEmpty()
-  q6_english_proficiency: boolean;
-
-  @ApiProperty({
-    description: 'Willing to work night shifts',
-    required: true,
-  })
-  @IsBoolean()
-  @IsNotEmpty()
-  q7_night_shifts: boolean;
-
-  @ApiProperty({
-    description: 'Experience with hazardous materials',
-    required: true,
-  })
-  @IsBoolean()
-  @IsNotEmpty()
-  q8_hazardous_materials: boolean;
-
-  @ApiProperty({
-    description: 'Experience with refrigerated transportation',
-    required: true,
-  })
-  @IsBoolean()
-  @IsNotEmpty()
-  q9_refrigerated_transport: boolean;
-
-  // Endorsements
-  @ApiProperty({
-    description: 'Hazardous Materials endorsement',
-    required: true,
-  })
-  @IsBoolean()
-  @IsNotEmpty()
-  can_handle_endorsement_hazardous_material: boolean;
-
-  @ApiProperty({
-    description: 'Tank Vehicles endorsement',
-    required: true,
-  })
-  @IsBoolean()
-  @IsNotEmpty()
-  can_handle_endorsement_tank_vehicles: boolean;
-
-  @ApiProperty({
-    description: 'Passengers Vehicle endorsement',
-    required: true,
-  })
-  @IsBoolean()
-  @IsNotEmpty()
-  can_handle_endorsement_passengers_vehicle: boolean;
-
-  @ApiProperty({
-    description: 'School Bus endorsement',
-    required: true,
-  })
-  @IsBoolean()
-  @IsNotEmpty()
-  can_handle_endorsement_school_bus: boolean;
-
-  @ApiProperty({
-    description: 'Double Type Trailers endorsement',
-    required: true,
-  })
-  @IsBoolean()
-  @IsNotEmpty()
-  can_handle_endorsement_double_type_trailers: boolean;
-
-  @ApiProperty({
-    description: 'Tank and Hazardous endorsement',
-    required: true,
-  })
-  @IsBoolean()
-  @IsNotEmpty()
-  can_handle_endorsement_tank_and_hazardous: boolean;
-
-  @ApiProperty({
-    description: 'Manual transmission experience',
-    required: true,
-  })
-  @IsBoolean()
-  @IsNotEmpty()
-  can_handle_endorsement_mammal: boolean;
-
-  @ApiProperty({
-    description: 'Automatic transmission experience',
-    required: true,
-  })
-  @IsBoolean()
-  @IsNotEmpty()
-  can_handle_endorsement_automatic: boolean;
+  @IsOptional()
+  @IsString()
+  cdl_experiense?: string;
 }

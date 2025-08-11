@@ -11,16 +11,25 @@ import { Applicant } from '../job/entities/applicant.entity';
 import { JobApplicant } from '../job/entities/job-applicant.entity';
 import { JobModule } from '../job/job.module';
 import { ShipmentModule } from '../shipment/shipment.module';
+import { DocumentModule } from '../document/document.module';
+import { LicenseEntity } from '../user/entities/license.entity';
+import { LicenseService } from '../user/services/license.service';
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([Driver, Applicant, JobApplicant]),
+    TypeOrmModule.forFeature([Driver, Applicant, JobApplicant, LicenseEntity]),
     UserModule,
     AuthModule,
     JobModule,
     ShipmentModule,
+    DocumentModule,
   ],
-  providers: [DriverService, ApplicantService, JobApplicantService],
+  providers: [
+    DriverService,
+    ApplicantService,
+    JobApplicantService,
+    LicenseService,
+  ],
   controllers: [DriverController],
   exports: [DriverService],
 })

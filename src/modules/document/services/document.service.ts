@@ -7,6 +7,7 @@ import { Documentable } from '../classes/documentable.interface';
 import { UpsertDocumentDto } from '../dto/upsert-document.dto';
 import { DocumentEntity } from '../entities/document.entity';
 import { S3Service } from './s3.service';
+import { DocumentTypeEnum } from '@app/shared/enums/document-type.enum';
 
 @Injectable()
 export class DocumentService {
@@ -58,7 +59,7 @@ export class DocumentService {
   async findByType(
     user_id: number,
     documentable: Documentable,
-    type: string,
+    type: DocumentTypeEnum,
     withPath = false,
   ) {
     const document = await this.qb({ user_id, documentable })
@@ -79,10 +80,39 @@ export class DocumentService {
     return document;
   }
 
+  async uploadAndSaveDocuments(
+    files: Express.Multer.File[],
+    metaRaw: string,
+    user: User,
+    documentableId: number,
+    documentableType: string,
+  ): Promise<void> {
+    const documentsMeta = metaRaw ? JSON.parse(metaRaw) : [];
+
+    for (let i = 0; i < files.length; i++) {
+      const file = files[i];
+      const meta = documentsMeta[i];
+
+      const s3Path = await this.s3Service.uploadFile(file);
+
+      const document = this.documentRepository.create({
+        type: meta?.type as DocumentTypeEnum,
+        name: meta?.name || file.originalname,
+        description: meta?.description,
+        user,
+        documentable_id: documentableId,
+        documentable_type: documentableType,
+        path: s3Path,
+      });
+
+      await this.documentRepository.save(document);
+    }
+  }
+
   async upsert(
     user_id: number,
     documentable: Documentable,
-    type: string,
+    type: DocumentTypeEnum,
     dto: UpsertDocumentDto,
   ): Promise<DocumentEntity | null> {
     let document = await this.findByType(user_id, documentable, type);
@@ -111,7 +141,11 @@ export class DocumentService {
     return await this.documentRepository.save(document);
   }
 
-  async remove(user_id: number, documentable: Documentable, type: string) {
+  async remove(
+    user_id: number,
+    documentable: Documentable,
+    type: DocumentTypeEnum,
+  ) {
     const document = await this.qb({ user_id, documentable })
       .andWhere('document.type = :type', { type })
       .getOne();
@@ -120,5 +154,23 @@ export class DocumentService {
       await this.s3Service.deleteObject(document.path);
       await this.documentRepository.delete(document.id);
     }
+  }
+
+  async transformDocumentPaths(
+    documents: DocumentEntity[],
+  ): Promise<DocumentEntity[]> {
+    for (const document of documents) {
+      if (document.path && !document.path.startsWith('http')) {
+        document.path = this.s3Service.getFullUrl(document.path);
+      }
+    }
+    return documents;
+  }
+
+  getFullDocumentUrl(path: string): string {
+    if (path && !path.startsWith('http')) {
+      return this.s3Service.getFullUrl(path);
+    }
+    return path;
   }
 }
