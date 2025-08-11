@@ -65,12 +65,6 @@ export class DriverController {
   // async createTruck(@Body() body: CreateDriverDto) {
   //   return this.driverServie.createDriver(body);
   // }
-  // @Post('create-truck')
-  // @CervelloPartners()
-  // @AdminAndManagerWithHr()
-  // async createTruck(@Body() body: CreateDriverDto) {
-  //   return this.driverServie.createDriver(body);
-  // }
 
   @Patch('accept-reject-invite/:shipment_order_id')
   @CervelloPartners()
