@@ -12,6 +12,8 @@ import {
 import { Server, Socket } from 'socket.io';
 import { ChatService } from './chat.service';
 import { WsAuthGuard } from './gaurds/ws.gaurds';
+import { SendMessageDto } from './dtos/send-message.dto';
+import { QuotationService } from './services/quotation.service';
 
 @WebSocketGateway({
   cors: true,
@@ -24,6 +26,7 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
 
   constructor(
     private readonly chatService: ChatService,
+    private readonly quotationService: QuotationService,
     private jwtService: JwtService,
   ) {}
 
@@ -44,9 +47,6 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
       client.data.user = payload;
       client.data.userId = payload.id;
       client.join(`${client.data.userId}`);
-      console.log(
-        `User connected: ${client.data.userId} (${client.data.user.full_name || 'Unknown User'})`,
-      );
     } catch (error) {
       console.error('Connection authentication failed:', error.message);
       client.emit('error', { message: 'Authentication failed' });
@@ -55,7 +55,8 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
   }
 
   handleDisconnect(client: Socket) {
-    console.log(`Client disconnected: ${client.id}`);
+    // User disconnected
+    console.log(`User ${client.data?.userId || 'unknown'} disconnected`);
   }
 
   @SubscribeMessage('join_room')
@@ -94,22 +95,35 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
   @SubscribeMessage('send_message')
   async handleMessage(
     @ConnectedSocket() client: Socket,
-    @MessageBody() data: { roomId: number; message: string },
+    @MessageBody() data: SendMessageDto,
   ) {
+    console.log('=== GATEWAY MESSAGE DEBUG ===');
+    console.log('Raw WebSocket data:', JSON.stringify(data, null, 2));
+    console.log('Message type:', data.type);
+    console.log('User ID from client:', client.data.user.id);
+    console.log('==============================');
+
     const userId = client.data.user.id;
 
     try {
-      const savedMessage = await this.chatService.sendMessage(
-        data.roomId,
-        userId,
-        data.message,
-      );
+      const savedMessage = await this.chatService.sendMessage({
+        ...data,
+        userId: userId,
+      });
+      console.log('=== MESSAGE SAVED SUCCESSFULLY ===');
+      console.log('Saved message:', JSON.stringify(savedMessage, null, 2));
+      console.log('==================================');
+
       // 1. Confirm to sender that message was sent
       client.emit('message_sent', {
-        messageId: savedMessage.message,
+        messageId: savedMessage.id,
         status: 'sent',
       });
-      // 2. Broadcast to all users in room (including sender for multi-device sync)
+
+      // 2. Send the complete message back to sender (for immediate UI update)
+      client.emit('new_message', savedMessage);
+
+      // 3. Broadcast to all OTHER users in room (excluding sender to avoid duplicate)
       client.to(`room_${data.roomId}`).emit('new_message', savedMessage);
 
       // 3. Send push notifications to offline users (optional)
@@ -117,6 +131,9 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
 
       // return { success: true, messageId: savedMessage.id };
     } catch (error) {
+      console.error('=== GATEWAY ERROR ===');
+      console.error('Error details:', error);
+      console.error('=====================');
       client.emit('error', { message: error.message });
     }
   }
@@ -212,6 +229,120 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
       roomId: data.roomId,
       users: onlineUsers,
     });
+  }
+
+  // New: Handle quotation accept/reject
+  @UseGuards(WsAuthGuard)
+  @SubscribeMessage('quotation_response')
+  async handleQuotationResponse(
+    @ConnectedSocket() client: Socket,
+    @MessageBody()
+    data: { quotationId: number; action: 'accept' | 'reject'; roomId: number },
+  ) {
+    try {
+      console.log('=== WEBSOCKET QUOTATION RESPONSE ===');
+      console.log('Data received:', JSON.stringify(data, null, 2));
+      console.log('User ID:', client.data.user.id);
+      console.log('User name:', client.data.user.full_name);
+
+      const userId = client.data.user.id;
+      let updatedQuotation;
+      let shipmentData = null;
+
+      if (data.action === 'accept') {
+        console.log('Processing ACCEPT action...');
+        updatedQuotation = await this.quotationService.acceptQuotation(
+          data.quotationId,
+          userId,
+        );
+        console.log(
+          'Accept result:',
+          JSON.stringify(updatedQuotation, null, 2),
+        );
+
+        // Get updated shipment data for shipment_updated event
+        if (updatedQuotation && updatedQuotation.shipment_id) {
+          // Note: You might need to inject ShipmentService to get the updated shipment
+          // For now, we'll include shipment_id and status in the payload
+          shipmentData = {
+            id: updatedQuotation.shipment_id,
+            negotiation_state: 'accepted',
+            quote_amount: updatedQuotation.amount,
+            quotation_manager_id: updatedQuotation.created_by_user_id,
+          };
+        }
+      } else if (data.action === 'reject') {
+        console.log('Processing REJECT action...');
+        updatedQuotation = await this.quotationService.rejectQuotation(
+          data.quotationId,
+          userId,
+        );
+        console.log(
+          'Reject result:',
+          JSON.stringify(updatedQuotation, null, 2),
+        );
+
+        // Get updated shipment data for shipment_updated event
+        if (updatedQuotation && updatedQuotation.shipment_id) {
+          shipmentData = {
+            id: updatedQuotation.shipment_id,
+            negotiation_state: 'rejected',
+            quote_amount: updatedQuotation.amount,
+            quotation_manager_id: updatedQuotation.created_by_user_id,
+          };
+        }
+      } else {
+        client.emit('quotation_response_error', {
+          quotationId: data.quotationId,
+          message: 'Invalid action. Use "accept" or "reject"',
+        });
+        return;
+      }
+
+      // Emit to the room that quotation has been responded to
+      console.log(`Emitting quotation_updated to room_${data.roomId}`);
+      this.server.to(`room_${data.roomId}`).emit('quotation_updated', {
+        quotation: updatedQuotation,
+        action: data.action,
+        respondedBy: {
+          id: userId,
+          name: client.data.user.full_name,
+        },
+        timestamp: new Date(),
+      });
+
+      // CRITICAL: Emit shipment_updated event for quote managers
+      if (shipmentData) {
+        console.log('Emitting shipment_updated to all users');
+        this.server.emit('shipment_updated', {
+          shipment: shipmentData,
+          action: data.action,
+          quotationId: data.quotationId,
+          updatedBy: {
+            id: userId,
+            name: client.data.user.full_name,
+          },
+          timestamp: new Date(),
+        });
+      }
+
+      // Confirm to sender
+      console.log('Emitting quotation_response_success to sender');
+      client.emit('quotation_response_success', {
+        quotation: updatedQuotation,
+        action: data.action,
+      });
+
+      console.log('=== WEBSOCKET QUOTATION RESPONSE END ===');
+    } catch (error) {
+      console.error('=== WEBSOCKET QUOTATION ERROR ===');
+      console.error('Error details:', error);
+      console.error('=====================================');
+      client.emit('quotation_response_error', {
+        quotationId: data.quotationId,
+        message: error.message,
+      });
+    }
   }
 
   private extractTokenFromClient(client: Socket): string | null {

@@ -1,27 +1,42 @@
-// src/user/dto/create-user.dto.ts
-
-import { ApiProperty } from '@nestjs/swagger';
-import { IsNumber, IsString } from 'class-validator';
+import {
+  IsEnum,
+  IsNotEmpty,
+  IsNumber,
+  IsString,
+  IsUrl,
+  ValidateIf,
+  IsOptional,
+} from 'class-validator';
+import { ChatMessageTypeEnum } from '../enums/chat.message.enum';
 
 export class SendMessageDto {
-  @ApiProperty({
-    description: 'Room Id where are messages are being broadcasted',
-    example: 1,
-  })
+  @IsOptional()
+  @IsEnum(ChatMessageTypeEnum)
+  type?: ChatMessageTypeEnum = ChatMessageTypeEnum.TEXT; // Default to TEXT type
+
+  @IsString()
+  @IsNotEmpty()
+  message: string; // Renamed from 'message' to match your payload
+
+  @ValidateIf((o) => o.type === ChatMessageTypeEnum.DOCUMENT)
+  @IsUrl()
+  @IsOptional()
+  document_url?: string;
+
+  @ValidateIf((o) => o.type === ChatMessageTypeEnum.QUOTATION)
   @IsNumber()
+  shipment_id?: number;
+
+  @ValidateIf((o) => o.type === ChatMessageTypeEnum.QUOTATION)
+  @IsNumber()
+  @IsOptional()
+  quotation_amount?: number;
+
+  @IsNumber()
+  @IsNotEmpty()
   roomId: number;
 
-  @ApiProperty({
-    description: 'User Id who is sending messages',
-    example: 101,
-  })
   @IsNumber()
+  @IsNotEmpty()
   userId: number;
-
-  @ApiProperty({
-    description: 'Message which user wants to send',
-    example: 'hell0',
-  })
-  @IsString()
-  message: string;
 }

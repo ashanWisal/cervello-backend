@@ -29,5 +29,6 @@ export enum TableAlias {
   OTP = 'otps',
   CHAT_ROOM = 'chat_rooms',
   CHAT_ROOM_PARTICIPANT = 'chat_room_participants',
+  QUOTATION = 'quotations',
   CHAT_MESSAGE = 'chat_messages',
 }
