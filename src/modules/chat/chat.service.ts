@@ -12,6 +12,8 @@ import { FindChatRoomsDto } from './dtos/find-room.dto';
 import { ChatMessage } from './entities/chat-message.entity';
 import { ChatRoomParticipant } from './entities/chat-room-participants.entity';
 import { ChatRoom } from './entities/chat-room.entity';
+import { ChatMessageTypeEnum } from './enums/chat.message.enum';
+import { Quotation } from './entities/quotation.entity';
 
 @Injectable()
 export class ChatService {
@@ -20,6 +22,7 @@ export class ChatService {
     @InjectRepository(ChatRoomParticipant)
     private participantRepo: Repository<ChatRoomParticipant>,
     @InjectRepository(ChatMessage) private messageRepo: Repository<ChatMessage>,
+    @InjectRepository(Quotation) private quotationRepo: Repository<Quotation>,
     private userService: UserService,
   ) {}
 
@@ -146,40 +149,109 @@ export class ChatService {
   //     return savedRoom;
   // }
 
-  async sendMessage(
-    roomId: number,
-    userId: number,
-    content: string,
-  ): Promise<ChatMessage> {
-    const chatRoom = await this.chatRoomRepo.findOne({
-      where: { id: roomId },
-      relations: ['participants'],
-    });
-    if (!chatRoom) throw new Error('Room not found');
-
-    const isParticipant = chatRoom.participants.some(
-      (p) => p.user_id === userId,
+  async sendMessage(dto: {
+    roomId: number;
+    userId: number;
+    type?: ChatMessageTypeEnum;
+    message: string;
+    quotation_amount?: number;
+    document_url?: string;
+  }): Promise<any> {
+    console.log('=== SEND MESSAGE DEBUG ===');
+    console.log('Received DTO:', JSON.stringify(dto, null, 2));
+    console.log('Message type:', dto.type);
+    console.log(
+      'Is quotation type?',
+      dto.type === ChatMessageTypeEnum.QUOTATION,
     );
-    if (!isParticipant) throw new Error('User not in room');
+    console.log('Quotation amount:', dto.quotation_amount);
+    console.log('=========================');
 
-    const user = await this.userService.findOne(userId);
+    try {
+      // Verify room and user access
+      const chatRoom = await this.chatRoomRepo.findOne({
+        where: { id: dto.roomId },
+        relations: ['participants'],
+      });
 
-    const message = this.messageRepo.create({
-      chat_room: { id: roomId } as any,
-      sender: user,
-      message: content,
-    });
+      if (!chatRoom) throw new Error('Room not found');
 
-    const savedMessage = await this.messageRepo.save(message);
+      const isParticipant = chatRoom.participants.some(
+        (p) => p.user_id === dto.userId,
+      );
+      if (!isParticipant) throw new Error('User not in room');
 
-    return {
-      ...savedMessage,
-      sender: {
-        id: user.id,
-        full_name: user.full_name,
-        role: user.role.name,
-      },
-    } as any;
+      const user = await this.userService.findOne(dto.userId);
+      if (!user) throw new Error('User not found');
+
+      let quotation: Quotation | null = null;
+
+      // Handle quotation creation/update if it's a quotation message
+      if (dto.type === ChatMessageTypeEnum.QUOTATION) {
+        if (!dto.quotation_amount) {
+          throw new Error(
+            'Quotation amount is required for quotation messages',
+          );
+        }
+
+        console.log('Processing quotation with data:', {
+          shipment_id: chatRoom.shipment_id,
+          chat_room_id: chatRoom.id,
+          amount: dto.quotation_amount,
+          type: dto.type,
+        });
+
+        // Create new quotation (this will auto-supersede previous pending ones)
+        quotation = await this.quotationRepo.save({
+          shipment_id: chatRoom.shipment_id,
+          chat_room_id: chatRoom.id,
+          created_by_user_id: dto.userId,
+          amount: dto.quotation_amount,
+          status: 'PENDING' as any, // Cast to avoid enum issue
+          version: 1, // Will be auto-incremented in service if needed
+          expires_at: new Date(Date.now() + 24 * 60 * 60 * 1000), // 24 hours
+        });
+
+        console.log('New quotation created:', quotation);
+      }
+
+      // Create the chat message
+      const messageData: Partial<ChatMessage> = {
+        chat_room: { id: dto.roomId } as ChatRoom,
+        sender: user,
+        type: dto.type || ChatMessageTypeEnum.TEXT,
+        message: dto.message,
+        document_url: dto.document_url,
+        quotation_id: quotation?.id,
+      };
+
+      const message = this.messageRepo.create(messageData);
+      const savedMessage = await this.messageRepo.save(message);
+
+      // No need to update quotation back-reference as it's now OneToMany
+
+      // Return the complete message with relations
+      const messageWithRelations = await this.messageRepo.findOne({
+        where: { id: savedMessage.id },
+        relations: ['sender', 'quotation', 'chat_room'],
+      });
+
+      // If this is a quotation message, ensure we return the complete quotation object
+      if (quotation && messageWithRelations) {
+        // Fetch the complete quotation with all fields
+        const completeQuotation = await this.quotationRepo.findOne({
+          where: { id: quotation.id },
+          relations: ['shipment', 'created_by_user'],
+        });
+
+        // Attach the complete quotation to the message
+        messageWithRelations.quotation = completeQuotation;
+      }
+
+      return messageWithRelations;
+    } catch (error) {
+      throw error;
+    }
   }
 
   async isRoomParticipant(roomId: number, userId: number): Promise<boolean> {
@@ -228,7 +300,12 @@ export class ChatService {
   async getMessages(roomId: number) {
     return this.messageRepo.find({
       where: { chat_room: { id: roomId } },
-      relations: ['sender'],
+      relations: [
+        'sender',
+        'quotation',
+        'quotation.created_by_user',
+        'quotation.shipment',
+      ],
       order: { sent_at: 'ASC' },
     });
   }
@@ -239,7 +316,12 @@ export class ChatService {
 
     const [messages, total] = await this.messageRepo.findAndCount({
       where: { chat_room: { id: roomId } },
-      relations: ['sender'],
+      relations: [
+        'sender',
+        'quotation',
+        'quotation.created_by_user',
+        'quotation.shipment',
+      ],
       order: { sent_at: 'ASC' },
       skip: (page - 1) * limit,
       take: limit,

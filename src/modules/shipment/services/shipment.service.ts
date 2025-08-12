@@ -204,6 +204,10 @@ export class ShipmentService {
   }
 
   async acceptOrReject(id: number, dto: QuoteAcceptReject) {
+    console.log('=== ACCEPT OR REJECT DEBUG ===');
+    console.log(`Shipment ID: ${id}`);
+    console.log(`Action: ${dto.negotiation_state}`);
+
     const shipment = await this.findById(id);
 
     if (!shipment) {
@@ -214,18 +218,36 @@ export class ShipmentService {
       shipment.negotiation_state = NegotiationStateEnum.ACCEPTED;
       shipment.negotiating_status = NegotiationEnum.IN_TRANSIT;
 
-      const shipmentOrderDto: CreateShipmentOrderDto = {
-        shipment_id: shipment.id,
-        delivery_status: DeliveryStatusEnum.PENDING,
-        order_status: DeliveryStatusEnum.PENDING,
-      };
+      // Check if shipment order already exists to avoid duplicate creation
+      const existingOrders =
+        await this.shipmentOrderService.findOrderForPartners({
+          shipment_id: shipment.id,
+        });
 
-      await this.shipmentOrderService.createShipmentOrder(shipmentOrderDto);
+      console.log(
+        `Existing shipment orders for shipment ${shipment.id}:`,
+        existingOrders?.length || 0,
+      );
+
+      // Only create shipment order if one doesn't already exist
+      if (!existingOrders || existingOrders.length === 0) {
+        const shipmentOrderDto: CreateShipmentOrderDto = {
+          shipment_id: shipment.id,
+          delivery_status: DeliveryStatusEnum.PENDING,
+          order_status: DeliveryStatusEnum.PENDING,
+        };
+
+        console.log('Creating new shipment order:', shipmentOrderDto);
+        await this.shipmentOrderService.createShipmentOrder(shipmentOrderDto);
+      } else {
+        console.log('Shipment order already exists, skipping creation');
+      }
     } else {
       shipment.negotiation_state = NegotiationStateEnum.REJECTED;
       shipment.negotiating_status = NegotiationEnum.NEGOTIATING;
     }
 
+    console.log('==============================');
     return await this.shipmentRepository.save(shipment);
   }
 

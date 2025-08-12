@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { Module, forwardRef } from '@nestjs/common';
 import { ChatController } from './chat.controller';
 import { ChatService } from './chat.service';
 import { ChatGateway } from './chat.gateway';
@@ -9,15 +9,23 @@ import { ChatMessage } from './entities/chat-message.entity';
 import { UserModule } from '../user/user.module';
 import { JwtModule } from '@nestjs/jwt';
 import { ShipmentModule } from '../shipment/shipment.module';
+import { Quotation } from './entities/quotation.entity';
+import { QuotationService } from './services/quotation.service';
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([ChatMessage, ChatRoomParticipant, ChatRoom]),
+    TypeOrmModule.forFeature([
+      ChatMessage,
+      ChatRoomParticipant,
+      ChatRoom,
+      Quotation,
+    ]),
     UserModule,
     JwtModule,
-    ShipmentModule,
+    forwardRef(() => ShipmentModule),
   ],
   controllers: [ChatController],
-  providers: [ChatService, ChatGateway],
+  providers: [ChatService, ChatGateway, QuotationService],
+  exports: [QuotationService], // Export for use in other modules
 })
 export class ChatModule {}
