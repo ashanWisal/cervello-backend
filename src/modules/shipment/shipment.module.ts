@@ -10,6 +10,7 @@ import { ShipmentTypeService } from './services/shipment-type.service';
 import { ShipmentService } from './services/shipment.service';
 
 import { CustomerModule } from '../customer/customer.module';
+import { DocumentModule } from '../document/document.module';
 import { Package } from './entities/package.entity';
 import { ShipmentCategory } from './entities/shipment-category.entity';
 import { ShipmentType } from './entities/shipment-type.entity';
@@ -31,6 +32,7 @@ import { ShipmentInvoiceService } from './services/shipment-invoice.service';
       Invoice,
     ]),
     forwardRef(() => CustomerModule),
+    DocumentModule,
   ],
   providers: [
     ShipmentService,

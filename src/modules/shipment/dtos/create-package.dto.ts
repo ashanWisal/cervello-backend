@@ -1,4 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
+import { Type } from 'class-transformer';
 import { IsBoolean, IsNumber, IsOptional, IsString } from 'class-validator';
 
 export class CreatePackageDto {
@@ -11,22 +12,27 @@ export class CreatePackageDto {
   commodity: string;
 
   @IsNumber()
+  @Type(() => Number)
   @ApiProperty({ description: 'The weight of the package in grams' })
   weight: number;
 
   @IsNumber()
+  @Type(() => Number)
   @ApiProperty({ description: 'The width of the package in centimeters' })
   length: number;
 
   @IsNumber()
+  @Type(() => Number)
   @ApiProperty({ description: 'The width of the package' })
   width: number;
 
   @IsNumber()
+  @Type(() => Number)
   @ApiProperty({ description: 'The height of the package in centimeters' })
   height: number;
 
   @IsNumber()
+  @Type(() => Number)
   @ApiProperty({ description: 'The depth of the package in centimeters' })
   volume: number;
 
