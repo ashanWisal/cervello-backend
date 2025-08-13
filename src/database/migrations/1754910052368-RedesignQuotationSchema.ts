@@ -40,7 +40,7 @@ export class RedesignQuotationSchema1754910052368
     // Add new columns to quotations table
     await queryRunner.query(`
             ALTER TABLE quotations 
-            ADD COLUMN chat_room_id INT DEFAULT NULL,
+            ADD COLUMN chat_room_id INT UNSIGNED DEFAULT NULL,
             ADD COLUMN created_by_user_id INT DEFAULT NULL,
             ADD COLUMN version INT DEFAULT 1,
             ADD COLUMN status ENUM('PENDING', 'ACCEPTED', 'REJECTED', 'EXPIRED', 'SUPERSEDED') DEFAULT 'PENDING',
@@ -98,9 +98,9 @@ export class RedesignQuotationSchema1754910052368
     await queryRunner.query(`
             UPDATE quotations q 
             JOIN chat_messages cm ON cm.quotation_id = q.id 
-            JOIN chat_rooms cr ON cm.chatRoomId = cr.id 
+            JOIN chat_rooms cr ON cm.chat_room_id = cr.id 
             SET q.chat_room_id = cr.id, 
-                q.created_by_user_id = cm.senderId
+                q.created_by_user_id = cm.sender_id
             WHERE q.chat_room_id IS NULL
         `);
   }
