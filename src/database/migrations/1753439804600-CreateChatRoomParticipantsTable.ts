@@ -18,12 +18,12 @@ export class CreateChatRoomParticipantsTable1748445600001
         columns: [
           {
             name: 'id',
-            type: 'bigint',
+            type: 'int',
             isPrimary: true,
             isGenerated: true,
             generationStrategy: 'increment',
           },
-          { name: 'chat_room_id', type: 'bigint' },
+          { name: 'chat_room_id', type: 'int' },
           { name: 'user_id', type: 'int' },
           {
             name: 'role',
