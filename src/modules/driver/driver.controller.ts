@@ -85,7 +85,7 @@ export class DriverController {
     return this.driverServie.singleOrderDetails(id);
   }
 
-  @Patch(':id')
+  @Patch('assign-driver-truck/:id')
   async assignDriverandTruck(
     @GetUser() user: User,
     @Param('id') id: number,
