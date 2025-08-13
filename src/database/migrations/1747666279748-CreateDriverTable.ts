@@ -34,7 +34,7 @@ export class CreateDriverTable1747666279748 implements MigrationInterface {
           {
             name: 'availability_status',
             type: 'enum',
-            enum: Object.keys(DriverAvailabiityEnum),
+            enum: Object.values(DriverAvailabiityEnum),
             isNullable: false,
           },
           { name: 'is_partner', type: 'boolean', isNullable: false },
@@ -48,7 +48,7 @@ export class CreateDriverTable1747666279748 implements MigrationInterface {
           {
             name: 'entity_type',
             type: 'enum',
-            enum: Object.keys(DriverEntityTypeEnum),
+            enum: Object.values(DriverEntityTypeEnum),
             isNullable: false,
           },
           { name: 'ddb_number', type: 'varchar', isNullable: true },
