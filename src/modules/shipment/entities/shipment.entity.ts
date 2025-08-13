@@ -16,6 +16,7 @@ import { Package } from './package.entity';
 import { QuoteManager } from '@app/modules/quote-manager/entities/quote-manager.entity';
 import { ShipmentOrder } from './shipment-order.entity';
 import { ChatRoom } from '@app/modules/chat/entities/chat-room.entity';
+import { Quotation } from '@app/modules/chat/entities/quotation.entity';
 
 @Entity(TableAlias.SHIPMENT)
 export class Shipment {
@@ -140,4 +141,7 @@ export class Shipment {
 
   @OneToOne(() => ShipmentOrder, (shipment_order) => shipment_order.shipment)
   shipment_order: ShipmentOrder;
+
+  @OneToMany(() => Quotation, (quotation) => quotation.shipment)
+  quotations: Quotation[];
 }
