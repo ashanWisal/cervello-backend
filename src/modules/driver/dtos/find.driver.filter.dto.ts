@@ -30,4 +30,9 @@ export class FindAllDriverFilterDto {
   @IsOptional()
   @IsEnum(DriverTypeEnum)
   driver_type?: DriverTypeEnum;
+
+  @ApiPropertyOptional({ type: Number, description: 'Created By ID' })
+  @IsOptional()
+  @IsNumber()
+  created_by_id?: number;
 }
