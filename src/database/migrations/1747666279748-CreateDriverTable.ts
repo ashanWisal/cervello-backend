@@ -143,7 +143,7 @@ export class CreateDriverTable1747666279748 implements MigrationInterface {
             isNullable: false,
           },
           {
-            name: 'can_handle_endorsement-automatic',
+            name: 'can_handle_endorsement_automatic',
             type: 'boolean',
             isNullable: false,
           },

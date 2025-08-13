@@ -12,6 +12,7 @@ export class AddVerifiedFieldInUserTable1748956994267
         name: 'is_verified',
         type: 'boolean',
         isNullable: false,
+        default: false,
       }),
     );
   }
