@@ -27,7 +27,7 @@ export class CreateQuotationTable1754649305535 implements MigrationInterface {
           },
           {
             name: 'chat_room_id',
-            type: 'bigint',
+            type: 'int',
             isNullable: true,
           },
           {
