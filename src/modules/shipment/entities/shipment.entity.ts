@@ -111,8 +111,8 @@ export class Shipment {
   @Column({ type: 'int', nullable: false })
   shipment_type_id: number;
 
-  // @Column({ type: 'int', nullable: true })
-  // shipment_category_id: number;
+  @Column({ type: 'int', nullable: true })
+  shipment_category_id: number;
 
   @Column({ type: 'int', nullable: false })
   customer_id: number;
