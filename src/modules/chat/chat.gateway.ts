@@ -97,12 +97,6 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
     @ConnectedSocket() client: Socket,
     @MessageBody() data: SendMessageDto,
   ) {
-    console.log('=== GATEWAY MESSAGE DEBUG ===');
-    console.log('Raw WebSocket data:', JSON.stringify(data, null, 2));
-    console.log('Message type:', data.type);
-    console.log('User ID from client:', client.data.user.id);
-    console.log('==============================');
-
     const userId = client.data.user.id;
 
     try {
@@ -110,9 +104,6 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
         ...data,
         userId: userId,
       });
-      console.log('=== MESSAGE SAVED SUCCESSFULLY ===');
-      console.log('Saved message:', JSON.stringify(savedMessage, null, 2));
-      console.log('==================================');
 
       // 1. Confirm to sender that message was sent
       client.emit('message_sent', {
@@ -131,9 +122,6 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
 
       // return { success: true, messageId: savedMessage.id };
     } catch (error) {
-      console.error('=== GATEWAY ERROR ===');
-      console.error('Error details:', error);
-      console.error('=====================');
       client.emit('error', { message: error.message });
     }
   }

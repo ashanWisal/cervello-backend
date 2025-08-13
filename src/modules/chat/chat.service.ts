@@ -2,6 +2,8 @@ import {
   ForbiddenException,
   Injectable,
   NotFoundException,
+  forwardRef,
+  Inject,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
@@ -14,6 +16,7 @@ import { ChatRoomParticipant } from './entities/chat-room-participants.entity';
 import { ChatRoom } from './entities/chat-room.entity';
 import { ChatMessageTypeEnum } from './enums/chat.message.enum';
 import { Quotation } from './entities/quotation.entity';
+import { QuoteManagerService } from '../quote-manager/quote-manager.service';
 
 @Injectable()
 export class ChatService {
@@ -24,6 +27,8 @@ export class ChatService {
     @InjectRepository(ChatMessage) private messageRepo: Repository<ChatMessage>,
     @InjectRepository(Quotation) private quotationRepo: Repository<Quotation>,
     private userService: UserService,
+    @Inject(forwardRef(() => QuoteManagerService))
+    private readonly quoteManagerService: QuoteManagerService,
   ) {}
 
   // chat.service.ts
@@ -157,16 +162,6 @@ export class ChatService {
     quotation_amount?: number;
     document_url?: string;
   }): Promise<any> {
-    console.log('=== SEND MESSAGE DEBUG ===');
-    console.log('Received DTO:', JSON.stringify(dto, null, 2));
-    console.log('Message type:', dto.type);
-    console.log(
-      'Is quotation type?',
-      dto.type === ChatMessageTypeEnum.QUOTATION,
-    );
-    console.log('Quotation amount:', dto.quotation_amount);
-    console.log('=========================');
-
     try {
       // Verify room and user access
       const chatRoom = await this.chatRoomRepo.findOne({
@@ -194,12 +189,19 @@ export class ChatService {
           );
         }
 
-        console.log('Processing quotation with data:', {
-          shipment_id: chatRoom.shipment_id,
-          chat_room_id: chatRoom.id,
-          amount: dto.quotation_amount,
-          type: dto.type,
-        });
+        // ✅ NEW: Update shipment quote amount using QuoteManagerService.createQuotation
+        // This ensures shipment quote_amount is always up-to-date with latest quotation
+        try {
+          await this.quoteManagerService.createQuotation(
+            chatRoom.shipment_id,
+            Number(dto.quotation_amount),
+            user,
+          );
+        } catch (error: any) {
+          throw new Error(
+            'Failed to update shipment quote amount: ' + error.message,
+          );
+        }
 
         // Create new quotation (this will auto-supersede previous pending ones)
         quotation = await this.quotationRepo.save({
@@ -211,8 +213,6 @@ export class ChatService {
           version: 1, // Will be auto-incremented in service if needed
           expires_at: new Date(Date.now() + 24 * 60 * 60 * 1000), // 24 hours
         });
-
-        console.log('New quotation created:', quotation);
       }
 
       // Create the chat message

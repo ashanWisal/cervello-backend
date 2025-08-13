@@ -11,6 +11,7 @@ import { JwtModule } from '@nestjs/jwt';
 import { ShipmentModule } from '../shipment/shipment.module';
 import { Quotation } from './entities/quotation.entity';
 import { QuotationService } from './services/quotation.service';
+import { QuoteManagerModule } from '../quote-manager/quote-manager.module';
 
 @Module({
   imports: [
@@ -23,6 +24,7 @@ import { QuotationService } from './services/quotation.service';
     UserModule,
     JwtModule,
     forwardRef(() => ShipmentModule),
+    forwardRef(() => QuoteManagerModule),
   ],
   controllers: [ChatController],
   providers: [ChatService, ChatGateway, QuotationService],
