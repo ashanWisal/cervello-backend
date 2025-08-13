@@ -22,7 +22,6 @@ export class CreateShipmentsTable1747730265190 implements MigrationInterface {
             isGenerated: true,
             generationStrategy: 'increment',
           },
-
           { name: 'pickup_location_id', type: 'int', isNullable: false },
           { name: 'reference_number', type: 'varchar', isNullable: true },
           { name: 'pickup_country', type: 'varchar', isNullable: true },
@@ -93,16 +92,16 @@ export class CreateShipmentsTable1747730265190 implements MigrationInterface {
           {
             name: 'negotiation_state',
             type: 'enum',
-            enum: Object.keys(NegotiationStateEnum),
+            enum: Object.values(NegotiationStateEnum),
             isNullable: false,
-            default: NegotiationStateEnum.PENDING,
+            default: `'${NegotiationStateEnum.PENDING}'`,
           },
           {
             name: 'negotiating_status',
             type: 'enum',
-            enum: Object.keys(NegotiationEnum),
+            enum: Object.values(NegotiationEnum),
             isNullable: false,
-            default: NegotiationEnum.SUBMITTED,
+            default: `'${NegotiationEnum.SUBMITTED}'`,
           },
           {
             name: 'created_at',
