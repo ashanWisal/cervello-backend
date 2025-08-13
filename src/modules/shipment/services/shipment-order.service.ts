@@ -15,6 +15,7 @@ import { TableAlias } from '@app/database/enums/table-alias.enum';
 import { AcceptRejectInviteDto } from '@app/modules/driver/dtos/accept-reject-invite.dto';
 import { AssignDriverTruckDto } from '@app/modules/driver/dtos/assign-driver-truck.dto';
 import { User } from '@app/modules/user/entities/user.entity';
+import { DriverTypeEnum } from '@app/modules/driver/Enums/driver-type.enum';
 
 @Injectable()
 export class ShipmentOrderService {
@@ -212,7 +213,8 @@ export class ShipmentOrderService {
     try {
       shipmentOrder.driver_id = dto.driver_id;
       shipmentOrder.truck_id = dto.truck_id;
-      shipmentOrder.assigned_driver_type = dto.assigned_driver_type;
+      shipmentOrder.assigned_driver_type = user.role
+        .name as unknown as DriverTypeEnum;
       shipmentOrder.assignee_id = user.id;
 
       return await this.shipmentOrderRepository.save(shipmentOrder);

@@ -1,6 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsEnum, IsOptional } from 'class-validator';
-import { DriverTypeEnum } from '../Enums/driver-type.enum';
+import { IsOptional } from 'class-validator';
 
 export class AssignDriverTruckDto {
   @ApiProperty({
@@ -14,11 +13,4 @@ export class AssignDriverTruckDto {
   })
   @IsOptional()
   driver_id?: number;
-
-  @ApiProperty({
-    description: 'Assigned driver type',
-  })
-  @IsOptional()
-  @IsEnum(DriverTypeEnum)
-  assigned_driver_type?: DriverTypeEnum;
 }
