@@ -7,24 +7,40 @@ export class FixQuotationConstraints1754910606571
 
   public async up(queryRunner: QueryRunner): Promise<void> {
     // Drop the foreign key constraint first
-    await queryRunner.query(
-      `ALTER TABLE \`quotations\` DROP FOREIGN KEY \`FK_4a1fc525c51c7055ef9edfff360\``,
-    );
+    try {
+      await queryRunner.query(
+        `ALTER TABLE \`quotations\` DROP FOREIGN KEY \`FK_4a1fc525c51c7055ef9edfff360\``,
+      );
+    } catch (error) {
+      console.log('Foreign key constraint might not exist:', error.message);
+    }
 
     // Drop the unique constraint/index
-    await queryRunner.query(
-      `ALTER TABLE \`quotations\` DROP INDEX \`REL_4a1fc525c51c7055ef9edfff36\``,
-    );
+    try {
+      await queryRunner.query(
+        `ALTER TABLE \`quotations\` DROP INDEX \`REL_4a1fc525c51c7055ef9edfff36\``,
+      );
+    } catch (error) {
+      console.log('Unique index might not exist:', error.message);
+    }
 
     // Re-add the foreign key constraint without unique constraint
-    await queryRunner.query(
-      `ALTER TABLE \`quotations\` ADD CONSTRAINT \`FK_4a1fc525c51c7055ef9edfff360\` FOREIGN KEY (\`shipment_id\`) REFERENCES \`shipments\`(\`id\`) ON DELETE NO ACTION ON UPDATE NO ACTION`,
-    );
+    try {
+      await queryRunner.query(
+        `ALTER TABLE \`quotations\` ADD CONSTRAINT \`FK_4a1fc525c51c7055ef9edfff360\` FOREIGN KEY (\`shipment_id\`) REFERENCES \`shipments\`(\`id\`) ON DELETE NO ACTION ON UPDATE NO ACTION`,
+      );
+    } catch (error) {
+      console.log('Foreign key constraint might already exist:', error.message);
+    }
 
     // Add regular index for performance (non-unique)
-    await queryRunner.query(
-      `CREATE INDEX \`IDX_4a1fc525c51c7055ef9edfff36\` ON \`quotations\` (\`shipment_id\`)`,
-    );
+    try {
+      await queryRunner.query(
+        `CREATE INDEX \`IDX_4a1fc525c51c7055ef9edfff36\` ON \`quotations\` (\`shipment_id\`)`,
+      );
+    } catch (error) {
+      console.log('Index might already exist:', error.message);
+    }
   }
 
   public async down(queryRunner: QueryRunner): Promise<void> {
