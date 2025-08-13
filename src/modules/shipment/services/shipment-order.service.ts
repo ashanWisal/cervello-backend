@@ -13,6 +13,7 @@ import { DeliveryStatusEnum } from '@app/shared/enums/delivery-status.enum';
 import { OrderAssignedFilters } from '@app/modules/driver/dtos/order-assigned.dto';
 import { TableAlias } from '@app/database/enums/table-alias.enum';
 import { AcceptRejectInviteDto } from '@app/modules/driver/dtos/accept-reject-invite.dto';
+import { AssignDriverTruckDto } from '@app/modules/driver/dtos/assign-driver-truck.dto';
 
 @Injectable()
 export class ShipmentOrderService {
@@ -192,6 +193,28 @@ export class ShipmentOrderService {
 
       throw new InternalServerErrorException(
         'Failed to update shipment order',
+        error.message,
+      );
+    }
+  }
+
+  async assignDriverandTruck(id: number, dto: AssignDriverTruckDto) {
+    const shipmentOrder = await this.findOne(id);
+
+    if (!shipmentOrder) {
+      throw new NotFoundException('Shipment order not found');
+    }
+    try {
+      shipmentOrder.driver_id = dto.driver_id;
+      shipmentOrder.truck_id = dto.truck_id;
+
+      return await this.shipmentOrderRepository.save(shipmentOrder);
+    } catch (error) {
+      if (error instanceof NotFoundException) {
+        throw error;
+      }
+      throw new InternalServerErrorException(
+        'Failed to assign driver and truck',
         error.message,
       );
     }

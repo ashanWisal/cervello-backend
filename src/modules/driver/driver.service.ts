@@ -28,6 +28,7 @@ import { DocumentService } from '../document/services/document.service';
 import { LicenseService } from '../user/services/license.service';
 import { DocumentMetadataHelper } from '@app/shared/helpers/document-metadata.helper';
 import { DriverMapperHelper } from '@app/shared/helpers/driver-mapper.helper';
+import { AssignDriverTruckDto } from './dtos/assign-driver-truck.dto';
 
 @Injectable()
 export class DriverService {
@@ -117,6 +118,10 @@ export class DriverService {
 
   async acceptRejectOrder(order_id: number, flag: AcceptRejectInviteDto) {
     return this.orderService.updatePartnerInvite(order_id, flag);
+  }
+
+  async assignDriverandTruck(id: number, dto: AssignDriverTruckDto) {
+    return this.orderService.assignDriverandTruck(id, dto);
   }
 
   async createOwnerOperatorDriver(
