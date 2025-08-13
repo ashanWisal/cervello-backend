@@ -28,6 +28,8 @@ import { GenerateInvoiceDto } from '@app/modules/quote-manager/dtos/generate-inv
 import { DocumentService } from '@app/modules/document/services/document.service';
 import { ShipmentDocumentMetadataHelper } from '@app/shared/helpers/shipment-document-metadata.helper';
 import { User } from '@app/modules/user/entities/user.entity';
+import { SHIPMENT_TYPE_IDS } from '@app/shared/constants/shipment.constants';
+import { DocumentableType } from '@app/modules/document/enums/documentable-type.enum';
 
 @Injectable()
 export class ShipmentService {
@@ -46,11 +48,10 @@ export class ShipmentService {
   private queryBuilder(): SelectQueryBuilder<Shipment> {
     return this.shipmentRepository.createQueryBuilder(TableAlias.SHIPMENT);
   }
-
   async create(
+    user: User,
     dto: CreateShipmentDto,
     files?: Express.Multer.File[],
-    user?: User,
   ): Promise<Shipment> {
     const { packages, ...shipmentData } = dto;
 
@@ -65,8 +66,12 @@ export class ShipmentService {
         );
       }
 
-      // Handle document uploads for door-to-door shipments (shipment_type_id = 3)
-      if (shipment.shipment_type_id === 3 && files?.length > 0 && user) {
+      // Handle document uploads for door-to-door shipments
+      if (
+        shipment.shipment_type_id === SHIPMENT_TYPE_IDS.DOOR_TO_DOOR &&
+        files?.length > 0 &&
+        user
+      ) {
         try {
           // Use helper to create document metadata
           const documentsMeta =
@@ -79,13 +84,13 @@ export class ShipmentService {
             JSON.stringify(documentsMeta),
             user,
             shipment.id,
-            'Shipment',
+            DocumentableType.SHIPMENT,
           );
 
           // Fetch and include the uploaded documents in the response
           const documents = await this.documentService.list(user.id, {
             documentable_id: shipment.id,
-            documentable_type: 'Shipment',
+            documentable_type: DocumentableType.SHIPMENT,
           });
           shipment['documents'] = documents;
         } catch (error) {
@@ -184,11 +189,11 @@ export class ShipmentService {
 
     // Fetch documents for door-to-door shipments
     for (const shipment of shipments) {
-      if (shipment.shipment_type_id === 3) {
+      if (shipment.shipment_type_id === SHIPMENT_TYPE_IDS.DOOR_TO_DOOR) {
         try {
           const documents = await this.documentService.list(null, {
             documentable_id: shipment.id,
-            documentable_type: 'Shipment',
+            documentable_type: DocumentableType.SHIPMENT,
           });
           shipment['documents'] = documents;
         } catch (error) {
@@ -222,11 +227,11 @@ export class ShipmentService {
     }
 
     // Fetch associated documents for door-to-door shipments
-    if (shipment.shipment_type_id === 3) {
+    if (shipment.shipment_type_id === SHIPMENT_TYPE_IDS.DOOR_TO_DOOR) {
       try {
         const documents = await this.documentService.list(null, {
           documentable_id: shipment.id,
-          documentable_type: 'Shipment',
+          documentable_type: DocumentableType.SHIPMENT,
         });
         shipment['documents'] = documents;
       } catch (error) {

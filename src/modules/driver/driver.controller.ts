@@ -2,7 +2,6 @@ import { GetUser } from '@app/shared/decorators/get-user.decorator';
 import {
   AdminAndManager,
   CervelloPartners,
-  DriverOnly,
   Public,
 } from '@app/shared/decorators/user-access.decorators';
 import {
@@ -45,7 +44,7 @@ export class DriverController {
 
   // When driver is being created from the portal inside
   @Post()
-  @DriverOnly()
+  @CervelloPartners()
   async create(
     @GetUser() user: User,
     @Body() body: CreateOwnerOperatorDriverDto,

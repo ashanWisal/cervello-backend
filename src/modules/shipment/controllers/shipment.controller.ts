@@ -29,11 +29,11 @@ export class ShipmentController {
   @CustomerOnly()
   @UseInterceptors(FilesInterceptor('files'))
   async create(
+    @GetUser() user: User,
     @Body() dto: CreateShipmentDto,
     @UploadedFiles() files: Express.Multer.File[],
-    @GetUser() user: User,
   ): Promise<Shipment> {
-    return await this.shipmentService.create(dto, files, user);
+    return await this.shipmentService.create(user, dto, files);
   }
 
   @Get()
