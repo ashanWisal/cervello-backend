@@ -26,6 +26,7 @@ export class CreateChatMessagesTable1754649379016
           {
             name: 'chat_room_id',
             type: 'bigint',
+            unsigned: true,
           },
           {
             name: 'sender_id',
