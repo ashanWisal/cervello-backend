@@ -25,6 +25,7 @@ import { CreateDriverDto } from './dtos/create.driver.dto';
 import { FindAllDriverFilterDto } from './dtos/find.driver.filter.dto';
 import { OrderAssignedFilters } from './dtos/order-assigned.dto';
 import { CreateOwnerOperatorDriverDto } from './dtos/owner-operator-driver.dto';
+import { AssignDriverTruckDto } from './dtos/assign-driver-truck.dto';
 
 @Controller('drivers')
 export class DriverController {
@@ -82,6 +83,14 @@ export class DriverController {
   @Get('single-order-details/:id')
   async singleOrderDetails(@Param('id') id: string) {
     return this.driverServie.singleOrderDetails(id);
+  }
+
+  @Patch(':id')
+  async assignDriverandTruck(
+    @Param('id') id: number,
+    @Body() dto: AssignDriverTruckDto,
+  ) {
+    return this.driverServie.assignDriverandTruck(id, dto);
   }
 
   @Put(':id')
