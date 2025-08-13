@@ -3,6 +3,7 @@ import { NestFactory, Reflector } from '@nestjs/core';
 import { JwtAuthGuard } from './modules/auth/gaurds/auth.gaurd';
 // import * as passport from 'passport';
 import { VersioningType } from '@nestjs/common';
+import { IoAdapter } from '@nestjs/platform-socket.io';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { AppModule } from './app.module';
 import { setupApp } from './config/app.config';
@@ -102,6 +103,8 @@ async function bootstrap() {
   //   }),
   // );
   app.useGlobalInterceptors(new LoggingInterceptor());
+
+  app.useWebSocketAdapter(new IoAdapter(app));
 
   await app.listen(configService.get<string>('PORT'));
   console.log(
