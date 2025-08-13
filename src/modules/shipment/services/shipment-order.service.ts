@@ -39,62 +39,70 @@ export class ShipmentOrderService {
       quotation_manager_id,
     } = filterDto;
 
-    const query = this.queryBuilder('shipment_order')
-      .leftJoinAndSelect('shipment_order.shipment', 'shipment')
-      .leftJoinAndSelect('shipment_order.dispatcher', 'dispatcher')
-      .leftJoinAndSelect('dispatcher.user', 'dispatcherUser')
-      .leftJoinAndSelect('shipment_order.truck', 'truck')
-      .leftJoinAndSelect('shipment_order.driver', 'driver')
-      .leftJoinAndSelect('shipment_order.assignee', 'assignee')
-      .leftJoinAndSelect('driver.user', 'driverUser')
-      .leftJoinAndSelect('assignee.user', 'assigneeUser');
+    try {
+      const query = this.queryBuilder('shipment_orders')
+        .leftJoinAndSelect('shipment_orders.shipment', 'shipment')
+        .leftJoinAndSelect('shipment_orders.dispatcher', 'dispatcher')
+        .leftJoinAndSelect('dispatcher.user', 'dispatcherUser')
+        .leftJoinAndSelect('shipment_orders.truck', 'truck')
+        .leftJoinAndSelect('shipment_orders.driver', 'driver')
+        .leftJoinAndSelect('shipment_orders.assignee', 'assignee')
+        .leftJoinAndSelect('driver.user', 'driverUser')
+        .leftJoinAndSelect('assignee.user', 'assigneeUser');
 
-    if (!!dispatcher_id) {
-      query.andWhere('shipment_order.dispatcher_id = :dispatcher_id', {
-        dispatcher_id,
-      });
-    }
-    if (driver_id !== undefined || assignee_id !== undefined) {
-      if (
-        (driver_id === null || driver_id === 'null') &&
-        (assignee_id === null || assignee_id === 'null')
-      ) {
+      if (!!dispatcher_id) {
+        query.andWhere('shipment_orders.dispatcher_id = :dispatcher_id', {
+          dispatcher_id,
+        });
+      }
+      if (driver_id !== undefined || assignee_id !== undefined) {
+        if (
+          (driver_id === null || driver_id === 'null') &&
+          (assignee_id === null || assignee_id === 'null')
+        ) {
+          query.andWhere(
+            'shipment_orders.driver_id IS NULL AND shipment_orders.assignee_id IS NULL',
+          );
+        } else if (
+          (driver_id !== null && driver_id !== 'null') ||
+          (assignee_id !== null && assignee_id !== 'null')
+        ) {
+          query.andWhere(
+            '(shipment_orders.driver_id IS NOT NULL OR shipment_orders.assignee_id IS NOT NULL)',
+          );
+        }
+      }
+
+      if (!!shipment_type_id) {
+        query.andWhere('shipment.shipment_type_id = :shipment_type_id', {
+          shipment_type_id,
+        });
+      }
+
+      if (!!negotiating_status) {
+        query.andWhere('shipment.negotiating_status = :negotiating_status', {
+          negotiating_status,
+        });
+      }
+
+      if (!!customer_id) {
+        query.andWhere('shipment.customer_id = :customer_id', {
+          customer_id,
+        });
+      }
+      if (!!quotation_manager_id) {
         query.andWhere(
-          'shipment_order.driver_id IS NULL AND shipment_order.assignee_id IS NULL',
-        );
-      } else if (
-        (driver_id !== null && driver_id !== 'null') ||
-        (assignee_id !== null && assignee_id !== 'null')
-      ) {
-        query.andWhere(
-          '(shipment_order.driver_id IS NOT NULL OR shipment_order.assignee_id IS NOT NULL)',
+          'shipment.quotation_manager_id = :quotation_manager_id',
+          {
+            quotation_manager_id,
+          },
         );
       }
+      return await query.getMany();
+    } catch (error) {
+      console.error('Error in findAll:', error);
+      throw error;
     }
-
-    if (!!shipment_type_id) {
-      query.andWhere('shipment.shipment_type_id = :shipment_type_id', {
-        shipment_type_id,
-      });
-    }
-
-    if (!!negotiating_status) {
-      query.andWhere('shipment.negotiating_status = :negotiating_status', {
-        negotiating_status,
-      });
-    }
-
-    if (!!customer_id) {
-      query.andWhere('shipment.customer_id = :customer_id', {
-        customer_id,
-      });
-    }
-    if (!!quotation_manager_id) {
-      query.andWhere('shipment.quotation_manager_id = :quotation_manager_id', {
-        quotation_manager_id,
-      });
-    }
-    return await query.getMany();
   }
 
   async createShipmentOrder(
@@ -111,8 +119,6 @@ export class ShipmentOrderService {
     const shipmentOrder = await this.findOne(id);
     shipmentOrder.dispatcher_id = dispatcher_id;
     shipmentOrder.delivery_status = DeliveryStatusEnum.IN_PROGRESS;
-
-    console.log('Updated shipment order:', shipmentOrder);
 
     return await this.shipmentOrderRepository.save(shipmentOrder);
   }

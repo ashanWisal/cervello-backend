@@ -86,7 +86,7 @@ export class QuoteManagerService {
     return await this.shipmentService.updateQuoteDetails(
       shipmentId,
       quote_amount,
-      loggedInUser?.id,
+      quoteManager?.id,
     );
   }
 
@@ -165,9 +165,6 @@ export class QuoteManagerService {
     id: number,
     dto: AssignDispatcherDto,
   ): Promise<ShipmentOrder> {
-    console.log('Assigning dispatcher dto:', dto);
-    console.log('Assigning dispatcher id:', id);
-
     return await this.shipmentOrderService.updateDispatcher(
       id,
       dto.dispatcher_id,
@@ -187,6 +184,6 @@ export class QuoteManagerService {
   }
 
   async getShipmentOrder(dto: ShipmentOrderFilterDto) {
-    return this.shipmentOrderService.findAll(dto);
+    return await this.shipmentOrderService.findAll(dto);
   }
 }
