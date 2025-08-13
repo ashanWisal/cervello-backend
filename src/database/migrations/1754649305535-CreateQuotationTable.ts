@@ -23,7 +23,7 @@ export class CreateQuotationTable1754649305535 implements MigrationInterface {
           {
             name: 'shipment_id',
             type: 'int',
-            isNullable: false,
+            isNullable: true,
           },
           {
             name: 'amount',
