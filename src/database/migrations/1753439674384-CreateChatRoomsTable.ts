@@ -16,7 +16,6 @@ export class CreateChatRoomsTable1748445600000 implements MigrationInterface {
           {
             name: 'id',
             type: 'int',
-            unsigned: true,
             isPrimary: true,
             isGenerated: true,
             generationStrategy: 'increment',
