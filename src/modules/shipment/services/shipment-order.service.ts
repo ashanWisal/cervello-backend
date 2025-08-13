@@ -121,6 +121,7 @@ export class ShipmentOrderService {
     const query = this.queryBuilder('shipment_order')
       .leftJoinAndSelect('shipment_order.dispatcher', 'dispatcher')
       .leftJoinAndSelect('shipment_order.shipment', 'shipment')
+      .leftJoinAndSelect('shipment.packages', 'packages')
       .leftJoinAndSelect(
         'shipment_order.assignee',
         'assignee',
