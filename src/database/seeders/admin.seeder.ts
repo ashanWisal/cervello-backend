@@ -8,11 +8,11 @@ export async function seedAdmin(dataSource: DataSource) {
   const userRepository = dataSource.getRepository(User);
 
   const adminData = {
-    email: 'ashan.admin@gmail.com',
+    email: 'super.admin@gmail.com',
     password: '123456',
-    role_id: 2,
+    role_id: 1,
     region_id: 1,
-    full_name: 'Ashan Admin',
+    full_name: 'Super Admin',
   };
 
   const existingUser = await userRepository.findOne({
@@ -54,6 +54,6 @@ export async function seedAdmin(dataSource: DataSource) {
   });
 
   await adminRepository.save(admin);
-  console.log(`Admin user created successfully for ${adminData.email}`);
+  console.log(`Super Admin created successfully for ${adminData.email}`);
   return admin;
 }
