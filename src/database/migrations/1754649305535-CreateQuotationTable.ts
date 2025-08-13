@@ -24,8 +24,6 @@ export class CreateQuotationTable1754649305535 implements MigrationInterface {
             name: 'shipment_id',
             type: 'int',
             isNullable: true,
-<<<<<<< HEAD
-=======
           },
           {
             name: 'chat_room_id',
@@ -36,7 +34,6 @@ export class CreateQuotationTable1754649305535 implements MigrationInterface {
             name: 'created_by_user_id',
             type: 'int',
             isNullable: true,
->>>>>>> 602ec45 (Message Migration Fixed)
           },
           {
             name: 'amount',
