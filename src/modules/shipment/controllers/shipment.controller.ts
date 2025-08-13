@@ -9,7 +9,10 @@ import {
   Post,
   Put,
   Query,
+  UseInterceptors,
+  UploadedFiles,
 } from '@nestjs/common';
+import { FilesInterceptor } from '@nestjs/platform-express';
 import { GetUser } from '@app/shared/decorators/get-user.decorator';
 import { CreateShipmentDto } from '../dtos/create-shipment.dto';
 import { FindAllShipmentsDto } from '../dtos/find-all-shipments-dto';
@@ -24,8 +27,13 @@ export class ShipmentController {
 
   @Post()
   @CustomerOnly()
-  async create(@Body() dto: CreateShipmentDto): Promise<Shipment> {
-    return await this.shipmentService.create(dto);
+  @UseInterceptors(FilesInterceptor('files'))
+  async create(
+    @GetUser() user: User,
+    @Body() dto: CreateShipmentDto,
+    @UploadedFiles() files: Express.Multer.File[],
+  ): Promise<Shipment> {
+    return await this.shipmentService.create(user, dto, files);
   }
 
   @Get()

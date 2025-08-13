@@ -26,6 +26,16 @@ export enum DocumentTypeEnum {
   LEASE_W9_FORM = 'lease_w9_form',
   LEASE_IFTA_REGISTRATION = 'lease_ifta_registration',
 
+  // Shipment documents for door-to-door
+  BILL_OF_LADING = 'bill_of_lading',
+  COMMERCIAL_INVOICE = 'commercial_invoice',
+  MSDS = 'msds',
+  PACKAGING_LIST = 'packaging_list',
+  CERTIFICATE_OF_ORIGIN = 'certificate_of_origin',
+  CUSTOMS_DECLARATION = 'customs_declaration',
+  INSURANCE_CERTIFICATE = 'insurance_certificate',
+  EXPORT_LICENSE = 'export_license',
+
   // Other documents
   OTHER = 'other',
 }

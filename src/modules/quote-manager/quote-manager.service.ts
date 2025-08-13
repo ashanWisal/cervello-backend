@@ -165,6 +165,9 @@ export class QuoteManagerService {
     id: number,
     dto: AssignDispatcherDto,
   ): Promise<ShipmentOrder> {
+    console.log('Assigning dispatcher dto:', dto);
+    console.log('Assigning dispatcher id:', id);
+
     return await this.shipmentOrderService.updateDispatcher(
       id,
       dto.dispatcher_id,

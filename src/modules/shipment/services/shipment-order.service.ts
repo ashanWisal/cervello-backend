@@ -108,6 +108,9 @@ export class ShipmentOrderService {
     const shipmentOrder = await this.findOne(id);
     shipmentOrder.dispatcher_id = dispatcher_id;
     shipmentOrder.delivery_status = DeliveryStatusEnum.IN_PROGRESS;
+
+    console.log('Updated shipment order:', shipmentOrder);
+
     return await this.shipmentOrderRepository.save(shipmentOrder);
   }
 

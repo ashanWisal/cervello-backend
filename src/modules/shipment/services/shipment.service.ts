@@ -25,6 +25,11 @@ import { NegotiationEnum } from '../enums/negotiation-status.enum';
 import { PackageService } from './package.service';
 import { ShipmentOrderService } from './shipment-order.service';
 import { GenerateInvoiceDto } from '@app/modules/quote-manager/dtos/generate-invoice.dto';
+import { DocumentService } from '@app/modules/document/services/document.service';
+import { ShipmentDocumentMetadataHelper } from '@app/shared/helpers/shipment-document-metadata.helper';
+import { User } from '@app/modules/user/entities/user.entity';
+import { SHIPMENT_TYPE_IDS } from '@app/shared/constants/shipment.constants';
+import { DocumentableType } from '@app/modules/document/enums/documentable-type.enum';
 
 @Injectable()
 export class ShipmentService {
@@ -37,13 +42,17 @@ export class ShipmentService {
     private readonly shipmentOrderService: ShipmentOrderService,
     @Inject(forwardRef(() => CustomerService))
     private readonly customerService: CustomerService,
+    private readonly documentService: DocumentService,
   ) {}
 
   private queryBuilder(): SelectQueryBuilder<Shipment> {
     return this.shipmentRepository.createQueryBuilder(TableAlias.SHIPMENT);
   }
-
-  async create(dto: CreateShipmentDto): Promise<Shipment> {
+  async create(
+    user: User,
+    dto: CreateShipmentDto,
+    files?: Express.Multer.File[],
+  ): Promise<Shipment> {
     const { packages, ...shipmentData } = dto;
 
     try {
@@ -55,6 +64,42 @@ export class ShipmentService {
           shipment.id,
           packages,
         );
+      }
+
+      // Handle document uploads for door-to-door shipments
+      if (
+        shipment.shipment_type_id === SHIPMENT_TYPE_IDS.DOOR_TO_DOOR &&
+        files?.length > 0 &&
+        user
+      ) {
+        try {
+          // Use helper to create document metadata
+          const documentsMeta =
+            ShipmentDocumentMetadataHelper.createShipmentDocumentMetadata(
+              files,
+            );
+
+          await this.documentService.uploadAndSaveDocuments(
+            files,
+            JSON.stringify(documentsMeta),
+            user,
+            shipment.id,
+            DocumentableType.SHIPMENT,
+          );
+
+          // Fetch and include the uploaded documents in the response
+          const documents = await this.documentService.list(user.id, {
+            documentable_id: shipment.id,
+            documentable_type: DocumentableType.SHIPMENT,
+          });
+          shipment['documents'] = documents;
+        } catch (error) {
+          this.logger.error(
+            'Failed to upload shipment documents:',
+            error.stack,
+          );
+          // Don't fail the entire shipment creation if document upload fails
+        }
       }
 
       return shipment;
@@ -140,7 +185,28 @@ export class ShipmentService {
       );
     }
     console.log(query.getSql());
-    return await query.getMany();
+    const shipments = await query.getMany();
+
+    // Fetch documents for door-to-door shipments
+    for (const shipment of shipments) {
+      if (shipment.shipment_type_id === SHIPMENT_TYPE_IDS.DOOR_TO_DOOR) {
+        try {
+          const documents = await this.documentService.list(null, {
+            documentable_id: shipment.id,
+            documentable_type: DocumentableType.SHIPMENT,
+          });
+          shipment['documents'] = documents;
+        } catch (error) {
+          this.logger.error(
+            `Failed to fetch documents for shipment ${shipment.id}:`,
+            error.stack,
+          );
+          shipment['documents'] = [];
+        }
+      }
+    }
+
+    return shipments;
   }
 
   async findOne(id: number): Promise<Shipment> {
@@ -158,6 +224,20 @@ export class ShipmentService {
 
     if (!shipment) {
       throw new NotFoundException('Shipment not found');
+    }
+
+    // Fetch associated documents for door-to-door shipments
+    if (shipment.shipment_type_id === SHIPMENT_TYPE_IDS.DOOR_TO_DOOR) {
+      try {
+        const documents = await this.documentService.list(null, {
+          documentable_id: shipment.id,
+          documentable_type: DocumentableType.SHIPMENT,
+        });
+        shipment['documents'] = documents;
+      } catch (error) {
+        this.logger.error('Failed to fetch shipment documents:', error.stack);
+        shipment['documents'] = [];
+      }
     }
 
     return shipment;

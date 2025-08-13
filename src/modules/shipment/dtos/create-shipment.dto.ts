@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { Type } from 'class-transformer';
+import { Type, Transform } from 'class-transformer';
 import {
   IsEnum,
   IsNumber,
@@ -13,11 +13,13 @@ import { CreatePackageDto } from './create-package.dto';
 
 export class CreateShipmentDto {
   @IsNumber()
+  @Type(() => Number)
   @ApiProperty({ description: 'The unique identifier for the user' })
   pickup_country_id: number;
 
   @IsOptional()
   @IsNumber()
+  @Type(() => Number)
   @ApiProperty({
     description: 'The unique identifier for the drop-off country',
     required: false,
@@ -26,6 +28,7 @@ export class CreateShipmentDto {
 
   @IsOptional()
   @IsNumber()
+  @Type(() => Number)
   @ApiProperty({
     description: 'The total width of the shipment.',
     required: false,
@@ -66,6 +69,7 @@ export class CreateShipmentDto {
 
   @IsOptional()
   @IsNumber()
+  @Type(() => Number)
   @ApiProperty({
     description: 'The unique identifier for the pickup address',
     required: false,
@@ -74,6 +78,7 @@ export class CreateShipmentDto {
 
   @IsOptional()
   @IsNumber()
+  @Type(() => Number)
   @ApiProperty({
     description: 'The total weight of the shipment in grams',
     required: false,
@@ -82,6 +87,7 @@ export class CreateShipmentDto {
 
   @IsOptional()
   @IsNumber()
+  @Type(() => Number)
   @ApiProperty({
     description: 'The total volume of the shipment in cubic meters',
     required: false,
@@ -90,6 +96,7 @@ export class CreateShipmentDto {
 
   @IsOptional()
   @IsNumber()
+  @Type(() => Number)
   @ApiProperty({
     description: 'The total length of the shipment in centimeters',
     required: false,
@@ -102,11 +109,13 @@ export class CreateShipmentDto {
 
   @IsOptional()
   @IsNumber()
+  @Type(() => Number)
   @ApiProperty({ description: 'The amount of the quotation', required: false })
   quote_amount?: number;
 
   @IsOptional()
   @IsNumber()
+  @Type(() => Number)
   @ApiProperty({
     description: 'The accessorial charges for the shipment',
     required: false,
@@ -123,6 +132,7 @@ export class CreateShipmentDto {
 
   @IsOptional()
   @IsNumber()
+  @Type(() => Number)
   @ApiProperty({
     description: 'The unique identifier for the Quote Manager',
     required: false,
@@ -138,11 +148,13 @@ export class CreateShipmentDto {
   negotiating_status?: NegotiationEnum;
 
   @IsNumber()
+  @Type(() => Number)
   @ApiProperty({ description: 'The unique identifier for the shipment type' })
   shipment_type_id: number;
 
   @IsOptional()
   @IsNumber()
+  @Type(() => Number)
   @ApiProperty({
     description: 'The unique identifier for the shipment category',
     required: false,
@@ -150,11 +162,13 @@ export class CreateShipmentDto {
   shipment_category_id?: number;
 
   @IsNumber()
+  @Type(() => Number)
   @ApiProperty({ description: 'The unique identifier for the customer' })
   customer_id: number;
 
   @IsOptional()
   @IsNumber()
+  @Type(() => Number)
   @ApiProperty({
     description: 'The unique identifier for the shipment order',
     required: false,
@@ -163,6 +177,25 @@ export class CreateShipmentDto {
 
   @ValidateNested({ each: true })
   @Type(() => CreatePackageDto)
+  @Transform(({ value }) => {
+    if (typeof value === 'string') {
+      try {
+        const parsed = JSON.parse(value);
+        // Ensure each package is properly instantiated as CreatePackageDto
+        if (Array.isArray(parsed)) {
+          return parsed.map((pkg) => {
+            const dto = new CreatePackageDto();
+            Object.assign(dto, pkg);
+            return dto;
+          });
+        }
+        return parsed;
+      } catch {
+        return value;
+      }
+    }
+    return value;
+  })
   @IsOptional()
   @ApiProperty({
     description: 'An array of packages associated with the shipment',
