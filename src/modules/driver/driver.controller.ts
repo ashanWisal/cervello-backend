@@ -87,10 +87,11 @@ export class DriverController {
 
   @Patch(':id')
   async assignDriverandTruck(
+    @GetUser() user: User,
     @Param('id') id: number,
     @Body() dto: AssignDriverTruckDto,
   ) {
-    return this.driverServie.assignDriverandTruck(id, dto);
+    return this.driverServie.assignDriverandTruck(user, id, dto);
   }
 
   @Put(':id')

@@ -120,8 +120,12 @@ export class DriverService {
     return this.orderService.updatePartnerInvite(order_id, flag);
   }
 
-  async assignDriverandTruck(id: number, dto: AssignDriverTruckDto) {
-    return this.orderService.assignDriverandTruck(id, dto);
+  async assignDriverandTruck(
+    user: User,
+    id: number,
+    dto: AssignDriverTruckDto,
+  ) {
+    return this.orderService.assignDriverandTruck(user, id, dto);
   }
 
   async createOwnerOperatorDriver(

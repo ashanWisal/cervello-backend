@@ -14,6 +14,7 @@ import { OrderAssignedFilters } from '@app/modules/driver/dtos/order-assigned.dt
 import { TableAlias } from '@app/database/enums/table-alias.enum';
 import { AcceptRejectInviteDto } from '@app/modules/driver/dtos/accept-reject-invite.dto';
 import { AssignDriverTruckDto } from '@app/modules/driver/dtos/assign-driver-truck.dto';
+import { User } from '@app/modules/user/entities/user.entity';
 
 @Injectable()
 export class ShipmentOrderService {
@@ -198,7 +199,11 @@ export class ShipmentOrderService {
     }
   }
 
-  async assignDriverandTruck(id: number, dto: AssignDriverTruckDto) {
+  async assignDriverandTruck(
+    user: User,
+    id: number,
+    dto: AssignDriverTruckDto,
+  ) {
     const shipmentOrder = await this.findOne(id);
 
     if (!shipmentOrder) {
@@ -207,6 +212,8 @@ export class ShipmentOrderService {
     try {
       shipmentOrder.driver_id = dto.driver_id;
       shipmentOrder.truck_id = dto.truck_id;
+      shipmentOrder.assigned_driver_type = dto.assigned_driver_type;
+      shipmentOrder.assignee_id = user.id;
 
       return await this.shipmentOrderRepository.save(shipmentOrder);
     } catch (error) {
