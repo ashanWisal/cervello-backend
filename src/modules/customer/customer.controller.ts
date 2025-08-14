@@ -29,8 +29,8 @@ export class CustomerController {
   }
 
   @Get()
-  findAll(): Promise<Customer[]> {
-    return this.customerService.findAll();
+  async findAll(@Query('region_id') regionId?: number): Promise<Customer[]> {
+    return this.customerService.findAll(regionId);
   }
 
   @Get('shipment-orders')

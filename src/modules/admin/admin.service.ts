@@ -1,4 +1,5 @@
 import { TableAlias } from '@app/database/enums/table-alias.enum';
+import { ROLE_HIERARCHY } from '@app/shared/constants';
 import { DeliveryStatusEnum } from '@app/shared/enums/delivery-status.enum';
 import {
   BadRequestException,
@@ -19,14 +20,14 @@ import { QuoteManager } from '../quote-manager/entities/quote-manager.entity';
 import { ShipmentOrder } from '../shipment/entities/shipment-order.entity';
 import { Shipment } from '../shipment/entities/shipment.entity';
 import { NegotiationStateEnum } from '../shipment/enums/negotiation-state.enum';
+import { ShipmentOrderService } from '../shipment/services/shipment-order.service';
 import { User } from '../user/entities/user.entity';
 import { UserRoleEnum } from '../user/enums/user-roles.enum';
 import { UserService } from '../user/user.service';
-import { DashboardQueryDto, DashboardStatsDto } from './dto';
+import { DashboardQueryDto, DashboardStatsDto, OrdersQueryDto } from './dto';
 import { CreateAdminDto } from './dtos/create-admin.dto';
 import { UpdateAdminDto } from './dtos/update-admin.dto';
 import { Admin } from './entities/admin.entity';
-import { ROLE_HIERARCHY } from '@app/shared/constants';
 
 @Injectable()
 export class AdminService {
@@ -52,6 +53,7 @@ export class AdminService {
     private readonly authService: AuthService,
     private readonly userService: UserService,
     private readonly hrService: HrService,
+    private readonly shipmentOrderService: ShipmentOrderService,
   ) {}
 
   private queryBuilder(): SelectQueryBuilder<Admin> {
@@ -144,6 +146,9 @@ export class AdminService {
   ): Promise<DashboardStatsDto> {
     const { start_date, end_date, region_id } = queryDto || {};
 
+    // Use admin's region if no region_id is provided in query
+    const adminRegionId = region_id || user.region_id;
+
     // Build base query conditions
     let dateCondition = '';
     let regionCondition = '';
@@ -156,10 +161,11 @@ export class AdminService {
       parameters.endDate = end_date;
     }
 
-    if (region_id) {
+    // Always filter by region (either from query or admin's region)
+    if (adminRegionId) {
       regionCondition =
         'AND (shipments.pickup_country_id = :regionId OR shipments.drop_off_country_id = :regionId)';
-      parameters.regionId = region_id;
+      parameters.regionId = adminRegionId;
     }
 
     // 1. Total Quotations Received (Total shipments)
@@ -214,10 +220,10 @@ export class AdminService {
       );
     }
 
-    if (region_id) {
+    if (adminRegionId) {
       completedOrdersQuery = completedOrdersQuery.andWhere(
         '(shipments.pickup_country_id = :regionId OR shipments.drop_off_country_id = :regionId)',
-        { regionId: region_id },
+        { regionId: adminRegionId },
       );
     }
 
@@ -237,10 +243,10 @@ export class AdminService {
       );
     }
 
-    if (region_id) {
+    if (adminRegionId) {
       revenueQuery = revenueQuery.andWhere(
         '(shipments.pickup_country_id = :regionId OR shipments.drop_off_country_id = :regionId)',
-        { regionId: region_id },
+        { regionId: adminRegionId },
       );
     }
 
@@ -386,5 +392,9 @@ export class AdminService {
     }
 
     return totalCount;
+  }
+
+  async getOrders(user: User, queryDto?: OrdersQueryDto) {
+    return await this.shipmentOrderService.getOrders(user, queryDto);
   }
 }
