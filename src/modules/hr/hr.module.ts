@@ -7,10 +7,12 @@ import { UserModule } from '../user/user.module';
 import { HrEntity } from './entities/hr.entity';
 import { HrController } from './hr.controller';
 import { HrService } from './hr.service';
+import { Dispatcher } from '../dispatcher/entities/dispatcher.entity';
+import { QuoteManager } from '../quote-manager/entities/quote-manager.entity';
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([HrEntity]),
+    TypeOrmModule.forFeature([HrEntity, Dispatcher, QuoteManager]),
     QuoteManagerModule,
     DispatcherModule,
     AuthModule,
