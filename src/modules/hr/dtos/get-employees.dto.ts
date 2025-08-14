@@ -1,15 +1,13 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
-import { IsOptional, IsString, IsIn } from 'class-validator';
+import { IsOptional, IsString } from 'class-validator';
 
 export class GetEmployeesQueryDto {
   @ApiPropertyOptional({
-    description: 'Filter employees by status',
-    example: 'active',
-    enum: ['active', 'inactive'],
+    description: 'Filter employees by active status',
+    example: 'true',
     required: false,
   })
   @IsOptional()
   @IsString()
-  @IsIn(['active', 'inactive'])
-  status?: 'active' | 'inactive';
+  isActive?: string;
 }

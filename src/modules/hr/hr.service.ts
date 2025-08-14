@@ -20,6 +20,8 @@ import { HrEntity } from './entities/hr.entity';
 import { FindAllDispatcherFilterDto } from '../dispatcher/dtos/find-all-dispatcher-filter.dto';
 import { RegionFilterShipmentDto } from '../quote-manager/dtos/region-shipments-filter.dto';
 import { GetEmployeesQueryDto } from './dtos/get-employees.dto';
+import { filterByBooleanValue } from '@app/shared/helpers/boolean-filter.helper';
+import { transformBooleanQuery } from '@app/shared/helpers/query-transformer.helper';
 
 @Injectable()
 export class HrService {
@@ -76,6 +78,8 @@ export class HrService {
 
   async getEmployees(user: User, query: GetEmployeesQueryDto) {
     try {
+      const isActive = transformBooleanQuery(query.isActive);
+
       const filterDispatcher: FindAllDispatcherFilterDto = {
         region_id: user?.region_id,
         role: user?.role?.name as UserRoleEnum,
@@ -94,16 +98,20 @@ export class HrService {
 
       const hrEmployees = await this.findAll(user);
 
-      const filterFn = (isActive: boolean) => {
-        if (query.status === 'active') return isActive === true;
-        if (query.status === 'inactive') return isActive === false;
-        return true;
-      };
+      const filteredDispatchers = dispatchers.filter((d) =>
+        filterByBooleanValue(d.user?.is_active, isActive),
+      );
+      const filteredQuoteManagers = quoteManagers.filter((q) =>
+        filterByBooleanValue(q.user?.is_active, isActive),
+      );
+      const filteredHrEmployees = hrEmployees.filter((h) =>
+        filterByBooleanValue(h.user?.is_active, isActive),
+      );
 
       return {
-        dispatchers: dispatchers.filter((d) => filterFn(d.user?.is_active)),
-        quoteManagers: quoteManagers.filter((q) => filterFn(q.user?.is_active)),
-        hrEmployees: hrEmployees.filter((h) => filterFn(h.user?.is_active)),
+        dispatchers: filteredDispatchers,
+        quoteManagers: filteredQuoteManagers,
+        hrEmployees: filteredHrEmployees,
       };
     } catch (error) {
       throw new InternalServerErrorException(
