@@ -17,17 +17,18 @@ import { CreateQEmployeeDto } from './dtos/create-employee.dto';
 import { CreateHrDto } from './dtos/create-hr.dto';
 import { UpdateHrDto } from './dtos/updare-hr.dto';
 import { HrEntity } from './entities/hr.entity';
-import { FindAllDispatcherFilterDto } from '../dispatcher/dtos/find-all-dispatcher-filter.dto';
-import { RegionFilterShipmentDto } from '../quote-manager/dtos/region-shipments-filter.dto';
-import { GetEmployeesQueryDto } from './dtos/get-employees.dto';
-import { filterByBooleanValue } from '@app/shared/helpers/boolean-filter.helper';
-import { transformBooleanQuery } from '@app/shared/helpers/query-transformer.helper';
+import { Dispatcher } from '../dispatcher/entities/dispatcher.entity';
+import { QuoteManager } from '../quote-manager/entities/quote-manager.entity';
 
 @Injectable()
 export class HrService {
   constructor(
     @InjectRepository(HrEntity)
     private readonly hrRepository: Repository<HrEntity>,
+    @InjectRepository(Dispatcher)
+    private readonly dispatcherRepository: Repository<Dispatcher>,
+    @InjectRepository(QuoteManager)
+    private readonly quoteManagerRepository: Repository<QuoteManager>,
     private readonly dispatcherService: DispatcherService,
     private readonly quoteManagerService: QuoteManagerService,
     private readonly authService: AuthService,
@@ -76,42 +77,40 @@ export class HrService {
     }
   }
 
-  async getEmployees(user: User, query: GetEmployeesQueryDto) {
+  async getEmployees(user: User, query: any) {
     try {
-      const isActive = transformBooleanQuery(query.isActive);
-
-      const filterDispatcher: FindAllDispatcherFilterDto = {
-        region_id: user?.region_id,
-        role: user?.role?.name as UserRoleEnum,
+      const transformedQuery = {
+        isActive:
+          query.isActive !== undefined
+            ? query.isActive === 'true' || query.isActive === true
+            : undefined,
       };
 
-      const dispatchers =
-        await this.dispatcherService.findAll(filterDispatcher);
+      const isActive = transformedQuery.isActive;
 
-      const filterQuoteManager: RegionFilterShipmentDto = {
+      const userRole = user.role.name as UserRoleEnum;
+
+      // Build base conditions
+      const baseConditions = {
         region_id: user?.region_id,
-        role: user?.role?.name as UserRoleEnum,
+        role: userRole,
       };
 
-      const quoteManagers =
-        await this.quoteManagerService.findAll(filterQuoteManager);
-
-      const hrEmployees = await this.findAll(user);
-
-      const filteredDispatchers = dispatchers.filter((d) =>
-        filterByBooleanValue(d.user?.is_active, isActive),
+      // Get employees with proper filtering at database level
+      const dispatchers = await this.getFilteredDispatchers(
+        baseConditions,
+        isActive,
       );
-      const filteredQuoteManagers = quoteManagers.filter((q) =>
-        filterByBooleanValue(q.user?.is_active, isActive),
+      const quoteManagers = await this.getFilteredQuoteManagers(
+        baseConditions,
+        isActive,
       );
-      const filteredHrEmployees = hrEmployees.filter((h) =>
-        filterByBooleanValue(h.user?.is_active, isActive),
-      );
+      const hrEmployees = await this.getFilteredHrEmployees(user, isActive);
 
       return {
-        dispatchers: filteredDispatchers,
-        quoteManagers: filteredQuoteManagers,
-        hrEmployees: filteredHrEmployees,
+        dispatchers,
+        quoteManagers,
+        hrEmployees,
       };
     } catch (error) {
       throw new InternalServerErrorException(
@@ -121,6 +120,79 @@ export class HrService {
     }
   }
 
+  private async getFilteredDispatchers(
+    baseConditions: { region_id: number; role: UserRoleEnum },
+    isActive: boolean | undefined,
+  ) {
+    const query = this.dispatcherRepository
+      .createQueryBuilder('dispatchers')
+      .leftJoinAndSelect('dispatchers.user', 'user')
+      .where('dispatchers.deleted_at IS NULL');
+
+    // Apply region and role filtering
+    if (baseConditions.region_id) {
+      query.andWhere('user.region_id = :regionId', {
+        regionId: baseConditions.region_id,
+      });
+    }
+
+    // Apply is_active filtering
+    if (isActive !== undefined) {
+      query.andWhere('user.is_active = :isActive', { isActive });
+    }
+
+    const result = await query.getMany();
+    return result;
+  }
+
+  private async getFilteredQuoteManagers(
+    baseConditions: { region_id: number; role: UserRoleEnum },
+    isActive: boolean | undefined,
+  ) {
+    const query = this.quoteManagerRepository
+      .createQueryBuilder('quote_managers')
+      .leftJoinAndSelect('quote_managers.user', 'user')
+      .where('quote_managers.deleted_at IS NULL');
+
+    // Apply region and role filtering
+    if (baseConditions.region_id) {
+      query.andWhere('user.region_id = :regionId', {
+        regionId: baseConditions.region_id,
+      });
+    }
+
+    // Apply is_active filtering
+    if (isActive !== undefined) {
+      query.andWhere('user.is_active = :isActive', { isActive });
+    }
+
+    return await query.getMany();
+  }
+
+  private async getFilteredHrEmployees(
+    user: User,
+    isActive: boolean | undefined,
+  ) {
+    const query = this.hrRepository
+      .createQueryBuilder('hrs')
+      .leftJoinAndSelect('hrs.user', 'user')
+      .where('hrs.deleted_at IS NULL');
+
+    // Apply region filtering for HR employees
+    if (user?.region_id) {
+      query.andWhere('user.region_id = :regionId', {
+        regionId: user.region_id,
+      });
+    }
+
+    // Apply is_active filtering
+    if (isActive !== undefined) {
+      query.andWhere('user.is_active = :isActive', { isActive });
+    }
+
+    return await query.getMany();
+  }
+
   async updateEmployee(id: number, dto: CreateQEmployeeDto) {
     const services = [
       { service: this.dispatcherService, type: UserRoleEnum.DISPATCHER },
@@ -128,7 +200,7 @@ export class HrService {
       { service: this, type: UserRoleEnum.HR },
     ];
 
-    for (const { service, type } of services) {
+    for (const { service } of services) {
       try {
         // Try to find the employee
         const employee = await service.findOne(id);
@@ -137,7 +209,11 @@ export class HrService {
           return await service.update(id, dto);
         }
       } catch (error) {
-        console.error(`Error updating ${type}:`, error.message);
+        console.error(
+          `Error finding employee with ID ${id} in ${service.constructor.name}:`,
+          error,
+        );
+        //
         continue;
       }
     }
