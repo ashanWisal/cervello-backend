@@ -8,17 +8,29 @@ import {
   Param,
   Post,
   Put,
+  Query,
 } from '@nestjs/common';
+import { ApiTags } from '@nestjs/swagger';
+import { CreateQEmployeeDto } from '../hr/dtos/create-employee.dto';
 import { User } from '../user/entities/user.entity';
 import { AdminService } from './admin.service';
+import { DashboardQueryDto, DashboardStatsDto } from './dto';
 import { CreateAdminDto } from './dtos/create-admin.dto';
-import { Admin } from './entities/admin.entity';
 import { UpdateAdminDto } from './dtos/update-admin.dto';
-import { CreateQEmployeeDto } from '../hr/dtos/create-employee.dto';
+import { Admin } from './entities/admin.entity';
 
+@ApiTags('admins')
 @Controller('admins')
 export class AdminController {
   constructor(private readonly adminService: AdminService) {}
+
+  @Get('dashboard')
+  async getDashboard(
+    @GetUser() user: User,
+    @Query() queryDto: DashboardQueryDto,
+  ): Promise<DashboardStatsDto> {
+    return await this.adminService.getDashboardStats(user, queryDto);
+  }
 
   @Get()
   async findAll(): Promise<Admin[]> {
