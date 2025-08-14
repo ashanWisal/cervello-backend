@@ -24,6 +24,8 @@ import { Driver } from '@app/modules/driver/entities/driver.entity';
 import { Applicant } from '@app/modules/job/entities/applicant.entity';
 import { DocumentEntity } from '@app/modules/document/entities/document.entity';
 import { LicenseEntity } from './license.entity';
+import { EmploymentEligibilityQuestion } from './questions.entity';
+import { EmploymentExperience } from './employment-experience.entity';
 
 @Entity(TableAlias.USER)
 export class User {
@@ -143,4 +145,10 @@ export class User {
 
   @OneToMany(() => LicenseEntity, (license) => license.user)
   licenses: LicenseEntity[];
+
+  @OneToMany(() => EmploymentEligibilityQuestion, (question) => question.user)
+  employment_eligibility_questions: EmploymentEligibilityQuestion[];
+
+  @OneToMany(() => EmploymentExperience, (experience) => experience.user)
+  employment_experiences: EmploymentExperience[];
 }

@@ -21,6 +21,11 @@ export class EmploymentEligibilityQuestion1747658209523
           { name: 'user_role', type: 'varchar', isNullable: false },
           { name: 'country_origin', type: 'varchar', isNullable: false },
           {
+            name: 'is_able_to_work_in_usa',
+            type: 'boolean',
+            isNullable: false,
+          },
+          {
             name: 'is_able_to_pass_employment_urinalysis',
             type: 'boolean',
             isNullable: false,
@@ -37,6 +42,11 @@ export class EmploymentEligibilityQuestion1747658209523
           },
           {
             name: 'is_able_to_lift_50lbs',
+            type: 'boolean',
+            isNullable: false,
+          },
+          {
+            name: 'is_able_to_work_abroad',
             type: 'boolean',
             isNullable: false,
           },

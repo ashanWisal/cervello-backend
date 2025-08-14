@@ -258,7 +258,7 @@ export class DriverService {
       data.license_country ||
       data.license_state ||
       data.cdl_class_type ||
-      data.cdl_experiense
+      data.cdl_experience
     ) {
       try {
         await this.licenseService.create(
@@ -269,7 +269,7 @@ export class DriverService {
             license_state: data.license_state,
             license_number: data.license_number,
             cdl_class_type: data.cdl_class_type,
-            cdl_experiense: data.cdl_experiense,
+            cdl_experience: data.cdl_experience,
             license_expiry_date: data.license_expiry_date,
             license_front_image: '',
             license_back_image: '',
@@ -367,7 +367,7 @@ export class DriverService {
         'licenses.license_state',
         'licenses.license_number',
         'licenses.cdl_class_type',
-        'licenses.cdl_experiense',
+        'licenses.cdl_experience',
         'licenses.license_expiry_date',
         'licenses.license_front_image',
         'licenses.license_back_image',

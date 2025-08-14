@@ -717,5 +717,5 @@ export class CreateDriverDto {
   })
   @IsOptional()
   @IsString()
-  cdl_experiense?: string;
+  cdl_experience?: string;
 }
