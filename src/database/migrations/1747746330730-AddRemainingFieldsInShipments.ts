@@ -27,6 +27,11 @@ export class AddRemainingFieldsInShipments1747746330730
         type: 'int',
         isNullable: true,
       }),
+      new TableColumn({
+        name: 'shipment_category_id',
+        type: 'int',
+        isNullable: true,
+      }),
     ]);
 
     await queryRunner.createForeignKeys(this.tableName, [
@@ -46,6 +51,12 @@ export class AddRemainingFieldsInShipments1747746330730
         columnNames: ['shipment_order_id'],
         referencedColumnNames: ['id'],
         referencedTableName: 'shipment_orders',
+        onDelete: 'SET NULL',
+      }),
+      new TableForeignKey({
+        columnNames: ['shipment_category_id'],
+        referencedColumnNames: ['id'],
+        referencedTableName: 'shipment_categories',
         onDelete: 'SET NULL',
       }),
     ]);
