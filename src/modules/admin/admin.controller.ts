@@ -1,5 +1,8 @@
 import { GetUser } from '@app/shared/decorators/get-user.decorator';
-import { SuperAdminOnly } from '@app/shared/decorators/user-access.decorators';
+import {
+  AdminOnly,
+  SuperAdminOnly,
+} from '@app/shared/decorators/user-access.decorators';
 import {
   Body,
   Controller,
@@ -14,7 +17,7 @@ import { ApiTags } from '@nestjs/swagger';
 import { CreateQEmployeeDto } from '../hr/dtos/create-employee.dto';
 import { User } from '../user/entities/user.entity';
 import { AdminService } from './admin.service';
-import { DashboardQueryDto, DashboardStatsDto } from './dto';
+import { DashboardQueryDto, OrdersQueryDto } from './dto';
 import { CreateAdminDto } from './dtos/create-admin.dto';
 import { UpdateAdminDto } from './dtos/update-admin.dto';
 import { Admin } from './entities/admin.entity';
@@ -28,8 +31,14 @@ export class AdminController {
   async getDashboard(
     @GetUser() user: User,
     @Query() queryDto: DashboardQueryDto,
-  ): Promise<DashboardStatsDto> {
+  ) {
     return await this.adminService.getDashboardStats(user, queryDto);
+  }
+
+  @AdminOnly()
+  @Get('orders')
+  async getOrders(@GetUser() user: User, @Query() queryDto: OrdersQueryDto) {
+    return await this.adminService.getOrders(user, queryDto);
   }
 
   @Get()

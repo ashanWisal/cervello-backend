@@ -1,4 +1,3 @@
-import { TableAlias } from '@database/enums/table-alias.enum';
 import {
   BadRequestException,
   Injectable,
@@ -14,6 +13,7 @@ import { CreateCustomerDto } from './dto/create-customer.dto';
 import { QuoteAcceptReject } from './dto/quote-accept-reject.dto';
 import { Customer } from './entities/customer.entity';
 import { UpdateCustomerDto } from './dto/update.customer.dto';
+import { TableAlias } from '@app/database/enums/table-alias.enum';
 
 @Injectable()
 export class CustomerService {
@@ -46,11 +46,19 @@ export class CustomerService {
     return { user: createdUser, customer };
   }
 
-  async findAll(): Promise<Customer[]> {
-    return await this.queryBuilder()
+  async findAll(regionId?: number): Promise<Customer[]> {
+    let query = this.queryBuilder()
       .leftJoinAndSelect(`${TableAlias.CUSTOMER}.user`, 'user')
       .leftJoinAndSelect('user.role', 'role')
-      .getMany();
+      .where('user.is_verified = :isVerified', { isVerified: true })
+      .andWhere('user.is_active = :isActive', { isActive: true });
+
+    if (regionId) {
+      query = query.andWhere('user.region_id = :regionId', {
+        regionId: regionId,
+      });
+    }
+    return await query.getMany();
   }
 
   async acceptOrReject(id: number, dto: QuoteAcceptReject) {

@@ -7,6 +7,7 @@ import { Admin } from './entities/admin.entity';
 import { AuthModule } from '../auth/auth.module';
 import { UserModule } from '../user/user.module';
 import { HrModule } from '../hr/hr.module';
+import { ShipmentModule } from '../shipment/shipment.module';
 import { Shipment } from '../shipment/entities/shipment.entity';
 import { ShipmentOrder } from '../shipment/entities/shipment-order.entity';
 import { Customer } from '../customer/entities/customer.entity';
@@ -32,6 +33,7 @@ import { User } from '../user/entities/user.entity';
     forwardRef(() => AuthModule),
     forwardRef(() => UserModule),
     HrModule,
+    ShipmentModule,
   ],
   controllers: [AdminController],
   providers: [AdminService],
