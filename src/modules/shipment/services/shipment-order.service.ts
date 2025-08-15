@@ -51,7 +51,11 @@ export class ShipmentOrderService {
         .leftJoinAndSelect('driver.user', 'driverUser')
         .leftJoinAndSelect('assignee.user', 'assigneeUser');
 
-      if (!!dispatcher_id) {
+      if (dispatcher_id === 'not_null') {
+        query.andWhere('shipment_orders.dispatcher_id IS NOT NULL');
+      } else if (dispatcher_id === null || dispatcher_id === 'null') {
+        query.andWhere('shipment_orders.dispatcher_id IS NULL');
+      } else if (dispatcher_id !== undefined) {
         query.andWhere('shipment_orders.dispatcher_id = :dispatcher_id', {
           dispatcher_id,
         });
