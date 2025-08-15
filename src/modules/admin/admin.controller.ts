@@ -9,6 +9,7 @@ import {
   Delete,
   Get,
   Param,
+  Patch,
   Post,
   Put,
   Query,
@@ -54,12 +55,27 @@ export class AdminController {
     return await this.adminService.createAdmin(dto, user);
   }
 
-  @Post('add-employee')
+  @Post('add-employees')
   async createEmployee(
     @Body() dto: CreateQEmployeeDto,
     @GetUser() { id }: User,
   ) {
     return await this.adminService.createAdminEmployee(dto, id);
+  }
+
+  @Get('get-employees')
+  async getEmployees(@GetUser() user: User, @Query() query: any) {
+    return await this.adminService.getEmployees(user, query);
+  }
+
+  @Patch('terminate-employee/:id')
+  async terminateEmployee(@Param('id') id: string) {
+    return await this.adminService.terminateEmployee(+id);
+  }
+
+  @Patch('reactivate-employee/:id')
+  async reactivateEmployee(@Param('id') id: string) {
+    return await this.adminService.reactivateEmployee(+id);
   }
 
   @Get(':id')
@@ -73,6 +89,15 @@ export class AdminController {
     @Body() dto: UpdateAdminDto,
   ): Promise<Admin> {
     return await this.adminService.update(id, dto);
+  }
+
+  @Put('update-employee/:id')
+  async updateEmployee(
+    @Param('id') id: string,
+    @Body() dto: CreateQEmployeeDto,
+  ) {
+    const completeUpdate = await this.adminService.updateEmployees(+id, dto);
+    return completeUpdate;
   }
 
   @Delete(':id')

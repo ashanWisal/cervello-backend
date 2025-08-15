@@ -64,6 +64,28 @@ export class AdminService {
     return await this.hrService.addEmployee(dto, user_id);
   }
 
+  async getEmployees(user: User, query: any) {
+    return await this.hrService.getEmployees(user, query);
+  }
+
+  async terminateEmployee(id: number) {
+    return await this.hrService.deactivateEmployee(id);
+  }
+
+  async reactivateEmployee(id: number) {
+    try {
+      const user = await this.userService.findOne(id);
+      if (!user) {
+        throw new Error(`User not found at ID: ${id}`);
+      }
+
+      const res = await this.userService.update(id, { is_active: true });
+      return res;
+    } catch (error) {
+      throw new Error('Failed to reactivate employee: ' + error.message);
+    }
+  }
+
   async findAll(): Promise<Admin[]> {
     const query = this.queryBuilder()
       .leftJoinAndSelect(`${TableAlias.ADMIN}.user`, 'user')
@@ -71,6 +93,9 @@ export class AdminService {
     return await query.getMany();
   }
 
+  async updateEmployees(id: number, dto: CreateQEmployeeDto) {
+    return await this.hrService.updateEmployee(id, dto);
+  }
   async createAdmin(dto: CreateAdminDto, user: User): Promise<Admin> {
     if (!dto.user) {
       throw new BadRequestException('User data is required to create Admin');
