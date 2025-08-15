@@ -164,7 +164,7 @@ export class DriverService {
   }
 
   async createOwnerOperatorDriver(
-    user: User,
+    authUser: User,
     data: CreateOwnerOperatorDriverDto,
   ): Promise<Driver> {
     if (!data) {
@@ -186,12 +186,7 @@ export class DriverService {
         ...data,
         user: createdUser,
       });
-      if (user.driver) {
-        // if user has a driver entity
-        driver.created_by_id = user.driver.id;
-      } else {
-        driver.created_by_id = null;
-      }
+      driver.created_by_id = authUser.id;
 
       driver.availability_status = DriverAvailabiityEnum.AVAILABLE;
       driver.is_partner = false;
