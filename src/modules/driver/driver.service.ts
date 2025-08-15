@@ -112,11 +112,11 @@ export class DriverService {
 
     if (
       user &&
-      (user.role.name === UserRoleEnum.LEASE_OWN ||
-        user.role.name === UserRoleEnum.OWNER_OPERATOR)
+      ((user.role.name as unknown as UserRoleEnum.LEASE_OWN) ||
+        (user.role.name as unknown as UserRoleEnum.OWNER_OPERATOR))
     ) {
       query.andWhere(`${TableAlias.DRIVER}.created_by_id = :created_by_id`, {
-        created_by_id: user.driver?.id ?? null, // use driver.id, not user.id
+        user: user.id,
       });
     } else if (created_by_id) {
       query.andWhere(`${TableAlias.DRIVER}.created_by_id = :created_by_id`, {
