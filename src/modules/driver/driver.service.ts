@@ -204,6 +204,7 @@ export class DriverService {
       driver.can_handle_endorsement_tank_and_hazardous = true;
       driver.can_handle_endorsement_mammal = true;
       driver.can_handle_endorsement_automatic = true;
+      driver.is_able_to_Work_in_USA = true;
 
       return await this.driverRepository.save(driver);
     } catch (error) {
