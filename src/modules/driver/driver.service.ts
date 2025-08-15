@@ -196,6 +196,14 @@ export class DriverService {
       driver.is_company_employee = false;
       driver.driver_type = DriverTypeEnum.W2;
       driver.is_partner_with_cervello = false;
+      driver.can_handle_endorsement_hazardous_material = true;
+      driver.can_handle_endorsement_tank_vehicles = true;
+      driver.can_handle_endorsement_passengers_vehicle = true;
+      driver.can_handle_endorsement_school_bus = true;
+      driver.can_handle_endorsement_double_type_trailers = true;
+      driver.can_handle_endorsement_tank_and_hazardous = true;
+      driver.can_handle_endorsement_mammal = true;
+      driver.can_handle_endorsement_automatic = true;
 
       return await this.driverRepository.save(driver);
     } catch (error) {
