@@ -110,15 +110,15 @@ export class DriverService {
       );
     }
 
-    if (
+    if (created_by_id) {
+      query.andWhere(`${TableAlias.DRIVER}.created_by_id = :created_by_id`, {
+        created_by_id,
+      });
+    } else if (
       user &&
       (user.role.name === UserRoleEnum.LEASE_OWN ||
         user.role.name === UserRoleEnum.OWNER_OPERATOR)
     ) {
-      query.andWhere(`${TableAlias.DRIVER}.created_by_id = :created_by_id`, {
-        created_by_id: user.id, // FK points to users.id
-      });
-    } else if (created_by_id) {
       query.andWhere(`${TableAlias.DRIVER}.created_by_id = :created_by_id`, {
         created_by_id,
       });
