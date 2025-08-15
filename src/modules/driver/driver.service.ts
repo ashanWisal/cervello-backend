@@ -1,4 +1,5 @@
 import { TableAlias } from '@app/database/enums/table-alias.enum';
+import { LicenseTypeEnum } from '@app/shared/enums/license-type.enum';
 import {
   BadRequestException,
   Injectable,
@@ -7,12 +8,12 @@ import {
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, SelectQueryBuilder } from 'typeorm';
 import { AuthService } from '../auth/auth.service';
+import { DocumentService } from '../document/services/document.service';
 import { ApplicantService } from '../job/services/applicant.service';
 import { JobApplicantService } from '../job/services/job-applicant.service';
 import { ShipmentOrderService } from '../shipment/services/shipment-order.service';
 import { User } from '../user/entities/user.entity';
 import { UserRoleEnum } from '../user/enums/user-roles.enum';
-import { LicenseTypeEnum } from '@app/shared/enums/license-type.enum';
 import { AcceptRejectInviteDto } from './dtos/accept-reject-invite.dto';
 import { CreateDriverDto } from './dtos/create.driver.dto';
 import { FindAllDriverFilterDto } from './dtos/find.driver.filter.dto';
@@ -22,12 +23,11 @@ import { Driver } from './entities/driver.entity';
 import { DriverAvailabiityEnum } from './Enums/driver-availability';
 import { DriverEntityTypeEnum } from './Enums/driver-entity-type.enum';
 import { DriverTypeEnum } from './Enums/driver-type.enum';
-import { DocumentService } from '../document/services/document.service';
 // import { DriverMapperHelper } from './helpers/driver-mapper.helper';
 // import { DocumentMetadataHelper } from './helpers/document-metadata.helper';
-import { LicenseService } from '../user/services/license.service';
 import { DocumentMetadataHelper } from '@app/shared/helpers/document-metadata.helper';
 import { DriverMapperHelper } from '@app/shared/helpers/driver-mapper.helper';
+import { LicenseService } from '../user/services/license.service';
 import { AssignDriverTruckDto } from './dtos/assign-driver-truck.dto';
 
 @Injectable()
@@ -85,8 +85,7 @@ export class DriverService {
     filterDto?: Partial<FindAllDriverFilterDto>,
     user?: User,
   ): Promise<Driver[]> {
-    const { region_id, role, driver_type, is_company_employee, created_by_id } =
-      filterDto;
+    const { region_id, role, driver_type, is_company_employee } = filterDto;
 
     const query = this.queryBuilder()
       .leftJoinAndSelect(`${TableAlias.DRIVER}.user`, `user`)
@@ -110,9 +109,9 @@ export class DriverService {
       );
     }
 
-    if (created_by_id) {
+    if (!!user) {
       query.andWhere(`${TableAlias.DRIVER}.created_by_id = :created_by_id`, {
-        created_by_id,
+        created_by_id: user.id,
       });
     } else if (
       user &&
@@ -124,10 +123,10 @@ export class DriverService {
       });
     }
 
-    if (region_id) {
+    if (!!region_id) {
       query.andWhere(`user.region_id = :region_id`, { region_id });
     }
-    if (role) {
+    if (!!role) {
       query.andWhere(`user.role = :role`, { role });
     }
 
