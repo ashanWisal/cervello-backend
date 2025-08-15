@@ -57,7 +57,9 @@ export class DriverService {
 
     const query = this.queryBuilder()
       .leftJoinAndSelect(`${TableAlias.DRIVER}.user`, `user`)
-      .where(`user.region_id = :regionId`, { regionId: region_id });
+      .where(`user.region_id = :regionId`, { regionId: region_id })
+      .andWhere('user.is_verified = :isVerified', { isVerified: true })
+      .andWhere('user.is_active = :isActive', { isActive: true });
 
     if (!!driver_type) {
       query.andWhere(`${TableAlias.DRIVER}.driver_type = :driver_type`, {
@@ -86,10 +88,11 @@ export class DriverService {
     const { region_id, role, driver_type, is_company_employee, created_by_id } =
       filterDto;
 
-    const query = this.queryBuilder().leftJoinAndSelect(
-      `${TableAlias.DRIVER}.user`,
-      `user`,
-    );
+    const query = this.queryBuilder()
+      .leftJoinAndSelect(`${TableAlias.DRIVER}.user`, `user`)
+      .where(`user.deleted_at IS NULL`)
+      .andWhere('user.is_verified = :isVerified', { isVerified: true })
+      .andWhere('user.is_active = :isActive', { isActive: true });
 
     if (!!driver_type) {
       query.andWhere(`${TableAlias.DRIVER}.driver_type = :driver_type`, {
@@ -133,7 +136,14 @@ export class DriverService {
   }
 
   async findOne(id: number): Promise<Driver | null> {
-    return this.driverRepository.findOneBy({ id });
+    return this.driverRepository
+      .createQueryBuilder(TableAlias.DRIVER)
+      .leftJoinAndSelect(`${TableAlias.DRIVER}.user`, 'user')
+      .where(`${TableAlias.DRIVER}.id = :id`, { id })
+      .andWhere(`user.deleted_at IS NULL`)
+      .andWhere('user.is_verified = :isVerified', { isVerified: true })
+      .andWhere('user.is_active = :isActive', { isActive: true })
+      .getOne();
   }
 
   async singleOrderDetails(id: number | string) {
@@ -399,6 +409,9 @@ export class DriverService {
         'licenses.updated_at',
       ])
       .where('driver.id = :id', { id: createdDriver.id })
+      .andWhere(`user.deleted_at IS NULL`)
+      .andWhere('user.is_verified = :isVerified', { isVerified: true })
+      .andWhere('user.is_active = :isActive', { isActive: true })
       .getOne();
 
     // Transform document paths to full S3 URLs
