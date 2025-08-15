@@ -182,14 +182,10 @@ export class DriverService {
     let createdUser;
     try {
       createdUser = await this.authService.register(data.user);
-    } catch (error) {
-      throw new InternalServerErrorException(
-        'Failed to create User',
-        error.message,
-      );
-    }
+      if (!createdUser) {
+        throw new InternalServerErrorException('Failed to create User');
+      }
 
-    try {
       const driver = await this.driverRepository.create({
         ...data,
         user: createdUser,

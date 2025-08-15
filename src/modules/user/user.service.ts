@@ -30,7 +30,6 @@ export class UserService {
         .where('user.email = :email', { email })
         .select(['user', 'role.name', 'region.name'])
         .getOne();
-      console.log('user matched', user);
       return user;
     } catch (error) {
       throw new Error('Failed to fetch user by email' + error.message);
