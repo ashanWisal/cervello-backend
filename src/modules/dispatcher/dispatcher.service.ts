@@ -59,7 +59,9 @@ export class DispatcherService {
     const { region_id, role } = dto;
     const query = this.queryBuilder()
       .leftJoinAndSelect(`${TableAlias.DISPATCHER}.user`, 'user')
-      .where(`${TableAlias.DISPATCHER}.deleted_at IS NULL`);
+      .where(`${TableAlias.DISPATCHER}.deleted_at IS NULL`)
+      .andWhere('user.is_verified = :isVerified', { isVerified: true })
+      .andWhere('user.is_active = :isActive', { isActive: true });
 
     if (role !== UserRoleEnum.SUPER_ADMIN && region_id) {
       query.andWhere('user.region_id = :region_id', { region_id });
@@ -78,17 +80,17 @@ export class DispatcherService {
   async findOne(id: number): Promise<Dispatcher> {
     const query = this.queryBuilder()
       .leftJoinAndSelect(`${TableAlias.DISPATCHER}.user`, 'user')
-      .where(`${TableAlias.DISPATCHER}.id = :id`, { id });
+      .where(`${TableAlias.DISPATCHER}.id = :id`, { id })
+      .andWhere(`user.deleted_at IS NULL`)
+      .andWhere('user.is_verified = :isVerified', { isVerified: true })
+      .andWhere('user.is_active = :isActive', { isActive: true });
 
     return await query.getOne();
   }
 
   async update(id: number, dto: UpdateDispatcherDto): Promise<Dispatcher> {
     let updatedDispatcherUser;
-    const dispatcher = await this.queryBuilder()
-      .leftJoinAndSelect(`${TableAlias.DISPATCHER}.user`, 'user')
-      .where(`${TableAlias.DISPATCHER}.id = :id`, { id })
-      .getOne();
+    const dispatcher = await this.findOne(id);
 
     if (!dispatcher) {
       throw new NotFoundException(`Quote manager with ID ${id} not found`);

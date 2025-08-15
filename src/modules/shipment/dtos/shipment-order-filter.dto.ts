@@ -7,12 +7,12 @@ export class ShipmentOrderFilterDto {
   shipment_type_id?: number;
 
   @IsOptional()
-  @IsNumber()
-  dispatcher_id?: number;
+  // @IsNumber()
+  dispatcher_id?: number | string;
 
   @IsOptional()
-  @IsNumber()
-  customer_id?: number;
+  // @IsNumber()
+  customer_id?: number | string;
 
   @IsOptional()
   @IsEnum(NegotiationEnum)

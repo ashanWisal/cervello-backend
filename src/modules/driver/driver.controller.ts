@@ -71,8 +71,11 @@ export class DriverController {
   }
 
   @Get()
-  async findAll(@Query() filterDto: FindAllDriverFilterDto) {
-    return this.driverServie.findAll(filterDto);
+  async findAll(
+    @Query() filterDto: FindAllDriverFilterDto,
+    @GetUser() user: User,
+  ) {
+    return this.driverServie.findAll(filterDto, user);
   }
 
   @Get('shipments')
@@ -83,6 +86,11 @@ export class DriverController {
   @Get('single-order-details/:id')
   async singleOrderDetails(@Param('id') id: string) {
     return this.driverServie.singleOrderDetails(id);
+  }
+
+  @Get(':id/shipment-orders')
+  async getDriverShipmentOrders(@Param('id') id: number) {
+    return this.driverServie.getDriverShipmentOrders(id);
   }
 
   @Patch('assign-driver-truck/:id')

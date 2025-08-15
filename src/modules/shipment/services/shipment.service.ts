@@ -187,7 +187,6 @@ export class ShipmentService {
     console.log(query.getSql());
     const shipments = await query.getMany();
 
-    // Fetch documents for door-to-door shipments
     for (const shipment of shipments) {
       if (shipment.shipment_type_id === SHIPMENT_TYPE_IDS.DOOR_TO_DOOR) {
         try {

@@ -57,7 +57,9 @@ export class DriverService {
 
     const query = this.queryBuilder()
       .leftJoinAndSelect(`${TableAlias.DRIVER}.user`, `user`)
-      .where(`user.region_id = :regionId`, { regionId: region_id });
+      .where(`user.region_id = :regionId`, { regionId: region_id })
+      .andWhere('user.is_verified = :isVerified', { isVerified: true })
+      .andWhere('user.is_active = :isActive', { isActive: true });
 
     if (!!driver_type) {
       query.andWhere(`${TableAlias.DRIVER}.driver_type = :driver_type`, {
@@ -73,15 +75,25 @@ export class DriverService {
     return this.orderService.findOrderForPartners(filterDto);
   }
 
+  // Get shipment orders for a specific driver
+  async getDriverShipmentOrders(driverId: number) {
+    return this.orderService.findOrderForPartners({ driver_id: driverId });
+  }
+
   // Drivers
   async findAll(
     filterDto?: Partial<FindAllDriverFilterDto>,
+    user?: User,
   ): Promise<Driver[]> {
-    const { region_id, role, driver_type, is_company_employee } = filterDto;
+    const { region_id, role, driver_type, is_company_employee, created_by_id } =
+      filterDto;
 
     const query = this.queryBuilder()
       .leftJoinAndSelect(`${TableAlias.DRIVER}.user`, `user`)
-      .leftJoinAndSelect(`user.licenses`, 'licenses');
+      .leftJoinAndSelect(`user.licenses`, 'licenses')
+      .where(`user.deleted_at IS NULL`)
+      .andWhere('user.is_verified = :isVerified', { isVerified: true })
+      .andWhere('user.is_active = :isActive', { isActive: true });
 
     if (!!driver_type) {
       query.andWhere(`${TableAlias.DRIVER}.driver_type = :driver_type`, {
@@ -98,17 +110,41 @@ export class DriverService {
       );
     }
 
+    if (
+      user &&
+      ((user.role.name as unknown as UserRoleEnum.LEASE_OWN) ||
+        (user.role.name as unknown as UserRoleEnum.OWNER_OPERATOR))
+    ) {
+      query.andWhere(`${TableAlias.DRIVER}.created_by_id = :created_by_id`, {
+        created_by_id: user.id,
+      });
+    } else if (created_by_id) {
+      query.andWhere(`${TableAlias.DRIVER}.created_by_id = :created_by_id`, {
+        created_by_id,
+      });
+    }
+
     if (region_id) {
       query.andWhere(`user.region_id = :region_id`, { region_id });
     }
     if (role) {
       query.andWhere(`user.role = :role`, { role });
     }
-    return await query.getMany();
+
+    const result = await query.getMany();
+
+    return result;
   }
 
   async findOne(id: number): Promise<Driver | null> {
-    return this.driverRepository.findOneBy({ id });
+    return this.driverRepository
+      .createQueryBuilder(TableAlias.DRIVER)
+      .leftJoinAndSelect(`${TableAlias.DRIVER}.user`, 'user')
+      .where(`${TableAlias.DRIVER}.id = :id`, { id })
+      .andWhere(`user.deleted_at IS NULL`)
+      .andWhere('user.is_verified = :isVerified', { isVerified: true })
+      .andWhere('user.is_active = :isActive', { isActive: true })
+      .getOne();
   }
 
   async singleOrderDetails(id: number | string) {
@@ -374,6 +410,9 @@ export class DriverService {
         'licenses.updated_at',
       ])
       .where('driver.id = :id', { id: createdDriver.id })
+      .andWhere(`user.deleted_at IS NULL`)
+      .andWhere('user.is_verified = :isVerified', { isVerified: true })
+      .andWhere('user.is_active = :isActive', { isActive: true })
       .getOne();
 
     // Transform document paths to full S3 URLs

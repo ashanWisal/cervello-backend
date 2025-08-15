@@ -1,3 +1,11 @@
+import { TableAlias } from '@app/database/enums/table-alias.enum';
+import { OrdersQueryDto } from '@app/modules/admin/dto';
+import { AcceptRejectInviteDto } from '@app/modules/driver/dtos/accept-reject-invite.dto';
+import { AssignDriverTruckDto } from '@app/modules/driver/dtos/assign-driver-truck.dto';
+import { OrderAssignedFilters } from '@app/modules/driver/dtos/order-assigned.dto';
+import { DriverTypeEnum } from '@app/modules/driver/Enums/driver-type.enum';
+import { User } from '@app/modules/user/entities/user.entity';
+import { DeliveryStatusEnum } from '@app/shared/enums/delivery-status.enum';
 import {
   Injectable,
   InternalServerErrorException,
@@ -7,15 +15,8 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, SelectQueryBuilder } from 'typeorm';
 import { CreateShipmentOrderDto } from '../dtos/create-shipment-order.dto';
 import { ShipmentOrderFilterDto } from '../dtos/shipment-order-filter.dto';
-import { ShipmentOrder } from '../entities/shipment-order.entity';
 import { UpdateShipmentOrderDto } from '../dtos/update-shipment-order.dto';
-import { DeliveryStatusEnum } from '@app/shared/enums/delivery-status.enum';
-import { OrderAssignedFilters } from '@app/modules/driver/dtos/order-assigned.dto';
-import { TableAlias } from '@app/database/enums/table-alias.enum';
-import { AcceptRejectInviteDto } from '@app/modules/driver/dtos/accept-reject-invite.dto';
-import { AssignDriverTruckDto } from '@app/modules/driver/dtos/assign-driver-truck.dto';
-import { User } from '@app/modules/user/entities/user.entity';
-import { DriverTypeEnum } from '@app/modules/driver/Enums/driver-type.enum';
+import { ShipmentOrder } from '../entities/shipment-order.entity';
 
 @Injectable()
 export class ShipmentOrderService {
@@ -50,7 +51,11 @@ export class ShipmentOrderService {
         .leftJoinAndSelect('driver.user', 'driverUser')
         .leftJoinAndSelect('assignee.user', 'assigneeUser');
 
-      if (!!dispatcher_id) {
+      if (dispatcher_id === 'not_null') {
+        query.andWhere('shipment_orders.dispatcher_id IS NOT NULL');
+      } else if (dispatcher_id === null || dispatcher_id === 'null') {
+        query.andWhere('shipment_orders.dispatcher_id IS NULL');
+      } else if (dispatcher_id !== undefined) {
         query.andWhere('shipment_orders.dispatcher_id = :dispatcher_id', {
           dispatcher_id,
         });
@@ -380,6 +385,54 @@ export class ShipmentOrderService {
         truck_id,
       });
     }
+
+    return await query.getMany();
+  }
+
+  async getOrders(user: User, queryDto?: OrdersQueryDto) {
+    const { order_status, start_date, end_date } = queryDto || {};
+
+    // Always filter by admin's region
+    const adminRegionId = user.region_id;
+
+    let query = this.queryBuilder(`${TableAlias.SHIPMENT_ORDER}`)
+      .leftJoinAndSelect('shipment_orders.shipment', 'shipment')
+      .leftJoinAndSelect('shipment.customer', 'customer')
+      .leftJoinAndSelect('customer.user', 'customerUser');
+
+    // Filter by admin's region
+    if (adminRegionId) {
+      query = query.where(
+        '(shipment.pickup_country_id = :regionId OR shipment.drop_off_country_id = :regionId)',
+        { regionId: adminRegionId },
+      );
+    }
+
+    // Filter by order status if provided
+    if (order_status) {
+      query = query.andWhere('shipment_orders.order_status = :orderStatus', {
+        orderStatus: order_status,
+      });
+    }
+
+    // Filter by date range if provided
+    if (start_date && end_date) {
+      query = query.andWhere(
+        'shipment_orders.created_at BETWEEN :startDate AND :endDate',
+        { startDate: start_date, endDate: end_date },
+      );
+    }
+
+    // Order by created date (newest first)
+    query = query.orderBy('shipment_orders.created_at', 'DESC');
+
+    // Get total count for pagination
+
+    // Apply pagination
+    // const total = await query.getCount();
+    // const skip = (page - 1) * limit;
+    // query = query.skip(skip).take(limit);
+    // const totalPages = Math.ceil(total / limit);
 
     return await query.getMany();
   }
