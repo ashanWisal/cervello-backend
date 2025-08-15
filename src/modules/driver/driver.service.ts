@@ -190,6 +190,7 @@ export class DriverService {
       driver.availability_status = DriverAvailabiityEnum.AVAILABLE;
       driver.is_partner = false;
       driver.is_active = true;
+      driver.is_approved = true;
       driver.entity_type = DriverEntityTypeEnum.INDIVIDUAL;
       driver.is_released_or_failed_drug_test = true;
       driver.is_company_employee = false;
