@@ -194,6 +194,7 @@ export class DriverService {
       driver.is_released_or_failed_drug_test = true;
       driver.is_company_employee = false;
       driver.driver_type = DriverTypeEnum.W2;
+      driver.is_partner_with_cervello = false;
 
       return await this.driverRepository.save(driver);
     } catch (error) {
