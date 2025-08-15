@@ -182,7 +182,7 @@ export class DriverService {
     }
 
     try {
-      const driver = this.driverRepository.create({
+      const driver = await this.driverRepository.create({
         ...data,
         user: createdUser,
       });
