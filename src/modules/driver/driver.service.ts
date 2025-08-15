@@ -73,11 +73,18 @@ export class DriverService {
     return this.orderService.findOrderForPartners(filterDto);
   }
 
+  // Get shipment orders for a specific driver
+  async getDriverShipmentOrders(driverId: number) {
+    return this.orderService.findOrderForPartners({ driver_id: driverId });
+  }
+
   // Drivers
   async findAll(
     filterDto?: Partial<FindAllDriverFilterDto>,
+    user?: User,
   ): Promise<Driver[]> {
-    const { region_id, role, driver_type, is_company_employee } = filterDto;
+    const { region_id, role, driver_type, is_company_employee, created_by_id } =
+      filterDto;
 
     const query = this.queryBuilder().leftJoinAndSelect(
       `${TableAlias.DRIVER}.user`,
@@ -99,13 +106,30 @@ export class DriverService {
       );
     }
 
+    if (
+      user &&
+      ((user.role.name as unknown as UserRoleEnum.LEASE_OWN) ||
+        (user.role.name as unknown as UserRoleEnum.OWNER_OPERATOR))
+    ) {
+      query.andWhere(`${TableAlias.DRIVER}.created_by_id = :created_by_id`, {
+        created_by_id: user.id,
+      });
+    } else if (created_by_id) {
+      query.andWhere(`${TableAlias.DRIVER}.created_by_id = :created_by_id`, {
+        created_by_id,
+      });
+    }
+
     if (region_id) {
       query.andWhere(`user.region_id = :region_id`, { region_id });
     }
     if (role) {
       query.andWhere(`user.role = :role`, { role });
     }
-    return await query.getMany();
+
+    const result = await query.getMany();
+
+    return result;
   }
 
   async findOne(id: number): Promise<Driver | null> {
