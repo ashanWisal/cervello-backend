@@ -186,7 +186,13 @@ export class DriverService {
         ...data,
         user: createdUser,
       });
-      driver.created_by_id = user.id;
+      if (user.driver) {
+        // if user has a driver entity
+        driver.created_by_id = user.driver.id;
+      } else {
+        driver.created_by_id = null;
+      }
+
       driver.availability_status = DriverAvailabiityEnum.AVAILABLE;
       driver.is_partner = false;
       driver.is_active = true;
