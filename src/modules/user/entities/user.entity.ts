@@ -151,4 +151,7 @@ export class User {
 
   @OneToMany(() => EmploymentExperience, (experience) => experience.user)
   employment_experiences: EmploymentExperience[];
+
+  @OneToMany(() => Driver, (driver) => driver.created_by_user)
+  created_drivers: Driver[];
 }
