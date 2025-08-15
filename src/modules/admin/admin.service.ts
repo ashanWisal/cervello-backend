@@ -79,8 +79,7 @@ export class AdminService {
         throw new Error(`User not found at ID: ${id}`);
       }
 
-      user.is_active = true;
-      const res = await this.userRepository.save(user);
+      const res = await this.userService.update(id, { is_active: true });
       return res;
     } catch (error) {
       throw new Error('Failed to reactivate employee: ' + error.message);
