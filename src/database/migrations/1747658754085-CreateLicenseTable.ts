@@ -45,6 +45,16 @@ export class CreateLicenseTable1747658754085 implements MigrationInterface {
             isNullable: false,
           },
           {
+            name: 'cdl_class_type',
+            type: 'varchar',
+            isNullable: true,
+          },
+          {
+            name: 'cdl_experience',
+            type: 'varchar',
+            isNullable: true,
+          },
+          {
             name: 'license_state',
             type: 'varchar',
             isNullable: false,

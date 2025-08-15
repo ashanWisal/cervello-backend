@@ -66,7 +66,7 @@ export class CreateLicenseDto {
   })
   @IsOptional()
   @IsString()
-  cdl_experiense?: string;
+  cdl_experience?: string;
 
   @ApiProperty({
     description: 'The expiration date of the license in ISO 8601 format',

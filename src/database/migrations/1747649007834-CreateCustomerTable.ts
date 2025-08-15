@@ -50,18 +50,18 @@ export class CreateCustomerTable1747649007834 implements MigrationInterface {
             isNullable: true,
           },
           {
-            name: 'website_url',
+            name: 'website',
             type: 'varchar',
             isNullable: true,
           },
           { name: 'location', type: 'text', isNullable: true },
           {
-            name: 'billing_address_is_same_as_al',
+            name: 'billing_same_as_location',
             type: 'boolean',
             default: false,
           },
           {
-            name: 'billing_address_line1',
+            name: 'billing_location',
             type: 'varchar',
             isNullable: true,
           },

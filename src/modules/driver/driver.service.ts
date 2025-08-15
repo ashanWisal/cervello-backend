@@ -86,10 +86,6 @@ export class DriverService {
     const { region_id, role, driver_type, is_company_employee, created_by_id } =
       filterDto;
 
-    console.log('DriverService.findAll called with:');
-    console.log('User:', user?.id, user?.role?.name);
-    console.log('Filter DTO:', filterDto);
-
     const query = this.queryBuilder().leftJoinAndSelect(
       `${TableAlias.DRIVER}.user`,
       `user`,
@@ -115,20 +111,13 @@ export class DriverService {
       ((user.role.name as unknown as UserRoleEnum.LEASE_OWN) ||
         (user.role.name as unknown as UserRoleEnum.OWNER_OPERATOR))
     ) {
-      console.log(
-        'User is owner-operator/lease-own, filtering by created_by_id:',
-        user.id,
-      );
       query.andWhere(`${TableAlias.DRIVER}.created_by_id = :created_by_id`, {
         created_by_id: user.id,
       });
     } else if (created_by_id) {
-      console.log('Explicit created_by_id provided in filter:', created_by_id);
       query.andWhere(`${TableAlias.DRIVER}.created_by_id = :created_by_id`, {
         created_by_id,
       });
-    } else {
-      console.log('No created_by_id filtering applied');
     }
 
     if (region_id) {
@@ -138,11 +127,7 @@ export class DriverService {
       query.andWhere(`user.role = :role`, { role });
     }
 
-    console.log('Final SQL Query:', query.getSql());
-    console.log('Query Parameters:', query.getParameters());
-
     const result = await query.getMany();
-    console.log('Query result count:', result.length);
 
     return result;
   }
@@ -297,7 +282,7 @@ export class DriverService {
       data.license_country ||
       data.license_state ||
       data.cdl_class_type ||
-      data.cdl_experiense
+      data.cdl_experience
     ) {
       try {
         await this.licenseService.create(
@@ -308,7 +293,7 @@ export class DriverService {
             license_state: data.license_state,
             license_number: data.license_number,
             cdl_class_type: data.cdl_class_type,
-            cdl_experiense: data.cdl_experiense,
+            cdl_experience: data.cdl_experience,
             license_expiry_date: data.license_expiry_date,
             license_front_image: '',
             license_back_image: '',
@@ -406,7 +391,7 @@ export class DriverService {
         'licenses.license_state',
         'licenses.license_number',
         'licenses.cdl_class_type',
-        'licenses.cdl_experiense',
+        'licenses.cdl_experience',
         'licenses.license_expiry_date',
         'licenses.license_front_image',
         'licenses.license_back_image',

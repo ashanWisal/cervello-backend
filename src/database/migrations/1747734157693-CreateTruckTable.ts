@@ -63,7 +63,7 @@ export class CreateTruckTable1747734157693 implements MigrationInterface {
           { name: 'has_doubles', type: 'boolean', default: false },
           { name: 'is_lift_gate', type: 'boolean', default: false },
           { name: 'has_traps', type: 'boolean', default: false },
-          { name: 'is_carbon_complaint', type: 'boolean', default: false },
+          { name: 'has_carbon_complaint', type: 'boolean', default: false },
           { name: 'is_company_vehicle', type: 'boolean', default: false },
           { name: 'is_conestoga', type: 'boolean', default: false },
           { name: 'can_float', type: 'boolean', default: false },

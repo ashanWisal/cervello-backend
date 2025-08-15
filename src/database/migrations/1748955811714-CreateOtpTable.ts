@@ -39,7 +39,7 @@ export class CreateOtpTable1748955811714 implements MigrationInterface {
           {
             name: 'otp_type',
             type: 'enum',
-            enum: Object.keys(OtpTypeEnum),
+            enum: Object.values(OtpTypeEnum),
             isNullable: true,
           },
           {

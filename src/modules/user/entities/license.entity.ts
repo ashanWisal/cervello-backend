@@ -50,7 +50,7 @@ export class LicenseEntity {
   cdl_class_type: string;
 
   @Column({ type: 'varchar', nullable: true })
-  cdl_experiense: string;
+  cdl_experience: string;
 
   @Column({ type: 'date', nullable: true })
   license_expiry_date: Date;

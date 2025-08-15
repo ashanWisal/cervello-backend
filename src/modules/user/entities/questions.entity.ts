@@ -6,7 +6,7 @@ import {
   UpdateDateColumn,
   DeleteDateColumn,
   JoinColumn,
-  OneToMany,
+  ManyToOne,
 } from 'typeorm';
 import { User } from '@modules/user/entities/user.entity';
 
@@ -18,11 +18,7 @@ export class EmploymentEligibilityQuestion {
   @Column()
   user_id: number;
 
-  @OneToMany(
-    () => EmploymentEligibilityQuestion,
-    (eligibility) => eligibility.user,
-  )
-  employmentEligibilityQuestions: EmploymentEligibilityQuestion[];
+  @ManyToOne(() => User, (user) => user.employment_eligibility_questions)
   @JoinColumn({ name: 'user_id' })
   user: User;
 

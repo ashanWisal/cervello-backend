@@ -29,20 +29,20 @@ export class CreateJobsTable1747737431655 implements MigrationInterface {
           {
             name: 'status',
             type: 'enum',
-            enum: Object.keys(JobStatusEnum),
+            enum: Object.values(JobStatusEnum),
             default: `'${JobStatusEnum.ACTIVE}'`,
           },
           { name: 'location', type: 'varchar', isNullable: false },
           {
             name: 'job',
             type: 'enum',
-            enum: Object.keys(JobCategoryEnum),
+            enum: Object.values(JobCategoryEnum),
             isNullable: true,
           },
           {
             name: 'job_type',
             type: 'enum',
-            enum: Object.keys(JobTypeEnum),
+            enum: Object.values(JobTypeEnum),
             isNullable: true,
           },
           { name: 'experience', type: 'varchar', isNullable: false },
