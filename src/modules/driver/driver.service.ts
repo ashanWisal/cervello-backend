@@ -120,7 +120,7 @@ export class DriverService {
         user.role.name === UserRoleEnum.OWNER_OPERATOR)
     ) {
       query.andWhere(`${TableAlias.DRIVER}.created_by_id = :created_by_id`, {
-        created_by_id,
+        created_by_id: user.id,
       });
     }
 
