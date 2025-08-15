@@ -43,7 +43,7 @@ export class CreateTruckTable1747734157693 implements MigrationInterface {
           {
             name: 'availability_status',
             type: 'enum',
-            enum: ['available', 'in-use', 'under maintenance'],
+            enum: ['available', 'in-use', 'under-maintenance'],
             isNullable: false,
           },
           { name: 'truck_reg_no', type: 'varchar', isNullable: false },

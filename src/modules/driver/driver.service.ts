@@ -79,10 +79,9 @@ export class DriverService {
   ): Promise<Driver[]> {
     const { region_id, role, driver_type, is_company_employee } = filterDto;
 
-    const query = this.queryBuilder().leftJoinAndSelect(
-      `${TableAlias.DRIVER}.user`,
-      `user`,
-    );
+    const query = this.queryBuilder()
+      .leftJoinAndSelect(`${TableAlias.DRIVER}.user`, `user`)
+      .leftJoinAndSelect(`user.licenses`, 'licenses');
 
     if (!!driver_type) {
       query.andWhere(`${TableAlias.DRIVER}.driver_type = :driver_type`, {
