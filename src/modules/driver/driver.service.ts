@@ -191,7 +191,6 @@ export class DriverService {
         user: createdUser,
       });
       driver.created_by_id = authUser.id;
-
       driver.availability_status = DriverAvailabiityEnum.AVAILABLE;
       driver.is_partner = false;
       driver.is_active = true;
