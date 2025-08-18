@@ -4,6 +4,8 @@ import {
   Injectable,
   InternalServerErrorException,
   NotFoundException,
+  Inject,
+  forwardRef,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, SelectQueryBuilder } from 'typeorm';
@@ -19,6 +21,7 @@ import { UpdateHrDto } from './dtos/updare-hr.dto';
 import { HrEntity } from './entities/hr.entity';
 import { Dispatcher } from '../dispatcher/entities/dispatcher.entity';
 import { QuoteManager } from '../quote-manager/entities/quote-manager.entity';
+import { EmployeeService } from '../employee/employee.service';
 
 @Injectable()
 export class HrService {
@@ -33,48 +36,16 @@ export class HrService {
     private readonly quoteManagerService: QuoteManagerService,
     private readonly authService: AuthService,
     private readonly userService: UserService,
+    @Inject(forwardRef(() => EmployeeService))
+    private readonly employeeService: EmployeeService,
   ) {}
 
   private queryBuilder(): SelectQueryBuilder<HrEntity> {
     return this.hrRepository.createQueryBuilder(TableAlias.HR);
   }
+
   async addEmployee(dto: CreateQEmployeeDto, user_id: number) {
-    if (!dto.user) {
-      throw new BadRequestException('User data is required');
-    }
-
-    try {
-      let createdEmployee;
-
-      switch (dto.role) {
-        case UserRoleEnum.DISPATCHER:
-          dto.created_by = user_id;
-          createdEmployee = await this.dispatcherService.create(dto);
-          break;
-
-        case UserRoleEnum.QUOTE_MANAGER:
-          dto.created_by = user_id;
-          createdEmployee = await this.quoteManagerService.create(dto);
-          break;
-
-        case UserRoleEnum.HR:
-          dto.created_by = user_id;
-          createdEmployee = await this.create(dto as CreateHrDto, user_id);
-          break;
-        default:
-          throw new BadRequestException('Unsupported employee role');
-      }
-
-      return {
-        message: 'Employee added successfully',
-        user: createdEmployee.user,
-      };
-    } catch (error) {
-      throw new InternalServerErrorException(
-        'Failed to add employee',
-        error.message,
-      );
-    }
+    await this.employeeService.create(dto, user_id);
   }
 
   async getEmployees(user: User, query: any) {

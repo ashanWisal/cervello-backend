@@ -28,6 +28,7 @@ import { DashboardQueryDto, DashboardStatsDto, OrdersQueryDto } from './dto';
 import { CreateAdminDto } from './dtos/create-admin.dto';
 import { UpdateAdminDto } from './dtos/update-admin.dto';
 import { Admin } from './entities/admin.entity';
+import { EmployeeService } from '../employee/employee.service';
 
 @Injectable()
 export class AdminService {
@@ -53,6 +54,7 @@ export class AdminService {
     private readonly authService: AuthService,
     private readonly userService: UserService,
     private readonly hrService: HrService,
+    private readonly employeeService: EmployeeService,
     private readonly shipmentOrderService: ShipmentOrderService,
   ) {}
 
@@ -61,7 +63,7 @@ export class AdminService {
   }
 
   async createAdminEmployee(dto: CreateQEmployeeDto, user_id: number) {
-    return await this.hrService.addEmployee(dto, user_id);
+    return await this.employeeService.create(dto, user_id);
   }
 
   async getEmployees(user: User, query: any) {

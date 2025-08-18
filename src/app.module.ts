@@ -18,6 +18,7 @@ import { HrModule } from './modules/hr/hr.module';
 import { TruckModule } from './modules/truck/truck.module';
 import { AdminModule } from './modules/admin/admin.module';
 import { ChatModule } from './modules/chat/chat.module';
+import { EmployeeModule } from './modules/employee/employee.module';
 
 @Module({
   imports: [
@@ -50,6 +51,7 @@ import { ChatModule } from './modules/chat/chat.module';
     TruckModule,
     AdminModule,
     ChatModule,
+    EmployeeModule,
   ],
   controllers: [AppController],
   providers: [AppService],
