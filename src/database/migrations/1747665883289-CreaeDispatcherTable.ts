@@ -70,30 +70,6 @@ export class CreaeDispatcherTable1747665883289 implements MigrationInterface {
         referencedTableName: 'users',
         onDelete: 'CASCADE',
       }),
-      new TableForeignKey({
-        columnNames: ['drug_test_id'],
-        referencedColumnNames: ['id'],
-        referencedTableName: 'drug_tests',
-        onDelete: 'SET NULL',
-      }),
-      new TableForeignKey({
-        columnNames: ['past_employment_experience_id'],
-        referencedColumnNames: ['id'],
-        referencedTableName: 'employment_experiences',
-        onDelete: 'SET NULL',
-      }),
-      new TableForeignKey({
-        columnNames: ['license_id'],
-        referencedColumnNames: ['id'],
-        referencedTableName: 'licenses',
-        onDelete: 'SET NULL',
-      }),
-      new TableForeignKey({
-        columnNames: ['employment_eligibility_questions_id'],
-        referencedColumnNames: ['id'],
-        referencedTableName: 'employment_eligibility_questions',
-        onDelete: 'SET NULL',
-      }),
     ]);
   }
 
@@ -101,14 +77,7 @@ export class CreaeDispatcherTable1747665883289 implements MigrationInterface {
     const table = await queryRunner.getTable(this.tableName);
     if (table) {
       for (const foreignKey of table.foreignKeys?.filter((fk) =>
-        [
-          'user_id',
-          'created_by',
-          'employment_eligibility_questions_id',
-          'license_id',
-          'past_employment_experience_id',
-          'drug_test_id',
-        ].includes(fk.name),
+        ['user_id', 'created_by'].includes(fk.name),
       )) {
         await queryRunner.dropForeignKey(this.tableName, foreignKey);
       }

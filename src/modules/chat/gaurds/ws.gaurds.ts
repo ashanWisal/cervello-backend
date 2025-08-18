@@ -35,8 +35,7 @@ export class WsAuthGuard implements CanActivate {
 
       return true;
     } catch (error) {
-      console.error('WebSocket authentication failed:', error.message);
-      throw new WsException('Authentication failed');
+      throw new WsException('Authentication failed: ' + error.message);
     }
   }
 

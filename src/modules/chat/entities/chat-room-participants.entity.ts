@@ -18,7 +18,11 @@ export class ChatRoomParticipant {
   @ManyToOne(() => ChatRoom, (chatRoom) => chatRoom.participants, {
     onDelete: 'CASCADE',
   })
+  @JoinColumn({ name: 'chat_room_id' })
   chat_room: ChatRoom;
+
+  @Column({ nullable: false })
+  chat_room_id: number;
 
   @Column({ nullable: false })
   user_id: number;

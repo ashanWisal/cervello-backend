@@ -48,15 +48,16 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
       client.data.userId = payload.id;
       client.join(`${client.data.userId}`);
     } catch (error) {
-      console.error('Connection authentication failed:', error.message);
-      client.emit('error', { message: 'Authentication failed' });
+      client.emit('error', {
+        message: 'Authentication failed: ' + error.message,
+      });
       client.disconnect();
     }
   }
 
   handleDisconnect(client: Socket) {
-    // User disconnected
     console.log(`User ${client.data?.userId || 'unknown'} disconnected`);
+    // User disconnected
   }
 
   @SubscribeMessage('join_room')
