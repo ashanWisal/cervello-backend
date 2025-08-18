@@ -37,7 +37,12 @@ export class CreateDriverTable1747666279748 implements MigrationInterface {
             enum: Object.values(DriverAvailabiityEnum),
             isNullable: false,
           },
-          { name: 'is_partner', type: 'boolean', isNullable: false },
+          {
+            name: 'is_partner',
+            type: 'boolean',
+            isNullable: false,
+            default: false,
+          },
           {
             name: 'having_sayrate_business',
             type: 'boolean',
@@ -73,12 +78,12 @@ export class CreateDriverTable1747666279748 implements MigrationInterface {
             isNullable: true,
           },
           {
-            name: 'type_of_max_motor_vehicle_recond',
+            name: 'type_of_max_motor_vehicle_record',
             type: 'varchar',
             isNullable: true,
           },
           {
-            name: 'no_of_years_max_motor_vehicle_recond',
+            name: 'no_of_years_max_motor_vehicle_record',
             type: 'int',
             isNullable: true,
           },

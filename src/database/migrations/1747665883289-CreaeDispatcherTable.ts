@@ -21,7 +21,7 @@ export class CreaeDispatcherTable1747665883289 implements MigrationInterface {
             generationStrategy: 'increment',
           },
           { name: 'user_id', type: 'int', isNullable: false },
-          { name: 'created_by', type: 'int', isNullable: false },
+          { name: 'created_by', type: 'int', isNullable: false, default: 1 },
           {
             name: 'date_of_joining',
             type: 'date',
@@ -36,26 +36,6 @@ export class CreaeDispatcherTable1747665883289 implements MigrationInterface {
             name: 'is_refused_or_failed_drug_test',
             type: 'boolean',
             isNullable: false,
-          },
-          {
-            name: 'drug_test_id',
-            type: 'int',
-            isNullable: true,
-          },
-          {
-            name: 'past_employment_experience_id',
-            type: 'int',
-            isNullable: true,
-          },
-          {
-            name: 'license_id',
-            type: 'int',
-            isNullable: true,
-          },
-          {
-            name: 'employment_eligibility_questions_id',
-            type: 'int',
-            isNullable: true,
           },
           {
             name: 'created_at',

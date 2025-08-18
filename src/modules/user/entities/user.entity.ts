@@ -24,7 +24,7 @@ import { Driver } from '@app/modules/driver/entities/driver.entity';
 import { Applicant } from '@app/modules/job/entities/applicant.entity';
 import { DocumentEntity } from '@app/modules/document/entities/document.entity';
 import { LicenseEntity } from './license.entity';
-import { EmploymentEligibilityQuestion } from './questions.entity';
+import { EmploymentEligibilityQuestion } from './employment-eligibility-questions.entity';
 import { EmploymentExperience } from './employment-experience.entity';
 
 @Entity(TableAlias.USER)
@@ -42,7 +42,7 @@ export class User {
   @Column({ nullable: true })
   security_level: string;
 
-  @Column({ nullable: true, default: true })
+  @Column({ default: true })
   is_active: boolean;
 
   @Column({ nullable: true })
@@ -54,7 +54,7 @@ export class User {
   @Column()
   role_id: number;
 
-  @Column({ nullable: true })
+  @Column({ nullable: false })
   region_id?: number;
 
   @Column()
