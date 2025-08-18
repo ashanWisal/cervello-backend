@@ -21,7 +21,7 @@ export class CreateHrTable1747665997019 implements MigrationInterface {
             generationStrategy: 'increment',
           },
           { name: 'user_id', type: 'int', isNullable: false },
-          { name: 'created_by', type: 'int', isNullable: true },
+          { name: 'created_by', type: 'int', isNullable: true, default: 1 },
           {
             name: 'date_of_joining',
             type: 'date',

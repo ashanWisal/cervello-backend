@@ -38,7 +38,7 @@ export class RenameAndModifyCountryColumnsInShipments1747810000000
       new TableColumn({
         name: 'pickup_country_id',
         type: 'int',
-        isNullable: true,
+        isNullable: false,
       }),
     );
 
@@ -48,7 +48,7 @@ export class RenameAndModifyCountryColumnsInShipments1747810000000
       new TableColumn({
         name: 'drop_off_country_id',
         type: 'int',
-        isNullable: true,
+        isNullable: false,
       }),
     );
 

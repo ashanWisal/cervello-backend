@@ -33,7 +33,7 @@ export class CreateShipmentOrderTable1747733331989
             name: 'assignee_status',
             type: 'enum',
             enum: Object.values(AssigneeStatusEnum),
-            isNullable: true,
+            default: `'${AssigneeStatusEnum.PENDING}'`,
           },
           {
             name: 'assigned_driver_type',
@@ -46,14 +46,12 @@ export class CreateShipmentOrderTable1747733331989
             type: 'enum',
             enum: Object.values(DeliveryStatusEnum),
             default: `'${DeliveryStatusEnum.PENDING}'`,
-            isNullable: false,
           },
           {
             name: 'order_status',
             type: 'enum',
             enum: Object.values(DeliveryStatusEnum),
             default: `'${DeliveryStatusEnum.PENDING}'`,
-            isNullable: false,
           },
           { name: 'dispatched_date', type: 'timestamp', isNullable: true },
           {

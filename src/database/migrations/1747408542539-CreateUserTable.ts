@@ -22,7 +22,7 @@ export class CreateUserTable1747408542539 implements MigrationInterface {
           {
             name: 'region_id',
             type: 'int',
-            isNullable: true,
+            isNullable: false,
           },
           {
             name: 'email',
@@ -44,7 +44,6 @@ export class CreateUserTable1747408542539 implements MigrationInterface {
             name: 'is_active',
             type: 'boolean',
             default: true,
-            isNullable: true,
           },
           {
             name: 'password',
@@ -90,6 +89,11 @@ export class CreateUserTable1747408542539 implements MigrationInterface {
             name: 'test',
             type: 'varchar(255)',
             isNullable: true,
+          },
+          {
+            name: 'is_verified',
+            type: 'boolean',
+            default: false,
           },
           {
             name: 'created_at',

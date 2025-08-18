@@ -24,7 +24,7 @@ export class CreateChatRoomParticipantsTable1748445600001
             generationStrategy: 'increment',
           },
           { name: 'chat_room_id', type: 'int' },
-          { name: 'user_id', type: 'int' },
+          { name: 'user_id', type: 'int', isNullable: false },
           {
             name: 'role',
             isNullable: true,

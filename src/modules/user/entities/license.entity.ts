@@ -33,17 +33,17 @@ export class LicenseEntity {
   @Column({
     type: 'enum',
     enum: LicenseTypeEnum,
-    nullable: true,
+    nullable: false,
   })
   license_type: LicenseTypeEnum;
 
-  @Column({ type: 'varchar', nullable: true })
+  @Column({ type: 'varchar', nullable: false })
   license_country: string;
 
   @Column({ type: 'varchar', nullable: true })
   license_state: string;
 
-  @Column({ type: 'varchar', nullable: true })
+  @Column({ type: 'varchar', nullable: false })
   license_number: string;
 
   @Column({ type: 'varchar', nullable: true })
@@ -52,7 +52,7 @@ export class LicenseEntity {
   @Column({ type: 'varchar', nullable: true })
   cdl_experience: string;
 
-  @Column({ type: 'date', nullable: true })
+  @Column({ type: 'date', nullable: false })
   license_expiry_date: Date;
 
   @Column({ type: 'varchar', nullable: true })

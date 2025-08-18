@@ -21,8 +21,8 @@ export class CreateChatRoomsTable1748445600000 implements MigrationInterface {
             generationStrategy: 'increment',
           },
           { name: 'is_private', type: 'boolean', default: true },
-          { name: 'created_by_user_id', type: 'int', isNullable: true },
-          { name: 'shipment_id', type: 'int', isNullable: true },
+          { name: 'created_by_user_id', type: 'int', isNullable: false },
+          { name: 'shipment_id', type: 'int', isNullable: false },
           {
             name: 'created_at',
             type: 'timestamp',
@@ -43,14 +43,13 @@ export class CreateChatRoomsTable1748445600000 implements MigrationInterface {
         columnNames: ['created_by_user_id'],
         referencedColumnNames: ['id'],
         referencedTableName: 'users',
-        onDelete: 'SET NULL',
+        onDelete: 'CASCADE',
       }),
       new TableForeignKey({
         columnNames: ['shipment_id'],
         referencedColumnNames: ['id'],
         referencedTableName: 'shipments',
-        onDelete: 'SET NULL',
-        onUpdate: 'CASCADE',
+        onDelete: 'CASCADE',
       }),
     ]);
   }

@@ -22,8 +22,8 @@ export class CreateQuoteManagerTable1747664642524
             isGenerated: true,
             generationStrategy: 'increment',
           },
-          { name: 'user_id', type: 'int', isNullable: true },
-          { name: 'created_by', type: 'int', isNullable: false },
+          { name: 'user_id', type: 'int', isNullable: false },
+          { name: 'created_by', type: 'int', isNullable: false, default: 1 },
           {
             name: 'date_of_joining',
             type: 'date',

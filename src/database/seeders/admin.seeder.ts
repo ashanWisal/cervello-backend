@@ -48,7 +48,6 @@ export async function seedAdmin(dataSource: DataSource) {
   // Create admin record
   const admin = adminRepository.create({
     user: user,
-    is_active: true,
     is_admin: true,
     added_by: user.id,
   });

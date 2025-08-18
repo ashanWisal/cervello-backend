@@ -18,9 +18,6 @@ export class Admin {
   @PrimaryGeneratedColumn()
   id: number;
 
-  @Column({ nullable: false, default: true })
-  is_active: boolean;
-
   @Column({ nullable: false, default: false })
   @IsOptional()
   is_admin: boolean;
