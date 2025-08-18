@@ -12,21 +12,13 @@ import {
 } from 'typeorm';
 import { ChatMessage } from './chat-message.entity';
 import { ChatRoom } from './chat-room.entity';
-
-export enum QuotationStatus {
-  PENDING = 'PENDING',
-  ACCEPTED = 'ACCEPTED',
-  REJECTED = 'REJECTED',
-  EXPIRED = 'EXPIRED',
-  SUPERSEDED = 'SUPERSEDED',
-}
+import { QuotationStatus } from '../enums/quotation.status.enum';
 
 @Entity('quotations')
 export class Quotation {
   @PrimaryGeneratedColumn('increment')
   id: number;
 
-  // Multiple quotations can reference same shipment
   @ManyToOne(() => Shipment, { onDelete: 'SET NULL' })
   @JoinColumn({ name: 'shipment_id' })
   shipment: Shipment;
@@ -34,7 +26,6 @@ export class Quotation {
   @Column({ nullable: true })
   shipment_id: number;
 
-  // Multiple quotations can belong to same chat room
   @ManyToOne(() => ChatRoom, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'chat_room_id' })
   chat_room: ChatRoom;
@@ -42,7 +33,6 @@ export class Quotation {
   @Column({ nullable: true })
   chat_room_id: number;
 
-  // Track who created the quotation
   @ManyToOne(() => User, { onDelete: 'SET NULL' })
   @JoinColumn({ name: 'created_by_user_id' })
   created_by_user: User;
@@ -50,18 +40,15 @@ export class Quotation {
   @Column({ nullable: true })
   created_by_user_id: number;
 
-  // Multiple chat messages can reference the same quotation
   @OneToMany(() => ChatMessage, (message) => message.quotation)
   chat_messages: ChatMessage[];
 
   @Column('decimal', { precision: 10, scale: 2 })
   amount: number;
 
-  // Versioning for quotation history
   @Column({ type: 'int', default: 1 })
   version: number;
 
-  // Enhanced status tracking
   @Column({
     type: 'enum',
     enum: QuotationStatus,
@@ -81,7 +68,6 @@ export class Quotation {
   @Column({ type: 'timestamp', nullable: true })
   accepted_at: Date;
 
-  // Track who accepted/rejected the quotation
   @ManyToOne(() => User, { onDelete: 'SET NULL' })
   @JoinColumn({ name: 'accepted_by_user_id' })
   accepted_by_user: User;
@@ -89,7 +75,6 @@ export class Quotation {
   @Column({ nullable: true })
   accepted_by_user_id: number;
 
-  // Additional notes for the quotation
   @Column({ type: 'text', nullable: true })
   notes: string;
 

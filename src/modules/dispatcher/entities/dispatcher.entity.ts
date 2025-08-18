@@ -19,7 +19,7 @@ export class Dispatcher {
   @PrimaryGeneratedColumn()
   id: number;
 
-  @Column({ type: 'int', nullable: true })
+  @Column({ type: 'int', nullable: false })
   user_id: number;
 
   @OneToOne(() => User, (user) => user.dispatcher, {

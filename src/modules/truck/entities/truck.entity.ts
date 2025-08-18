@@ -103,7 +103,7 @@ export class Truck {
   @Column({ default: false })
   has_carbon_complaint: boolean;
 
-  @Column({ default: false })
+  @Column({ default: true })
   is_company_vehicle: boolean;
 
   @Column({ default: false })

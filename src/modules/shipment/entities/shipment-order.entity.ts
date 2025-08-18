@@ -53,7 +53,6 @@ export class ShipmentOrder {
     type: 'enum',
     enum: AssigneeStatusEnum,
     default: AssigneeStatusEnum.PENDING,
-    nullable: true,
   })
   assignee_status: AssigneeStatusEnum;
 

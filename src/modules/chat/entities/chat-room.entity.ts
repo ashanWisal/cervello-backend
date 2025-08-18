@@ -22,19 +22,17 @@ export class ChatRoom {
   @Column({ default: true })
   is_private: boolean;
 
-  @ManyToOne(() => User, { nullable: true, onDelete: 'SET NULL' })
+  @ManyToOne(() => User, { nullable: false, onDelete: 'SET NULL' })
   created_by_user: User;
 
   @CreateDateColumn()
   created_at: Date;
 
-  @OneToOne(() => Shipment, (shipment) => shipment.chat_room, {
-    onDelete: 'SET NULL',
-  })
+  @OneToOne(() => Shipment, (shipment) => shipment.chat_room)
   @JoinColumn({ name: 'shipment_id' })
   shipment: Shipment;
 
-  @Column({ nullable: true })
+  @Column({ nullable: false })
   shipment_id: number;
 
   @UpdateDateColumn()

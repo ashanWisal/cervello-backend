@@ -14,10 +14,10 @@ export class DriverMapperHelper {
     return {
       driver_type: driverData.driver_type,
       highest_level_of_education: driverData.highest_level_of_education,
-      type_of_max_motor_vehicle_recond:
-        driverData.type_of_max_motor_vehicle_recond,
-      no_of_years_max_motor_vehicle_recond: parseInt(
-        driverData.no_of_years_max_motor_vehicle_recond,
+      type_of_max_motor_vehicle_record:
+        driverData.type_of_max_motor_vehicle_record,
+      no_of_years_max_motor_vehicle_record: parseInt(
+        driverData.no_of_years_max_motor_vehicle_record,
       ),
 
       // Boolean fields with defaults

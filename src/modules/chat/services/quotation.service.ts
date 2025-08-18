@@ -6,10 +6,11 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { Quotation, QuotationStatus } from '../entities/quotation.entity';
+import { Quotation } from '../entities/quotation.entity';
 import { ChatRoom } from '../entities/chat-room.entity';
 import { ShipmentService } from '@app/modules/shipment/services/shipment.service';
 import { NegotiationStateEnum } from '@app/modules/shipment/enums/negotiation-state.enum';
+import { QuotationStatus } from '../enums/quotation.status.enum';
 
 export interface CreateQuotationDto {
   shipment_id?: number;

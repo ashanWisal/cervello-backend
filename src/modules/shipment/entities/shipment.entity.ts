@@ -38,7 +38,7 @@ export class Shipment {
   @JoinColumn({ name: 'quotation_manager_id' })
   quote_manager: QuoteManager;
 
-  @Column({ type: 'int', nullable: true })
+  @Column({ type: 'int', nullable: false })
   drop_off_country_id: number;
 
   @Column({ nullable: true })
@@ -56,19 +56,19 @@ export class Shipment {
   @Column({ nullable: true })
   drop_off_company_name: string;
 
-  @Column({ nullable: true })
+  @Column({ nullable: false })
   total_pieces: number;
 
-  @Column({ type: 'decimal', nullable: true })
+  @Column({ type: 'decimal', nullable: false })
   total_weight: number;
 
   @Column({ type: 'decimal', nullable: true })
   width: number;
 
-  @Column({ type: 'decimal', nullable: true })
+  @Column({ type: 'decimal', nullable: false })
   total_volume: number;
 
-  @Column({ type: 'decimal', nullable: true })
+  @Column({ type: 'decimal', nullable: false })
   loading_meters: number;
 
   @Column({ type: 'timestamp', nullable: true })
@@ -112,7 +112,7 @@ export class Shipment {
   @Column({ type: 'int', nullable: false })
   shipment_type_id: number;
 
-  @Column({ type: 'int', nullable: true })
+  @Column({ type: 'int', nullable: true }) //Extra
   shipment_category_id: number;
 
   @Column({ type: 'int', nullable: false })
@@ -121,11 +121,11 @@ export class Shipment {
   @Column({ type: 'int', nullable: true })
   shipment_order_id: number;
 
-  @ManyToOne(() => RegionEntity, { nullable: true, onDelete: 'CASCADE' })
+  @ManyToOne(() => RegionEntity, { nullable: false, onDelete: 'CASCADE' })
   @JoinColumn({ name: 'pickup_country_id' })
   pickup_region: RegionEntity;
 
-  @ManyToOne(() => RegionEntity, { nullable: true, onDelete: 'CASCADE' })
+  @ManyToOne(() => RegionEntity, { nullable: false, onDelete: 'CASCADE' })
   @JoinColumn({ name: 'drop_off_country_id' })
   drop_off_region: RegionEntity;
 
