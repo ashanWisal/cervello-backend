@@ -34,7 +34,7 @@ export class Driver {
   approved_by_user: User;
 
   // Driver(partner) will be utilizing this field for adding new driver under it
-  @Column({ type: 'int', nullable: true })
+  @Column({ type: 'int', nullable: false })
   created_by_id: number;
 
   @ManyToOne(() => User, (user) => user.drivers, {
@@ -93,10 +93,10 @@ export class Driver {
   highest_level_of_education: string;
 
   @Column({ type: 'varchar', nullable: true })
-  type_of_max_motor_vehicle_recond: string;
+  type_of_max_motor_vehicle_record: string;
 
   @Column({ type: 'int', nullable: true })
-  no_of_years_max_motor_vehicle_recond: number;
+  no_of_years_max_motor_vehicle_record: number;
 
   @Column({ type: 'boolean' })
   is_released_or_failed_drug_test: boolean;

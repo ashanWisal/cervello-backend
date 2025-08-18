@@ -228,27 +228,15 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
     data: { quotationId: number; action: 'accept' | 'reject'; roomId: number },
   ) {
     try {
-      console.log('=== WEBSOCKET QUOTATION RESPONSE ===');
-      console.log('Data received:', JSON.stringify(data, null, 2));
-      console.log('User ID:', client.data.user.id);
-      console.log('User name:', client.data.user.full_name);
-
       const userId = client.data.user.id;
       let updatedQuotation;
       let shipmentData = null;
 
       if (data.action === 'accept') {
-        console.log('Processing ACCEPT action...');
         updatedQuotation = await this.quotationService.acceptQuotation(
           data.quotationId,
           userId,
         );
-        console.log(
-          'Accept result:',
-          JSON.stringify(updatedQuotation, null, 2),
-        );
-
-        // Get updated shipment data for shipment_updated event
         if (updatedQuotation && updatedQuotation.shipment_id) {
           // Note: You might need to inject ShipmentService to get the updated shipment
           // For now, we'll include shipment_id and status in the payload
@@ -260,17 +248,10 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
           };
         }
       } else if (data.action === 'reject') {
-        console.log('Processing REJECT action...');
         updatedQuotation = await this.quotationService.rejectQuotation(
           data.quotationId,
           userId,
         );
-        console.log(
-          'Reject result:',
-          JSON.stringify(updatedQuotation, null, 2),
-        );
-
-        // Get updated shipment data for shipment_updated event
         if (updatedQuotation && updatedQuotation.shipment_id) {
           shipmentData = {
             id: updatedQuotation.shipment_id,
@@ -287,8 +268,6 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
         return;
       }
 
-      // Emit to the room that quotation has been responded to
-      console.log(`Emitting quotation_updated to room_${data.roomId}`);
       this.server.to(`room_${data.roomId}`).emit('quotation_updated', {
         quotation: updatedQuotation,
         action: data.action,
@@ -299,9 +278,7 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
         timestamp: new Date(),
       });
 
-      // CRITICAL: Emit shipment_updated event for quote managers
       if (shipmentData) {
-        console.log('Emitting shipment_updated to all users');
         this.server.emit('shipment_updated', {
           shipment: shipmentData,
           action: data.action,
@@ -314,18 +291,11 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
         });
       }
 
-      // Confirm to sender
-      console.log('Emitting quotation_response_success to sender');
       client.emit('quotation_response_success', {
         quotation: updatedQuotation,
         action: data.action,
       });
-
-      console.log('=== WEBSOCKET QUOTATION RESPONSE END ===');
     } catch (error) {
-      console.error('=== WEBSOCKET QUOTATION ERROR ===');
-      console.error('Error details:', error);
-      console.error('=====================================');
       client.emit('quotation_response_error', {
         quotationId: data.quotationId,
         message: error.message,

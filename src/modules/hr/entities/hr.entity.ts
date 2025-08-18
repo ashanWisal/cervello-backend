@@ -28,7 +28,7 @@ export class HrEntity {
   @JoinColumn({ name: 'user_id' })
   user: User;
 
-  @Column({ type: 'int', nullable: true })
+  @Column({ type: 'int', default: 1 })
   created_by: number;
 
   @ManyToOne(() => User, (user) => user.created_hrs, {

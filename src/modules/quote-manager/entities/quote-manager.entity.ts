@@ -12,13 +12,14 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 import { User } from '../../user/entities/user.entity';
+import { TableAlias } from '@app/database/enums/table-alias.enum';
 
-@Entity('quote_managers')
+@Entity(TableAlias.QUOTE_MANAGER)
 export class QuoteManager {
   @PrimaryGeneratedColumn()
   id: number;
 
-  @Column({ type: 'int', nullable: true })
+  @Column({ type: 'int', nullable: false })
   user_id: number;
 
   @OneToOne(() => User, (user) => user.quote_manager, {

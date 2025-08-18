@@ -182,20 +182,15 @@ export class DriverService {
     let createdUser;
     try {
       createdUser = await this.authService.register(data.user);
-    } catch (error) {
-      throw new InternalServerErrorException(
-        'Failed to create User',
-        error.message,
-      );
-    }
+      if (!createdUser) {
+        throw new InternalServerErrorException('Failed to create User');
+      }
 
-    try {
       const driver = await this.driverRepository.create({
         ...data,
         user: createdUser,
       });
       driver.created_by_id = authUser.id;
-
       driver.availability_status = DriverAvailabiityEnum.AVAILABLE;
       driver.is_partner = false;
       driver.is_active = true;
@@ -362,8 +357,8 @@ export class DriverService {
         'driver.emergency_contact_number',
         'driver.emergency_contact_relation',
         'driver.highest_level_of_education',
-        'driver.type_of_max_motor_vehicle_recond',
-        'driver.no_of_years_max_motor_vehicle_recond',
+        'driver.type_of_max_motor_vehicle_record',
+        'driver.no_of_years_max_motor_vehicle_record',
         'driver.is_released_or_failed_drug_test',
         'driver.is_partner_with_cervello',
         'driver.is_approved',

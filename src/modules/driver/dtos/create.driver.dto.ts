@@ -57,7 +57,7 @@ export class CreateDriverDto {
   })
   @IsOptional()
   @IsString()
-  type_of_max_motor_vehicle_recond?: string;
+  type_of_max_motor_vehicle_record?: string;
 
   @ApiProperty({
     description: 'Number of years max motor vehicle record',
@@ -66,7 +66,7 @@ export class CreateDriverDto {
   @IsOptional()
   @IsInt()
   @Transform(({ value }) => parseInt(value))
-  no_of_years_max_motor_vehicle_recond?: number;
+  no_of_years_max_motor_vehicle_record?: number;
 
   // Work eligibility fields
   @ApiProperty({
