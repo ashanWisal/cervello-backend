@@ -81,60 +81,6 @@ export class DriverService {
   }
 
   // Drivers
-  // async findAll(
-  //   filterDto?: Partial<FindAllDriverFilterDto>,
-  //   user?: User,
-  // ): Promise<Driver[]> {
-  //   const { region_id, role, driver_type, is_company_employee, created_by_id } =
-  //     filterDto;
-
-  //   const query = this.queryBuilder()
-  //     .leftJoinAndSelect(`${TableAlias.DRIVER}.user`, `user`)
-  //     .leftJoinAndSelect(`user.licenses`, 'licenses')
-  //     .where(`user.deleted_at IS NULL`)
-  //     .andWhere('user.is_verified = :isVerified', { isVerified: true })
-  //     .andWhere('user.is_active = :isActive', { isActive: true });
-
-  //   if (!!driver_type) {
-  //     query.andWhere(`${TableAlias.DRIVER}.driver_type = :driver_type`, {
-  //       driver_type,
-  //     });
-  //   }
-
-  //   if (!!is_company_employee) {
-  //     query.andWhere(
-  //       `${TableAlias.DRIVER}.is_company_employee = :is_company_employee`,
-  //       {
-  //         is_company_employee,
-  //       },
-  //     );
-  //   }
-
-  //   if (!!created_by_id) {
-  //     query.andWhere(`${TableAlias.DRIVER}.created_by_id = :created_by_id`, {
-  //       created_by_id,
-  //     });
-  //   } else if (
-  //     user &&
-  //     (user.role.name === UserRoleEnum.LEASE_OWN ||
-  //       user.role.name === UserRoleEnum.OWNER_OPERATOR)
-  //   ) {
-  //     query.andWhere(`${TableAlias.DRIVER}.created_by_id = :created_by_id`, {
-  //       created_by_id: user.id,
-  //     });
-  //   }
-
-  //   if (!!region_id) {
-  //     query.andWhere(`user.region_id = :region_id`, { region_id });
-  //   }
-  //   if (!!role) {
-  //     query.andWhere(`user.role = :role`, { role });
-  //   }
-
-  //   const result = await query.getMany();
-
-  //   return result;
-  // }
 
   async findAll(
     filterDto?: Partial<FindAllDriverFilterDto>,
