@@ -17,6 +17,7 @@ import { CreateShipmentOrderDto } from '../dtos/create-shipment-order.dto';
 import { ShipmentOrderFilterDto } from '../dtos/shipment-order-filter.dto';
 import { UpdateShipmentOrderDto } from '../dtos/update-shipment-order.dto';
 import { ShipmentOrder } from '../entities/shipment-order.entity';
+import { AssigneeStatusEnum } from '../enums/assginee-status.enum';
 
 @Injectable()
 export class ShipmentOrderService {
@@ -122,7 +123,7 @@ export class ShipmentOrderService {
   ): Promise<ShipmentOrder> {
     const shipmentOrder = await this.findOne(id);
     shipmentOrder.dispatcher_id = dispatcher_id;
-    shipmentOrder.delivery_status = DeliveryStatusEnum.IN_PROGRESS;
+    shipmentOrder.delivery_status = DeliveryStatusEnum.DISPATCHED;
 
     return await this.shipmentOrderRepository.save(shipmentOrder);
   }
@@ -197,6 +198,10 @@ export class ShipmentOrderService {
       }
 
       shipmentOrder.assignee_status = assignee_status;
+      if (assignee_status === AssigneeStatusEnum.REJECTED) {
+        shipmentOrder.assignee_status = null;
+        shipmentOrder.assignee_id = null;
+      }
 
       return await this.shipmentOrderRepository.save(shipmentOrder);
     } catch (error) {
@@ -227,6 +232,7 @@ export class ShipmentOrderService {
       shipmentOrder.assigned_driver_type = user.role
         .name as unknown as DriverTypeEnum;
       shipmentOrder.assignee_id = user.id;
+      shipmentOrder.delivery_status = DeliveryStatusEnum.IN_TRANSIT;
 
       return await this.shipmentOrderRepository.save(shipmentOrder);
     } catch (error) {
