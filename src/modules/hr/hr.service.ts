@@ -4,8 +4,6 @@ import {
   Injectable,
   InternalServerErrorException,
   NotFoundException,
-  Inject,
-  forwardRef,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, SelectQueryBuilder } from 'typeorm';
@@ -15,13 +13,11 @@ import { QuoteManagerService } from '../quote-manager/quote-manager.service';
 import { User } from '../user/entities/user.entity';
 import { UserRoleEnum } from '../user/enums/user-roles.enum';
 import { UserService } from '../user/user.service';
-import { CreateQEmployeeDto } from './dtos/create-employee.dto';
 import { CreateHrDto } from './dtos/create-hr.dto';
 import { UpdateHrDto } from './dtos/updare-hr.dto';
 import { HrEntity } from './entities/hr.entity';
 import { Dispatcher } from '../dispatcher/entities/dispatcher.entity';
 import { QuoteManager } from '../quote-manager/entities/quote-manager.entity';
-import { EmployeeService } from '../employee/employee.service';
 
 @Injectable()
 export class HrService {
@@ -36,16 +32,10 @@ export class HrService {
     private readonly quoteManagerService: QuoteManagerService,
     private readonly authService: AuthService,
     private readonly userService: UserService,
-    @Inject(forwardRef(() => EmployeeService))
-    private readonly employeeService: EmployeeService,
   ) {}
 
   private queryBuilder(): SelectQueryBuilder<HrEntity> {
     return this.hrRepository.createQueryBuilder(TableAlias.HR);
-  }
-
-  async addEmployee(dto: CreateQEmployeeDto, user_id: number) {
-    await this.employeeService.create(dto, user_id);
   }
 
   async getEmployees(user: User, query: any) {
@@ -164,7 +154,7 @@ export class HrService {
     return await query.getMany();
   }
 
-  async updateEmployee(id: number, dto: CreateQEmployeeDto) {
+  async updateEmployee(id: number, dto: any) {
     const services = [
       { service: this.dispatcherService, type: UserRoleEnum.DISPATCHER },
       { service: this.quoteManagerService, type: UserRoleEnum.QUOTE_MANAGER },

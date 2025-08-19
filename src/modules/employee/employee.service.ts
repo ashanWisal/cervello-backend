@@ -5,7 +5,7 @@ import {
   Inject,
   forwardRef,
 } from '@nestjs/common';
-import { CreateQEmployeeDto } from '../hr/dtos/create-employee.dto';
+import { CreateEmployeeDto } from './dto/create-employee.dto';
 import { CreateHrDto } from '../hr/dtos/create-hr.dto';
 import { UserRoleEnum } from '../user/enums/user-roles.enum';
 import { DispatcherService } from '../dispatcher/dispatcher.service';
@@ -21,28 +21,24 @@ export class EmployeeService {
     private readonly hrService: HrService,
   ) {}
 
-  async create(dto: CreateQEmployeeDto, user_id: number) {
+  async create(user_id: number, dto: CreateEmployeeDto) {
     if (!dto.user) {
       throw new BadRequestException('User data is required');
     }
 
     try {
       let createdEmployee;
-
+      dto.created_by = user_id;
       switch (dto.role) {
         case UserRoleEnum.DISPATCHER:
-          dto.created_by = user_id;
           createdEmployee = await this.dispatcherService.create(dto);
           break;
 
         case UserRoleEnum.QUOTE_MANAGER:
-          dto.created_by = user_id;
           createdEmployee = await this.quoteManagerService.create(dto);
           break;
 
         case UserRoleEnum.HR:
-          dto.created_by = user_id;
-          dto.user_id = user_id;
           createdEmployee = await this.hrService.create(
             dto as CreateHrDto,
             user_id,

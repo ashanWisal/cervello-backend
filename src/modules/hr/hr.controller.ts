@@ -13,21 +13,16 @@ import {
 } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { User } from '../user/entities/user.entity';
-import { CreateQEmployeeDto } from './dtos/create-employee.dto';
 import { CreateHrDto } from './dtos/create-hr.dto';
 import { UpdateHrDto } from './dtos/updare-hr.dto';
 import { HrEntity } from './entities/hr.entity';
 import { HrService } from './hr.service';
+import { CreateEmployeeDto } from '../employee/dto/create-employee.dto';
 
 ApiTags('hrs');
 @Controller('hrs')
 export class HrController {
   constructor(private readonly hrService: HrService) {}
-
-  @Post('add-employees')
-  async addEmployee(@Body() dto: CreateQEmployeeDto, @GetUser() { id }: User) {
-    return await this.hrService.addEmployee(dto, id);
-  }
 
   @Get('get-employees')
   async getEmployees(@GetUser() user: User, @Query() query: any) {
@@ -37,7 +32,7 @@ export class HrController {
   @Put('update-employee/:id')
   async updateEmployee(
     @Param('id') id: string,
-    @Body() dto: CreateQEmployeeDto,
+    @Body() dto: CreateEmployeeDto,
   ) {
     const completeUpdate = await this.hrService.updateEmployee(+id, dto);
     return completeUpdate;

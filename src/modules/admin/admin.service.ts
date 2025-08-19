@@ -13,7 +13,6 @@ import { AuthService } from '../auth/auth.service';
 import { Customer } from '../customer/entities/customer.entity';
 import { Dispatcher } from '../dispatcher/entities/dispatcher.entity';
 import { Driver } from '../driver/entities/driver.entity';
-import { CreateQEmployeeDto } from '../hr/dtos/create-employee.dto';
 import { HrEntity } from '../hr/entities/hr.entity';
 import { HrService } from '../hr/hr.service';
 import { QuoteManager } from '../quote-manager/entities/quote-manager.entity';
@@ -28,7 +27,7 @@ import { DashboardQueryDto, DashboardStatsDto, OrdersQueryDto } from './dto';
 import { CreateAdminDto } from './dtos/create-admin.dto';
 import { UpdateAdminDto } from './dtos/update-admin.dto';
 import { Admin } from './entities/admin.entity';
-import { EmployeeService } from '../employee/employee.service';
+import { CreateEmployeeDto } from '../employee/dto/create-employee.dto';
 
 @Injectable()
 export class AdminService {
@@ -54,16 +53,11 @@ export class AdminService {
     private readonly authService: AuthService,
     private readonly userService: UserService,
     private readonly hrService: HrService,
-    private readonly employeeService: EmployeeService,
     private readonly shipmentOrderService: ShipmentOrderService,
   ) {}
 
   private queryBuilder(): SelectQueryBuilder<Admin> {
     return this.adminRepository.createQueryBuilder(TableAlias.ADMIN);
-  }
-
-  async createAdminEmployee(dto: CreateQEmployeeDto, user_id: number) {
-    return await this.employeeService.create(dto, user_id);
   }
 
   async getEmployees(user: User, query: any) {
@@ -95,7 +89,7 @@ export class AdminService {
     return await query.getMany();
   }
 
-  async updateEmployees(id: number, dto: CreateQEmployeeDto) {
+  async updateEmployees(id: number, dto: CreateEmployeeDto) {
     return await this.hrService.updateEmployee(id, dto);
   }
   async createAdmin(dto: CreateAdminDto, user: User): Promise<Admin> {

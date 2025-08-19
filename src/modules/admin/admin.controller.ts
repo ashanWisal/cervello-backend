@@ -15,13 +15,13 @@ import {
   Query,
 } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
-import { CreateQEmployeeDto } from '../hr/dtos/create-employee.dto';
 import { User } from '../user/entities/user.entity';
 import { AdminService } from './admin.service';
 import { DashboardQueryDto, OrdersQueryDto } from './dto';
 import { CreateAdminDto } from './dtos/create-admin.dto';
 import { UpdateAdminDto } from './dtos/update-admin.dto';
 import { Admin } from './entities/admin.entity';
+import { CreateEmployeeDto } from '../employee/dto/create-employee.dto';
 
 @ApiTags('admins')
 @Controller('admins')
@@ -55,14 +55,6 @@ export class AdminController {
     return await this.adminService.createAdmin(dto, user);
   }
 
-  @Post('add-employees')
-  async createEmployee(
-    @Body() dto: CreateQEmployeeDto,
-    @GetUser() { id }: User,
-  ) {
-    return await this.adminService.createAdminEmployee(dto, id);
-  }
-
   @Get('get-employees')
   async getEmployees(@GetUser() user: User, @Query() query: any) {
     return await this.adminService.getEmployees(user, query);
@@ -94,7 +86,7 @@ export class AdminController {
   @Put('update-employee/:id')
   async updateEmployee(
     @Param('id') id: string,
-    @Body() dto: CreateQEmployeeDto,
+    @Body() dto: CreateEmployeeDto,
   ) {
     const completeUpdate = await this.adminService.updateEmployees(+id, dto);
     return completeUpdate;
