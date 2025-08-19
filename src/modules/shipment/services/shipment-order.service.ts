@@ -198,8 +198,9 @@ export class ShipmentOrderService {
       }
 
       if (assignee_status === AssigneeStatusEnum.REJECTED) {
-        shipmentOrder.assignee_status = null;
+        shipmentOrder.assignee_status = AssigneeStatusEnum.REJECTED;
         shipmentOrder.assignee_id = null;
+        shipmentOrder.driver_id = null;
       } else {
         shipmentOrder.assignee_status = assignee_status;
       }
