@@ -16,10 +16,13 @@ import { SendMessageDto } from './dtos/send-message.dto';
 import { QuotationService } from './services/quotation.service';
 
 @WebSocketGateway({
-  cors: true,
+  cors: {
+    origin: ['*', 'https://develop.d11em5sfjmxcp5.amplifyapp.com/'], 
+    credentials: true,
+  },
   namespace: '/chat_space',
   // path: '/socket.io',
-  transports: ['websocket'],
+  // transports: ['websocket'],
 })
 export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
   @WebSocketServer() server: Server;
