@@ -14,7 +14,6 @@ import { Customer } from '../customer/entities/customer.entity';
 import { Dispatcher } from '../dispatcher/entities/dispatcher.entity';
 import { Driver } from '../driver/entities/driver.entity';
 import { HrEntity } from '../hr/entities/hr.entity';
-import { HrService } from '../hr/hr.service';
 import { QuoteManager } from '../quote-manager/entities/quote-manager.entity';
 import { ShipmentOrder } from '../shipment/entities/shipment-order.entity';
 import { Shipment } from '../shipment/entities/shipment.entity';
@@ -27,7 +26,6 @@ import { DashboardQueryDto, DashboardStatsDto, OrdersQueryDto } from './dto';
 import { CreateAdminDto } from './dtos/create-admin.dto';
 import { UpdateAdminDto } from './dtos/update-admin.dto';
 import { Admin } from './entities/admin.entity';
-import { CreateEmployeeDto } from '../employee/dto/create-employee.dto';
 
 @Injectable()
 export class AdminService {
@@ -40,8 +38,6 @@ export class AdminService {
     private readonly shipmentOrderRepository: Repository<ShipmentOrder>,
     @InjectRepository(Customer)
     private readonly customerRepository: Repository<Customer>,
-    @InjectRepository(User)
-    private readonly userRepository: Repository<User>,
     @InjectRepository(Driver)
     private readonly driverRepository: Repository<Driver>,
     @InjectRepository(QuoteManager)
@@ -52,34 +48,11 @@ export class AdminService {
     private readonly hrRepository: Repository<HrEntity>,
     private readonly authService: AuthService,
     private readonly userService: UserService,
-    private readonly hrService: HrService,
     private readonly shipmentOrderService: ShipmentOrderService,
   ) {}
 
   private queryBuilder(): SelectQueryBuilder<Admin> {
     return this.adminRepository.createQueryBuilder(TableAlias.ADMIN);
-  }
-
-  async getEmployees(user: User, query: any) {
-    return await this.hrService.getEmployees(user, query);
-  }
-
-  async terminateEmployee(id: number) {
-    return await this.hrService.deactivateEmployee(id);
-  }
-
-  async reactivateEmployee(id: number) {
-    try {
-      const user = await this.userService.findOne(id);
-      if (!user) {
-        throw new Error(`User not found at ID: ${id}`);
-      }
-
-      const res = await this.userService.update(id, { is_active: true });
-      return res;
-    } catch (error) {
-      throw new Error('Failed to reactivate employee: ' + error.message);
-    }
   }
 
   async findAll(): Promise<Admin[]> {
@@ -89,9 +62,6 @@ export class AdminService {
     return await query.getMany();
   }
 
-  async updateEmployees(id: number, dto: CreateEmployeeDto) {
-    return await this.hrService.updateEmployee(id, dto);
-  }
   async createAdmin(dto: CreateAdminDto, user: User): Promise<Admin> {
     if (!dto.user) {
       throw new BadRequestException('User data is required to create Admin');

@@ -97,12 +97,13 @@ export class DispatcherService {
     }
 
     if (dto.user) {
+      console.log('Updating user for dispatcher', dto.user);
       updatedDispatcherUser = await this.userService.update(
         dispatcher.user.id,
         dto.user,
       );
     }
-
+    console.log('Updated user for dispatcherDispatcher', updatedDispatcherUser);
     try {
       const updatedDispatcher = Object.assign(dispatcher, {
         ...dto,
