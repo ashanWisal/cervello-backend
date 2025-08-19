@@ -65,7 +65,7 @@ export class CreateLicenseTable1747658754085 implements MigrationInterface {
             isNullable: false,
           },
           {
-            name: 'licence_expiry_date',
+            name: 'license_expiry_date',
             type: 'date',
             isNullable: false,
           },

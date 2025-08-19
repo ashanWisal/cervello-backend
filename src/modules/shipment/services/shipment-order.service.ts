@@ -197,10 +197,11 @@ export class ShipmentOrderService {
         throw new NotFoundException('Shipment order not found');
       }
 
-      shipmentOrder.assignee_status = assignee_status;
       if (assignee_status === AssigneeStatusEnum.REJECTED) {
         shipmentOrder.assignee_status = null;
         shipmentOrder.assignee_id = null;
+      } else {
+        shipmentOrder.assignee_status = assignee_status;
       }
 
       return await this.shipmentOrderRepository.save(shipmentOrder);
