@@ -160,10 +160,6 @@ export class QuotationService {
     id: number,
     acceptedByUserId: number,
   ): Promise<Quotation> {
-    console.log('=== ACCEPT QUOTATION DEBUG ===');
-    console.log('Quotation ID:', id);
-    console.log('Accepted by user ID:', acceptedByUserId);
-
     // First get the quotation with its relations
     const quotation = await this.quotationRepository.findOne({
       where: { id },
@@ -173,8 +169,6 @@ export class QuotationService {
     if (!quotation) {
       throw new NotFoundException('Quotation not found');
     }
-
-    console.log('Original quotation:', JSON.stringify(quotation, null, 2));
 
     // Update the quotation status first
     const updatedQuotation = await this.updateQuotation(id, {
@@ -183,37 +177,19 @@ export class QuotationService {
       accepted_at: new Date(),
     });
 
-    console.log(
-      'Updated quotation after status change:',
-      JSON.stringify(updatedQuotation, null, 2),
-    );
-
     // Update the shipment using the dedicated acceptOrReject method
     if (quotation.shipment_id) {
       const negotiationState = this.mapQuotationStatusToNegotiationState(
         QuotationStatus.ACCEPTED,
       );
-      console.log('Mapped negotiation state:', negotiationState);
 
       if (negotiationState) {
-        console.log(
-          'Calling acceptOrReject with shipment_id:',
-          quotation.shipment_id,
-        );
-        const shipmentResult = await this.shipmentService.acceptOrReject(
-          quotation.shipment_id,
-          {
-            negotiation_state: negotiationState,
-          },
-        );
-        console.log(
-          'AcceptOrReject result:',
-          JSON.stringify(shipmentResult, null, 2),
-        );
+        await this.shipmentService.acceptOrReject(quotation.shipment_id, {
+          negotiation_state: negotiationState,
+        });
       }
     }
 
-    console.log('=== ACCEPT QUOTATION DEBUG END ===');
     return updatedQuotation;
   }
 
@@ -221,10 +197,6 @@ export class QuotationService {
     id: number,
     rejectedByUserId: number,
   ): Promise<Quotation> {
-    console.log('=== REJECT QUOTATION DEBUG ===');
-    console.log('Quotation ID:', id);
-    console.log('Rejected by user ID:', rejectedByUserId);
-
     // First get the quotation with its relations
     const quotation = await this.quotationRepository.findOne({
       where: { id },
@@ -235,8 +207,6 @@ export class QuotationService {
       throw new NotFoundException('Quotation not found');
     }
 
-    console.log('Original quotation:', JSON.stringify(quotation, null, 2));
-
     // Update the quotation status
     const updatedQuotation = await this.updateQuotation(id, {
       status: QuotationStatus.REJECTED,
@@ -244,37 +214,19 @@ export class QuotationService {
       accepted_at: new Date(),
     });
 
-    console.log(
-      'Updated quotation after status change:',
-      JSON.stringify(updatedQuotation, null, 2),
-    );
-
     // Update the shipment using the dedicated acceptOrReject method
     if (quotation.shipment_id) {
       const negotiationState = this.mapQuotationStatusToNegotiationState(
         QuotationStatus.REJECTED,
       );
-      console.log('Mapped negotiation state:', negotiationState);
 
       if (negotiationState) {
-        console.log(
-          'Calling acceptOrReject with shipment_id:',
-          quotation.shipment_id,
-        );
-        const shipmentResult = await this.shipmentService.acceptOrReject(
-          quotation.shipment_id,
-          {
-            negotiation_state: negotiationState,
-          },
-        );
-        console.log(
-          'AcceptOrReject result:',
-          JSON.stringify(shipmentResult, null, 2),
-        );
+        await this.shipmentService.acceptOrReject(quotation.shipment_id, {
+          negotiation_state: negotiationState,
+        });
       }
     }
 
-    console.log('=== REJECT QUOTATION DEBUG END ===');
     return updatedQuotation;
   }
 

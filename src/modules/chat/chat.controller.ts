@@ -18,11 +18,17 @@ export class ChatController {
     @GetUser() user: User,
     @Body() body: { other_user_id: number; shipment_id: number },
   ) {
-    return await this.chatService.findOrCreateDirectRoom(
-      user.id,
-      body.other_user_id,
-      body.shipment_id,
-    );
+    try {
+      const result = await this.chatService.findOrCreateDirectRoom(
+        user.id,
+        body.other_user_id,
+        body.shipment_id,
+      );
+
+      return result;
+    } catch (error) {
+      throw error;
+    }
   }
 
   @Get('room/shipment/:shipmentId')

@@ -31,9 +31,11 @@ export class AuthService {
       if (!isPasswordValid) {
         throw new UnauthorizedException('Invalid Password');
       }
+
       // Remove password from the returned user object
       const { password: _, ...result } = user;
-      console.log({ _ });
+      console.log(_, result);
+
       return result;
     } catch (error) {
       throw new UnauthorizedException(error.message || 'Validation failed');
@@ -44,8 +46,18 @@ export class AuthService {
     try {
       const user = await this.validateUser(email, password);
       if (!user) throw new UnauthorizedException('Invalid credentials');
-      if (!user.is_verified && !user.is_active)
-        throw new UnauthorizedException('User is not Active!');
+
+      if (!user.is_verified) {
+        throw new UnauthorizedException(
+          'Please verify your email address before logging in',
+        );
+      }
+
+      if (!user.is_active) {
+        throw new UnauthorizedException(
+          'Your account is not active. Please contact support',
+        );
+      }
 
       let extraRelationKey: string | null = null;
       let relationPropertyName: string | null = null;
@@ -116,7 +128,6 @@ export class AuthService {
         refresh_token: refreshToken,
       };
     } catch (error) {
-      console.error('Login error:', error);
       throw new UnauthorizedException(error.message || 'Login failed');
     }
   }
@@ -138,7 +149,7 @@ export class AuthService {
       await this.emailSender.sendMail(newUser.email, otpCode.otp_code);
 
       const { password: _, ...result } = newUser;
-      console.log({ _ });
+      console.log(_);
 
       return result;
     } catch (error) {
@@ -159,7 +170,6 @@ export class AuthService {
         email,
         userId,
       );
-      console.log('OTP validated:', otp);
       await this.userService.activateUser(otp.email);
       return { message: 'Account activated successfully' };
     } catch (error) {

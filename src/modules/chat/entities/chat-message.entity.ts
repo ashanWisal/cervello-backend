@@ -19,9 +19,17 @@ export class ChatMessage {
   @ManyToOne(() => ChatRoom, (chatRoom) => chatRoom.messages, {
     onDelete: 'CASCADE',
   })
+  @JoinColumn({ name: 'chat_room_id' })
   chat_room: ChatRoom;
 
+  @Column({ nullable: false })
+  chat_room_id: number;
+
+  @Column({ nullable: false })
+  sender_id: number;
+
   @ManyToOne(() => User, { onDelete: 'SET NULL' })
+  @JoinColumn({ name: 'sender_id' })
   sender: User;
 
   @Column({

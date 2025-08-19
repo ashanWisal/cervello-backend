@@ -1,6 +1,7 @@
 // src/customer/entities/customer.entity.ts
 import { TableAlias } from '@app/database/enums/table-alias.enum';
 import { User } from '@app/modules/user/entities/user.entity';
+import { RegionEntity } from '@app/modules/user/entities/region.entity';
 import { IsOptional } from 'class-validator';
 import {
   Column,
@@ -8,6 +9,7 @@ import {
   DeleteDateColumn,
   Entity,
   JoinColumn,
+  ManyToOne,
   OneToOne,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
@@ -28,6 +30,13 @@ export class Admin {
 
   @Column({ nullable: false })
   user_id: number;
+
+  @Column({ nullable: false })
+  region_id: number;
+
+  @ManyToOne(() => RegionEntity, { nullable: false, onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'region_id' })
+  region: RegionEntity;
 
   @Column({ nullable: true })
   added_by: number;

@@ -105,7 +105,6 @@ export class ShipmentOrderService {
       }
       return await query.getMany();
     } catch (error) {
-      console.error('Error in findAll:', error);
       throw error;
     }
   }
