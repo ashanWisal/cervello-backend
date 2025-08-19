@@ -25,7 +25,6 @@ export class ShipmentCategoryController {
 
   @Get()
   findAll(): Promise<ShipmentCategory[]> {
-    console.log('Fetching all shipment categories');
     return this.shipmentCategoryService.findAll();
   }
 

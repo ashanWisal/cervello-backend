@@ -15,16 +15,31 @@ export async function seedAdmin(dataSource: DataSource) {
     full_name: 'Super Admin',
   };
 
+  // Check if user already exists
   const existingUser = await userRepository.findOne({
     where: { email: adminData.email },
     relations: ['admin'],
   });
 
-  if (existingUser?.admin) {
-    console.log(`Admin with email ${adminData.email} already exists.`);
-    return existingUser.admin;
+  if (existingUser) {
+    if (existingUser.admin) {
+      console.log(`Admin with email ${adminData.email} already exists.`);
+      return existingUser.admin;
+    } else {
+      // User exists but no admin record, create admin record only
+      const admin = adminRepository.create({
+        user: existingUser,
+        is_admin: true,
+        added_by: existingUser.id,
+        region_id: existingUser.region_id,
+      });
+      await adminRepository.save(admin);
+      console.log(`Admin record created for existing user ${adminData.email}`);
+      return admin;
+    }
   }
 
+  // Create new user only if it doesn't exist
   const hashedPassword = await bcrypt.hash(adminData.password, 10);
 
   const user = userRepository.create({
@@ -43,13 +58,14 @@ export async function seedAdmin(dataSource: DataSource) {
     city: 'Colombo',
   });
 
-  await userRepository.save(user);
+  const savedUser = await userRepository.save(user);
 
   // Create admin record
   const admin = adminRepository.create({
-    user: user,
+    user: savedUser,
     is_admin: true,
-    added_by: user.id,
+    added_by: savedUser.id,
+    region_id: savedUser.region_id,
   });
 
   await adminRepository.save(admin);

@@ -184,7 +184,7 @@ export class ShipmentService {
         { negotiation_state },
       );
     }
-    console.log(query.getSql());
+
     const shipments = await query.getMany();
 
     for (const shipment of shipments) {
@@ -283,10 +283,6 @@ export class ShipmentService {
   }
 
   async acceptOrReject(id: number, dto: QuoteAcceptReject) {
-    console.log('=== ACCEPT OR REJECT DEBUG ===');
-    console.log(`Shipment ID: ${id}`);
-    console.log(`Action: ${dto.negotiation_state}`);
-
     const shipment = await this.findById(id);
 
     if (!shipment) {
@@ -303,11 +299,6 @@ export class ShipmentService {
           shipment_id: shipment.id,
         });
 
-      console.log(
-        `Existing shipment orders for shipment ${shipment.id}:`,
-        existingOrders?.length || 0,
-      );
-
       // Only create shipment order if one doesn't already exist
       if (!existingOrders || existingOrders.length === 0) {
         const shipmentOrderDto: CreateShipmentOrderDto = {
@@ -316,17 +307,13 @@ export class ShipmentService {
           order_status: DeliveryStatusEnum.PENDING,
         };
 
-        console.log('Creating new shipment order:', shipmentOrderDto);
         await this.shipmentOrderService.createShipmentOrder(shipmentOrderDto);
-      } else {
-        console.log('Shipment order already exists, skipping creation');
       }
     } else {
       shipment.negotiation_state = NegotiationStateEnum.REJECTED;
       shipment.negotiating_status = NegotiationEnum.NEGOTIATING;
     }
 
-    console.log('==============================');
     return await this.shipmentRepository.save(shipment);
   }
 

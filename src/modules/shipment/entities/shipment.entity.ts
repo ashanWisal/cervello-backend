@@ -32,11 +32,11 @@ export class Shipment {
   @ManyToOne(() => QuoteManager, (quote_manager) => quote_manager.shipments, {
     eager: false,
   })
-  @OneToOne(() => ChatRoom, (chatRoom) => chatRoom.shipment)
-  chat_room: ChatRoom;
-
   @JoinColumn({ name: 'quotation_manager_id' })
   quote_manager: QuoteManager;
+
+  @OneToOne(() => ChatRoom, (chatRoom) => chatRoom.shipment)
+  chat_room: ChatRoom;
 
   @Column({ type: 'int', nullable: false })
   drop_off_country_id: number;

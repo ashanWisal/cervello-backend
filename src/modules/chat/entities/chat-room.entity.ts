@@ -22,7 +22,11 @@ export class ChatRoom {
   @Column({ default: true })
   is_private: boolean;
 
+  @Column({ nullable: false })
+  created_by_user_id: number;
+
   @ManyToOne(() => User, { nullable: false, onDelete: 'SET NULL' })
+  @JoinColumn({ name: 'created_by_user_id' })
   created_by_user: User;
 
   @CreateDateColumn()

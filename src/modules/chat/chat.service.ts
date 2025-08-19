@@ -217,8 +217,8 @@ export class ChatService {
 
       // Create the chat message
       const messageData: Partial<ChatMessage> = {
-        chat_room: { id: dto.roomId } as ChatRoom,
-        sender: user,
+        chat_room_id: dto.roomId,
+        sender_id: dto.userId,
         type: dto.type || ChatMessageTypeEnum.TEXT,
         message: dto.message,
         document_url: dto.document_url,
@@ -257,7 +257,7 @@ export class ChatService {
   async isRoomParticipant(roomId: number, userId: number): Promise<boolean> {
     const participant = await this.participantRepo.findOne({
       where: {
-        chat_room: { id: roomId },
+        chat_room_id: roomId,
         user_id: userId,
       },
     });
@@ -283,13 +283,15 @@ export class ChatService {
 
   async joinRoom(roomId: number, user: User, role: UserRoleEnum) {
     const room = await this.chatRoomRepo.findOne({ where: { id: roomId } });
+    if (!room) throw new NotFoundException('Chat room not found');
+
     const existing = await this.participantRepo.findOne({
-      where: { chat_room: room, user },
+      where: { chat_room_id: roomId, user_id: user.id },
     });
     if (!existing) {
       const participant = this.participantRepo.create({
-        chat_room: room,
-        user,
+        chat_room_id: roomId,
+        user_id: user.id,
         role,
       });
       return this.participantRepo.save(participant);
@@ -299,7 +301,7 @@ export class ChatService {
 
   async getMessages(roomId: number) {
     return this.messageRepo.find({
-      where: { chat_room: { id: roomId } },
+      where: { chat_room_id: roomId },
       relations: [
         'sender',
         'quotation',
@@ -315,7 +317,7 @@ export class ChatService {
     page = Math.max(1, page);
 
     const [messages, total] = await this.messageRepo.findAndCount({
-      where: { chat_room: { id: roomId } },
+      where: { chat_room_id: roomId },
       relations: [
         'sender',
         'quotation',
@@ -338,7 +340,7 @@ export class ChatService {
 
   async getRoomParticipants(roomId: number) {
     const participants = await this.participantRepo.find({
-      where: { chat_room: { id: roomId } },
+      where: { chat_room_id: roomId },
       relations: ['user'],
     });
     return participants.map((p) => ({
@@ -366,8 +368,8 @@ export class ChatService {
   ): Promise<ChatRoomParticipant> {
     const existingParticipant = await this.participantRepo.findOne({
       where: {
-        chat_room: { id: roomId },
-        user: { id: userId },
+        chat_room_id: roomId,
+        user_id: userId,
       },
     });
 
@@ -389,8 +391,8 @@ export class ChatService {
       throw new NotFoundException('User not found');
     }
     const participant = this.participantRepo.create({
-      chat_room: { id: roomId } as any,
-      user: { id: userId } as any,
+      chat_room_id: roomId,
+      user_id: userId,
       joined_at: new Date(),
     });
     return await this.participantRepo.save(participant);
