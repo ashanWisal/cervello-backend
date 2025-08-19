@@ -12,7 +12,7 @@ import {
   IsString,
 } from 'class-validator';
 
-export class CreateQEmployeeDto {
+export class CreateEmployeeDto {
   @Type(() => CreateUserDto)
   @IsOptional()
   @ApiProperty({

@@ -1,9 +1,10 @@
-import { Module } from '@nestjs/common';
+import { Module, forwardRef } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AuthModule } from '../auth/auth.module';
 import { DispatcherModule } from '../dispatcher/dispatcher.module';
 import { QuoteManagerModule } from '../quote-manager/quote-manager.module';
 import { UserModule } from '../user/user.module';
+import { EmployeeModule } from '../employee/employee.module';
 import { HrEntity } from './entities/hr.entity';
 import { HrController } from './hr.controller';
 import { HrService } from './hr.service';
@@ -17,6 +18,7 @@ import { QuoteManager } from '../quote-manager/entities/quote-manager.entity';
     DispatcherModule,
     AuthModule,
     UserModule,
+    forwardRef(() => EmployeeModule),
   ],
   controllers: [HrController],
   providers: [HrService],

@@ -13,7 +13,6 @@ import { QuoteManagerService } from '../quote-manager/quote-manager.service';
 import { User } from '../user/entities/user.entity';
 import { UserRoleEnum } from '../user/enums/user-roles.enum';
 import { UserService } from '../user/user.service';
-import { CreateQEmployeeDto } from './dtos/create-employee.dto';
 import { CreateHrDto } from './dtos/create-hr.dto';
 import { UpdateHrDto } from './dtos/updare-hr.dto';
 import { HrEntity } from './entities/hr.entity';
@@ -37,44 +36,6 @@ export class HrService {
 
   private queryBuilder(): SelectQueryBuilder<HrEntity> {
     return this.hrRepository.createQueryBuilder(TableAlias.HR);
-  }
-  async addEmployee(dto: CreateQEmployeeDto, user_id: number) {
-    if (!dto.user) {
-      throw new BadRequestException('User data is required');
-    }
-
-    try {
-      let createdEmployee;
-
-      switch (dto.role) {
-        case UserRoleEnum.DISPATCHER:
-          dto.created_by = user_id;
-          createdEmployee = await this.dispatcherService.create(dto);
-          break;
-
-        case UserRoleEnum.QUOTE_MANAGER:
-          dto.created_by = user_id;
-          createdEmployee = await this.quoteManagerService.create(dto);
-          break;
-
-        case UserRoleEnum.HR:
-          dto.created_by = user_id;
-          createdEmployee = await this.create(dto as CreateHrDto, user_id);
-          break;
-        default:
-          throw new BadRequestException('Unsupported employee role');
-      }
-
-      return {
-        message: 'Employee added successfully',
-        user: createdEmployee.user,
-      };
-    } catch (error) {
-      throw new InternalServerErrorException(
-        'Failed to add employee',
-        error.message,
-      );
-    }
   }
 
   async getEmployees(user: User, query: any) {
@@ -193,7 +154,7 @@ export class HrService {
     return await query.getMany();
   }
 
-  async updateEmployee(id: number, dto: CreateQEmployeeDto) {
+  async updateEmployee(id: number, dto: any) {
     const services = [
       { service: this.dispatcherService, type: UserRoleEnum.DISPATCHER },
       { service: this.quoteManagerService, type: UserRoleEnum.QUOTE_MANAGER },
