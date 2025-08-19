@@ -159,8 +159,7 @@ export class CreateDriverDto {
       o.driver_type === DriverTypeEnum.LEASE_OWN,
   )
   @IsString()
-  @IsNotEmpty()
-  scac?: string;
+  scae?: string;
 
   @ApiProperty({
     description:
