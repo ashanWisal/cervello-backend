@@ -18,7 +18,7 @@ import { QuotationService } from './services/quotation.service';
 @WebSocketGateway({
   cors: true,
   namespace: '/chat_space',
-  path: '/socket.io',
+  // path: '/socket.io',
   transports: ['websocket'],
 })
 export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
