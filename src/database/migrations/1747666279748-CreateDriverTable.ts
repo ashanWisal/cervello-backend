@@ -184,7 +184,7 @@ export class CreateDriverTable1747666279748 implements MigrationInterface {
       new TableForeignKey({
         columnNames: ['created_by_id'],
         referencedColumnNames: ['id'],
-        referencedTableName: 'drivers', // References the same table
+        referencedTableName: 'users', // References the same table
         onDelete: 'SET NULL',
       }),
     ]);
