@@ -31,7 +31,6 @@ export async function seedAdmin(dataSource: DataSource) {
         user: existingUser,
         is_admin: true,
         added_by: existingUser.id,
-        region_id: existingUser.region_id,
       });
       await adminRepository.save(admin);
       console.log(`Admin record created for existing user ${adminData.email}`);
@@ -65,7 +64,6 @@ export async function seedAdmin(dataSource: DataSource) {
     user: savedUser,
     is_admin: true,
     added_by: savedUser.id,
-    region_id: savedUser.region_id,
   });
 
   await adminRepository.save(admin);

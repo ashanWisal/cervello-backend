@@ -16,7 +16,6 @@ export class CreateAdminTable1747644571951 implements MigrationInterface {
             generationStrategy: 'increment',
           },
           { name: 'user_id', type: 'int', isNullable: false },
-          { name: 'region_id', type: 'int', isNullable: false },
           { name: 'added_by', type: 'int', isNullable: true },
           { name: 'is_admin', type: 'boolean', default: false },
           {
