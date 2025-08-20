@@ -9,6 +9,7 @@ import {
   ValidateIf,
   IsBoolean,
   IsInt,
+  ValidateNested,
 } from 'class-validator';
 
 import { Type, Transform } from 'class-transformer';
@@ -34,20 +35,24 @@ export class CreateDriverDto {
   })
   user?: CreateUserDto;
 
-  @Type(() => CreateJobApplicantDto)
   @ApiProperty({
     description: 'A job applicant associated with the driver',
     type: CreateJobApplicantDto,
     required: false,
   })
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => CreateJobApplicantDto)
   job_applicant?: CreateJobApplicantDto;
 
-  @Type(() => CreateApplicantDto)
   @ApiProperty({
-    description: 'A applicant associated with the driver',
+    description: 'An applicant associated with the driver',
     type: CreateApplicantDto,
     required: false,
   })
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => CreateApplicantDto)
   applicant?: CreateApplicantDto;
 
   @ApiProperty({
