@@ -15,6 +15,7 @@ import { QuoteManagerService } from '../quote-manager/quote-manager.service';
 import { HrService } from '../hr/hr.service';
 import { UserService } from '../user/user.service';
 import { User } from '../user/entities/user.entity';
+import { FindEmployeesFilterDto } from './dto/find-employee-filter.dto';
 
 @Injectable()
 export class EmployeeService {
@@ -65,16 +66,10 @@ export class EmployeeService {
     }
   }
 
-  async findAll(user: User, query: any) {
+  async findAll(user: User, query: FindEmployeesFilterDto) {
     try {
-      const transformedQuery = {
-        isActive:
-          query.isActive !== undefined
-            ? query.isActive === 'true' || query.isActive === true
-            : undefined,
-      };
-
-      const isActive = transformedQuery.isActive;
+      const isActive =
+        query.isActive === 'true' || query.isActive === true ? true : false;
 
       const userRole = user.role.name as UserRoleEnum;
 

@@ -14,6 +14,7 @@ import { User } from '../user/entities/user.entity';
 import { GetUser } from '@app/shared/decorators/get-user.decorator';
 import { AdminAndManagerWithHr } from '@app/shared/decorators/user-access.decorators';
 import { UpdateEmployeeDto } from './dto/update-employee.dto';
+import { FindEmployeesFilterDto } from './dto/find-employee-filter.dto';
 
 @Controller('employee')
 export class EmployeeController {
@@ -38,7 +39,10 @@ export class EmployeeController {
   }
 
   @Get('user/get-employees')
-  async getEmployees(@GetUser() user: User, @Query() query: any) {
+  async getEmployees(
+    @GetUser() user: User,
+    @Query() query: FindEmployeesFilterDto,
+  ) {
     return await this.employeeService.findAll(user, query);
   }
 

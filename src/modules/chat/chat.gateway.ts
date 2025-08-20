@@ -17,7 +17,7 @@ import { QuotationService } from './services/quotation.service';
 
 @WebSocketGateway({
   cors: {
-    origin: ['*', 'https://develop.d11em5sfjmxcp5.amplifyapp.com/'], 
+    origin: ['*', 'https://develop.d11em5sfjmxcp5.amplifyapp.com/'],
     credentials: true,
   },
   namespace: '/chat_space',
