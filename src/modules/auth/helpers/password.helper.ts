@@ -22,3 +22,4 @@ export async function comparePassword(
 ): Promise<boolean> {
   return await bcrypt.compare(password, hash);
 }
+//

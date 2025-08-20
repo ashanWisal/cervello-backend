@@ -1,10 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import {
-  IsDateString,
-  IsNotEmpty,
-  IsOptional,
-  IsString,
-} from 'class-validator';
+import { IsDateString, IsNotEmpty, IsOptional } from 'class-validator';
 
 export class CreateJobApplicantDto {
   @ApiProperty({ example: 1, description: 'ID of the job being applied for' })
@@ -15,7 +10,7 @@ export class CreateJobApplicantDto {
     example: 5,
     description: 'ID of the applicant applying for the job',
   })
-  @IsNotEmpty()
+  @IsOptional()
   applicant_id: number;
 
   @ApiProperty({
@@ -24,14 +19,13 @@ export class CreateJobApplicantDto {
     default: 'pending',
   })
   @IsOptional()
-  @IsString()
   application_status?: string;
 
   @ApiProperty({
     example: '2025-07-17T12:00:00Z',
     description: 'Date and time when the application was submitted',
   })
-  @IsNotEmpty()
+  @IsOptional()
   @IsDateString()
   applied_at: Date;
 

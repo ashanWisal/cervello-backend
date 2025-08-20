@@ -1,10 +1,14 @@
 import { TableAlias } from '@app/database/enums/table-alias.enum';
-import { NotFoundException } from '@nestjs/common';
+import { DriverService } from '@app/modules/driver/driver.service';
+import { UserService } from '@app/modules/user/user.service';
+import { forwardRef, Inject, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, SelectQueryBuilder } from 'typeorm';
+import { ApplicantHireDto } from '../dtos/applicant-hire.dto';
 import { ChangeApplicationStatusDto } from '../dtos/change-application-status.dto';
 import { CreateJobApplicantDto } from '../dtos/create-job-applicant.dto';
 import { JobApplicant } from '../entities/job-applicant.entity';
+import { ApplicationStatusEnum } from '../enums/application-status.enum';
 import { ApplicantService } from './applicant.service';
 import { JobService } from './job.service';
 
@@ -14,6 +18,9 @@ export class JobApplicantService {
     private readonly jobApplicantRepository: Repository<JobApplicant>,
     private readonly jobService: JobService,
     private readonly applicantService: ApplicantService,
+    private readonly userService: UserService,
+    @Inject(forwardRef(() => DriverService))
+    private readonly driverService: DriverService,
   ) {}
 
   private queryBuilder(): SelectQueryBuilder<JobApplicant> {
@@ -78,9 +85,39 @@ export class JobApplicantService {
       false,
     );
 
-    jobApplication.application_status = application_status;
-    jobApplication.scheduled_at = scheduled_at;
+    if (application_status === ApplicationStatusEnum.ACCEPTED) {
+      jobApplication.application_status = application_status;
+      jobApplication.scheduled_at = scheduled_at;
+    } else {
+      jobApplication.application_status = application_status;
+    }
 
     return await this.jobApplicantRepository.save(jobApplication);
+  }
+
+  async hireApplicant(applicant_id: number, dto: ApplicantHireDto) {
+    const { job_id: jobId } = dto;
+
+    // Ensure application exists
+    await this.findByJobIdAndApplicantId(jobId, applicant_id, false);
+
+    const applicant = await this.applicantService.findOne(applicant_id);
+    if (!applicant) {
+      throw new NotFoundException('Applicant not found');
+    }
+
+    if (applicant.user) {
+      await this.userService.update(applicant.user.id, {
+        is_verified: true,
+      });
+    }
+    if (applicant.user?.driver) {
+      await this.driverService.updateDriver(applicant.user.driver.id, {
+        is_active: true,
+        is_approved: true,
+      });
+    }
+
+    return applicant;
   }
 }

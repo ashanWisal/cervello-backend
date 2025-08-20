@@ -20,6 +20,7 @@ import { UpdateStatusDto } from './dtos/update-status.dto';
 import { Job } from './entities/job.entity';
 import { JobService } from './services/job.service';
 import { FindAllApplicantDto } from './dtos/find-all-applicant.dto';
+import { ApplicantHireDto } from './dtos/applicant-hire.dto';
 
 @Controller('job')
 export class JobController {
@@ -82,5 +83,10 @@ export class JobController {
     @Body() dto: ChangeApplicationStatusDto,
   ) {
     return await this.jobService.jobApplicantService.updateStatus(id, dto);
+  }
+
+  @Patch('applicants/:id/hire')
+  async hireApplicant(@Param('id') id: number, dto: ApplicantHireDto) {
+    return await this.jobService.jobApplicantService.hireApplicant(id, dto);
   }
 }

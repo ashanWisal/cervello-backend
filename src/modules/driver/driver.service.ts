@@ -1,18 +1,21 @@
 import { TableAlias } from '@app/database/enums/table-alias.enum';
+import { LicenseTypeEnum } from '@app/shared/enums/license-type.enum';
 import {
   BadRequestException,
+  forwardRef,
+  Inject,
   Injectable,
   InternalServerErrorException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, SelectQueryBuilder } from 'typeorm';
 import { AuthService } from '../auth/auth.service';
+import { DocumentService } from '../document/services/document.service';
 import { ApplicantService } from '../job/services/applicant.service';
 import { JobApplicantService } from '../job/services/job-applicant.service';
 import { ShipmentOrderService } from '../shipment/services/shipment-order.service';
 import { User } from '../user/entities/user.entity';
 import { UserRoleEnum } from '../user/enums/user-roles.enum';
-import { LicenseTypeEnum } from '@app/shared/enums/license-type.enum';
 import { AcceptRejectInviteDto } from './dtos/accept-reject-invite.dto';
 import { CreateDriverDto } from './dtos/create.driver.dto';
 import { FindAllDriverFilterDto } from './dtos/find.driver.filter.dto';
@@ -22,12 +25,12 @@ import { Driver } from './entities/driver.entity';
 import { DriverAvailabiityEnum } from './Enums/driver-availability';
 import { DriverEntityTypeEnum } from './Enums/driver-entity-type.enum';
 import { DriverTypeEnum } from './Enums/driver-type.enum';
-import { DocumentService } from '../document/services/document.service';
 // import { DriverMapperHelper } from './helpers/driver-mapper.helper';
 // import { DocumentMetadataHelper } from './helpers/document-metadata.helper';
-import { LicenseService } from '../user/services/license.service';
 import { DocumentMetadataHelper } from '@app/shared/helpers/document-metadata.helper';
 import { DriverMapperHelper } from '@app/shared/helpers/driver-mapper.helper';
+import { ApplicationStatusEnum } from '../job/enums/application-status.enum';
+import { LicenseService } from '../user/services/license.service';
 import { AssignDriverTruckDto } from './dtos/assign-driver-truck.dto';
 
 @Injectable()
@@ -36,7 +39,9 @@ export class DriverService {
     @InjectRepository(Driver)
     private readonly driverRepository: Repository<Driver>,
     private readonly authService: AuthService,
+    @Inject(forwardRef(() => ApplicantService))
     private readonly applicantService: ApplicantService,
+    @Inject(forwardRef(() => JobApplicantService))
     private readonly jobApplicantService: JobApplicantService,
     private readonly orderService: ShipmentOrderService,
     private readonly documentService: DocumentService,
@@ -94,6 +99,12 @@ export class DriverService {
       .leftJoinAndSelect(`user.licenses`, 'licenses')
       .where(`user.deleted_at IS NULL`)
       .andWhere('user.is_verified = :isVerified', { isVerified: true })
+      .andWhere(`${TableAlias.DRIVER}.is_active = :isActive`, {
+        isActive: true,
+      })
+      .andWhere(`${TableAlias.DRIVER}.is_approved = :isApproved`, {
+        isApproved: true,
+      })
       .andWhere('user.is_active = :isActive', { isActive: true });
 
     // Check if auth user is Lease Own or Owner Operator
@@ -229,33 +240,35 @@ export class DriverService {
     }
 
     let createdUser;
-    // let createdApplicant;
+    let createdApplicant;
     let createdDriver: Driver;
 
-    // if (!data.applicant) {
-    //   throw new BadRequestException(
-    //     'Applicant data is required to create Driver',
-    //   );
-    // }
+    if (!data.applicant) {
+      throw new BadRequestException(
+        'Applicant data is required to create Driver',
+      );
+    }
 
-    // if (!data.job_applicant) {
-    //   throw new BadRequestException(
-    //     'Job Applicant data is required to create Driver',
-    //   );
-    // }
+    if (!data.job_applicant) {
+      throw new BadRequestException(
+        'Job Applicant data is required to create Driver',
+      );
+    }
 
     try {
       createdUser = await this.authService.register(data.user);
-      // createdApplicant = await this.applicantService.createApplicant({
-      //   ...data.applicant,
-      //   user_id: createdUser.id,
-      // });
-      // const jobId = data.job_applicant?.job_id;
-      // await this.jobApplicantService.createJobApplicant({
-      //   ...data.job_applicant,
-      //   applicant_id: createdApplicant.id,
-      //   job_id: jobId,
-      // });
+      createdApplicant = await this.applicantService.createApplicant({
+        ...data.applicant,
+        user_id: createdUser.id,
+      });
+      const jobId = data.job_applicant?.job_id;
+      await this.jobApplicantService.createJobApplicant({
+        ...data.job_applicant,
+        applicant_id: createdApplicant.id,
+        job_id: jobId,
+        application_status: ApplicationStatusEnum.PENDING,
+        applied_at: new Date(),
+      });
     } catch (error) {
       throw new InternalServerErrorException(
         'Failed to create User',
@@ -439,5 +452,10 @@ export class DriverService {
     }
 
     return finalDriver;
+  }
+
+  async updateDriver(id: number, data: Partial<Driver>): Promise<Driver> {
+    await this.driverRepository.update(id, data);
+    return this.findOne(id);
   }
 }

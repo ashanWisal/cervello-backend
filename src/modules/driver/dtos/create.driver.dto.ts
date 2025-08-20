@@ -9,9 +9,13 @@ import {
   ValidateIf,
   IsBoolean,
   IsInt,
+  ValidateNested,
 } from 'class-validator';
 
 import { Type, Transform } from 'class-transformer';
+import { CreateJobApplicantDto } from '@app/modules/job/dtos/create-job-applicant.dto';
+import { CreateApplicantDto } from '@app/modules/job/dtos/create-applicant.dto';
+import { LicenseTypeEnum } from '@app/shared/enums/license-type.enum';
 export class CreateDriverDto {
   @Type(() => CreateUserDto)
   @ApiProperty({
@@ -31,6 +35,26 @@ export class CreateDriverDto {
     return value;
   })
   user?: CreateUserDto;
+
+  @ApiProperty({
+    description: 'A job applicant associated with the driver',
+    type: CreateJobApplicantDto,
+    required: false,
+  })
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => CreateJobApplicantDto)
+  job_applicant?: CreateJobApplicantDto;
+
+  @ApiProperty({
+    description: 'An applicant associated with the driver',
+    type: CreateApplicantDto,
+    required: false,
+  })
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => CreateApplicantDto)
+  applicant?: CreateApplicantDto;
 
   @ApiProperty({
     description: 'Type of driver',
@@ -717,4 +741,8 @@ export class CreateDriverDto {
   @IsOptional()
   @IsString()
   cdl_experience?: string;
+
+  @IsOptional()
+  @IsEnum(LicenseTypeEnum)
+  license_type?: LicenseTypeEnum;
 }
