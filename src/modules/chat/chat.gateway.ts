@@ -17,12 +17,16 @@ import { QuotationService } from './services/quotation.service';
 
 @WebSocketGateway({
   cors: {
-    origin: ['*', 'https://develop.d11em5sfjmxcp5.amplifyapp.com/'], 
+    origin: [
+      'https://develop.d11em5sfjmxcp5.amplifyapp.com',
+      // 'https://dev-cervello-backend.cloudupscale.com',
+    ],
+    // methods: ['GET', 'POST'],
     credentials: true,
   },
-  namespace: '/chat_space',
-  // path: '/socket.io',
-  // transports: ['websocket'],
+  // namespace: '/chat_space',
+  path: '/socket.io',
+  transports: ['websocket'],
 })
 export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
   @WebSocketServer() server: Server;
@@ -63,6 +67,11 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
     // User disconnected
   }
 
+  @SubscribeMessage('ping')
+  handlePing(@MessageBody() data: any): string {
+    return 'pong';
+  }
+  
   @SubscribeMessage('join_room')
   async handleJoinRoom(
     @ConnectedSocket() client: Socket,
