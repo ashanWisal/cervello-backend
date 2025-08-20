@@ -26,7 +26,7 @@ import { QuotationService } from './services/quotation.service';
   },
   // namespace: '/chat_space',
   path: '/socket.io',
-  transports: ['websocket'],
+  transports: ['websocket', 'polling'],
 })
 export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
   @WebSocketServer() server: Server;
