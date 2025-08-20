@@ -26,7 +26,7 @@ import { QuotationService } from './services/quotation.service';
   },
   // namespace: '/chat_space',
   path: '/socket.io',
-  transports: ['websocket', 'polling'],
+  transports: ['polling', 'websocket'],
 })
 export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
   @WebSocketServer() server: Server;
@@ -71,7 +71,7 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
   handlePing(@MessageBody() data: any): string {
     return 'pong';
   }
-  
+
   @SubscribeMessage('join_room')
   async handleJoinRoom(
     @ConnectedSocket() client: Socket,
