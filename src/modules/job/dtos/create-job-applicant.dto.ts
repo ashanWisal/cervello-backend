@@ -15,6 +15,7 @@ export class CreateJobApplicantDto {
     example: 5,
     description: 'ID of the applicant applying for the job',
   })
+  @IsOptional()
   @IsNotEmpty()
   applicant_id: number;
 

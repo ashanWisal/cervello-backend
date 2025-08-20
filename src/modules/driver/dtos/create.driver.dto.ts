@@ -12,6 +12,8 @@ import {
 } from 'class-validator';
 
 import { Type, Transform } from 'class-transformer';
+import { CreateJobApplicantDto } from '@app/modules/job/dtos/create-job-applicant.dto';
+import { CreateApplicantDto } from '@app/modules/job/dtos/create-applicant.dto';
 export class CreateDriverDto {
   @Type(() => CreateUserDto)
   @ApiProperty({
@@ -31,6 +33,22 @@ export class CreateDriverDto {
     return value;
   })
   user?: CreateUserDto;
+
+  @Type(() => CreateJobApplicantDto)
+  @ApiProperty({
+    description: 'A job applicant associated with the driver',
+    type: CreateJobApplicantDto,
+    required: false,
+  })
+  job_applicant?: CreateJobApplicantDto;
+
+  @Type(() => CreateApplicantDto)
+  @ApiProperty({
+    description: 'A applicant associated with the driver',
+    type: CreateApplicantDto,
+    required: false,
+  })
+  applicant?: CreateApplicantDto;
 
   @ApiProperty({
     description: 'Type of driver',

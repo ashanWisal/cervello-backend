@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { Module, forwardRef } from '@nestjs/common';
 import { DriverService } from './driver.service';
 import { DriverController } from './driver.controller';
 import { Driver } from './entities/driver.entity';
@@ -20,7 +20,7 @@ import { LicenseService } from '../user/services/license.service';
     TypeOrmModule.forFeature([Driver, Applicant, JobApplicant, LicenseEntity]),
     UserModule,
     AuthModule,
-    JobModule,
+    forwardRef(() => JobModule),
     ShipmentModule,
     DocumentModule,
   ],
