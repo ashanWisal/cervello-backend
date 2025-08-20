@@ -1,5 +1,5 @@
 import { GetUser } from '@app/shared/decorators/get-user.decorator';
-import { HROnly } from '@app/shared/decorators/user-access.decorators';
+import { HROnly, Public } from '@app/shared/decorators/user-access.decorators';
 import {
   Body,
   Controller,
@@ -21,7 +21,9 @@ import { Job } from './entities/job.entity';
 import { JobService } from './services/job.service';
 import { FindAllApplicantDto } from './dtos/find-all-applicant.dto';
 import { ApplicantHireDto } from './dtos/applicant-hire.dto';
+import { ApiTags } from '@nestjs/swagger';
 
+@ApiTags('job')
 @Controller('job')
 export class JobController {
   constructor(private readonly jobService: JobService) {}
@@ -35,6 +37,7 @@ export class JobController {
   }
 
   @Get()
+  @Public()
   async findAll(@Query() query: FindFilteredJobDto): Promise<Job[]> {
     return await this.jobService.findAll({
       ...query,
