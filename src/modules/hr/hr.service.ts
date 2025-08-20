@@ -149,7 +149,14 @@ export class HrService {
       throw new BadRequestException('User data is required to create HR');
     }
 
-    const createdUser = await this.authService.register(dto.user);
+    // Use userService.register directly to ensure proper password hashing
+    // and immediate activation for employees
+    const createdUser = await this.userService.register({
+      ...dto.user,
+      is_verified: true, // Employees should be immediately verified
+      is_active: true, // Employees should be immediately active
+    });
+
     try {
       dto.created_by = user_id;
       const dispatcher = this.hrRepository.create({
@@ -240,5 +247,26 @@ export class HrService {
       throw new NotFoundException(`HR with ID ${id} not found`);
     }
     await this.hrRepository.remove(hr);
+  }
+
+  async getFilteredHrEmployees(user: User, isActive: boolean | undefined) {
+    const query = this.hrRepository
+      .createQueryBuilder('hrs')
+      .leftJoinAndSelect('hrs.user', 'user')
+      .where('hrs.deleted_at IS NULL');
+
+    // Apply region filtering for HR employees
+    if (user?.region_id) {
+      query.andWhere('user.region_id = :regionId', {
+        regionId: user.region_id,
+      });
+    }
+
+    // Apply is_active filtering
+    if (isActive !== undefined) {
+      query.andWhere('user.is_active = :isActive', { isActive });
+    }
+
+    return await query.getMany();
   }
 }

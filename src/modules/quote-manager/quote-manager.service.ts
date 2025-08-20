@@ -49,7 +49,14 @@ export class QuoteManagerService {
       );
     }
 
-    const createdUser = await this.authService.register(dto.user);
+    // Use userService.register directly to ensure proper password hashing
+    // and immediate activation for employees
+    const createdUser = await this.userService.register({
+      ...dto.user,
+      is_verified: true, // Employees should be immediately verified
+      is_active: true, // Employees should be immediately active
+    });
+
     try {
       const quoteManager = this.quoteManagerRepository.create({
         ...dto,
@@ -185,5 +192,29 @@ export class QuoteManagerService {
 
   async getShipmentOrder(dto: ShipmentOrderFilterDto) {
     return await this.shipmentOrderService.findAll(dto);
+  }
+
+  async getFilteredQuoteManagers(
+    baseConditions: { region_id: number; role: UserRoleEnum },
+    isActive: boolean | undefined,
+  ) {
+    const query = this.quoteManagerRepository
+      .createQueryBuilder('quote_managers')
+      .leftJoinAndSelect('quote_managers.user', 'user')
+      .where('quote_managers.deleted_at IS NULL');
+
+    // Apply region and role filtering
+    if (baseConditions.region_id) {
+      query.andWhere('user.region_id = :regionId', {
+        regionId: baseConditions.region_id,
+      });
+    }
+
+    // Apply is_active filtering
+    if (isActive !== undefined) {
+      query.andWhere('user.is_active = :isActive', { isActive });
+    }
+
+    return await query.getMany();
   }
 }

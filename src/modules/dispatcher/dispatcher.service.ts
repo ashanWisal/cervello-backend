@@ -39,7 +39,12 @@ export class DispatcherService {
       );
     }
 
-    const createdUser = await this.authService.register(dto.user);
+    const createdUser = await this.userService.register({
+      ...dto.user,
+      is_verified: true, // Employees should be immediately verified
+      is_active: true, // Employees should be immediately active
+    });
+
     try {
       const dispatcher = this.dispatcherRepository.create({
         ...dto,
@@ -93,7 +98,7 @@ export class DispatcherService {
     const dispatcher = await this.findOne(id);
 
     if (!dispatcher) {
-      throw new NotFoundException(`Quote manager with ID ${id} not found`);
+      throw new NotFoundException(`Dispatcher with ID ${id} not found`);
     }
 
     if (dto.user) {
@@ -103,7 +108,7 @@ export class DispatcherService {
         dto.user,
       );
     }
-    console.log('Updated user for dispatcherDispatcher', updatedDispatcherUser);
+    console.log('Updated user for dispatcher', updatedDispatcherUser);
     try {
       const updatedDispatcher = Object.assign(dispatcher, {
         ...dto,
@@ -129,5 +134,30 @@ export class DispatcherService {
       throw new NotFoundException(`Dispatcher with ID ${id} not found`);
     }
     await this.dispatcherRepository.remove(dispatcher);
+  }
+
+  async getFilteredDispatchers(
+    baseConditions: { region_id: number; role: UserRoleEnum },
+    isActive: boolean | undefined,
+  ) {
+    const query = this.dispatcherRepository
+      .createQueryBuilder('dispatchers')
+      .leftJoinAndSelect('dispatchers.user', 'user')
+      .where('dispatchers.deleted_at IS NULL');
+
+    // Apply region and role filtering
+    if (baseConditions.region_id) {
+      query.andWhere('user.region_id = :regionId', {
+        regionId: baseConditions.region_id,
+      });
+    }
+
+    // Apply is_active filtering
+    if (isActive !== undefined) {
+      query.andWhere('user.is_active = :isActive', { isActive });
+    }
+
+    const result = await query.getMany();
+    return result;
   }
 }

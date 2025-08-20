@@ -7,6 +7,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { CreateEmployeeDto } from './dto/create-employee.dto';
+import { UpdateEmployeeDto } from './dto/update-employee.dto';
 import { CreateHrDto } from '../hr/dtos/create-hr.dto';
 import { UserRoleEnum } from '../user/enums/user-roles.enum';
 import { DispatcherService } from '../dispatcher/dispatcher.service';
@@ -14,11 +15,6 @@ import { QuoteManagerService } from '../quote-manager/quote-manager.service';
 import { HrService } from '../hr/hr.service';
 import { UserService } from '../user/user.service';
 import { User } from '../user/entities/user.entity';
-import { Repository } from 'typeorm';
-import { HrEntity } from '../hr/entities/hr.entity';
-import { Dispatcher } from '../dispatcher/entities/dispatcher.entity';
-import { QuoteManager } from '../quote-manager/entities/quote-manager.entity';
-import { InjectRepository } from '@nestjs/typeorm';
 
 @Injectable()
 export class EmployeeService {
@@ -26,12 +22,6 @@ export class EmployeeService {
     private readonly dispatcherService: DispatcherService,
     private readonly quoteManagerService: QuoteManagerService,
     private readonly userService: UserService,
-    @InjectRepository(HrEntity)
-    private readonly hrRepository: Repository<HrEntity>,
-    @InjectRepository(Dispatcher)
-    private readonly dispatcherRepository: Repository<Dispatcher>,
-    @InjectRepository(QuoteManager)
-    private readonly quoteManagerRepository: Repository<QuoteManager>,
     @Inject(forwardRef(() => HrService))
     private readonly hrService: HrService,
   ) {}
@@ -95,15 +85,19 @@ export class EmployeeService {
       };
 
       // Get employees with proper filtering at database level
-      const dispatchers = await this.getFilteredDispatchers(
+      const dispatchers = await this.dispatcherService.getFilteredDispatchers(
         baseConditions,
         isActive,
       );
-      const quoteManagers = await this.getFilteredQuoteManagers(
-        baseConditions,
+      const quoteManagers =
+        await this.quoteManagerService.getFilteredQuoteManagers(
+          baseConditions,
+          isActive,
+        );
+      const hrEmployees = await this.hrService.getFilteredHrEmployees(
+        user,
         isActive,
       );
-      const hrEmployees = await this.getFilteredHrEmployees(user, isActive);
 
       return {
         dispatchers,
@@ -118,95 +112,81 @@ export class EmployeeService {
     }
   }
 
-  private async getFilteredDispatchers(
-    baseConditions: { region_id: number; role: UserRoleEnum },
-    isActive: boolean | undefined,
+  // async updateEmployee(id: number, dto: CreateEmployeeDto) {
+  //   const services = [
+  //     { service: this.dispatcherService, type: UserRoleEnum.DISPATCHER },
+  //     { service: this.quoteManagerService, type: UserRoleEnum.QUOTE_MANAGER },
+  //     { service: this.hrService, type: UserRoleEnum.HR },
+  //   ];
+
+  //   for (const { service } of services) {
+  //     try {
+  //       const employee = await service.findOne(id);
+  //       if (employee) {
+  //         return await service.update(id, dto);
+  //       }
+  //     } catch (error) {
+  //       console.error(
+  //         `Error finding employee with ID ${id} in ${service.constructor.name}:`,
+  //         error,
+  //       );
+  //       continue;
+  //     }
+  //   }
+
+  //   throw new NotFoundException(
+  //     `Employee with ID ${id} not found in any role table`,
+  //   );
+  // }
+
+  async updateEmployee(
+    id: number,
+    dto: UpdateEmployeeDto,
+    targetRole?: UserRoleEnum,
   ) {
-    const query = this.dispatcherRepository
-      .createQueryBuilder('dispatchers')
-      .leftJoinAndSelect('dispatchers.user', 'user')
-      .where('dispatchers.deleted_at IS NULL');
-
-    // Apply region and role filtering
-    if (baseConditions.region_id) {
-      query.andWhere('user.region_id = :regionId', {
-        regionId: baseConditions.region_id,
-      });
-    }
-
-    // Apply is_active filtering
-    if (isActive !== undefined) {
-      query.andWhere('user.is_active = :isActive', { isActive });
-    }
-
-    const result = await query.getMany();
-    return result;
-  }
-
-  private async getFilteredQuoteManagers(
-    baseConditions: { region_id: number; role: UserRoleEnum },
-    isActive: boolean | undefined,
-  ) {
-    const query = this.quoteManagerRepository
-      .createQueryBuilder('quote_managers')
-      .leftJoinAndSelect('quote_managers.user', 'user')
-      .where('quote_managers.deleted_at IS NULL');
-
-    // Apply region and role filtering
-    if (baseConditions.region_id) {
-      query.andWhere('user.region_id = :regionId', {
-        regionId: baseConditions.region_id,
-      });
-    }
-
-    // Apply is_active filtering
-    if (isActive !== undefined) {
-      query.andWhere('user.is_active = :isActive', { isActive });
-    }
-
-    return await query.getMany();
-  }
-
-  private async getFilteredHrEmployees(
-    user: User,
-    isActive: boolean | undefined,
-  ) {
-    const query = this.hrRepository
-      .createQueryBuilder('hrs')
-      .leftJoinAndSelect('hrs.user', 'user')
-      .where('hrs.deleted_at IS NULL');
-
-    // Apply region filtering for HR employees
-    if (user?.region_id) {
-      query.andWhere('user.region_id = :regionId', {
-        regionId: user.region_id,
-      });
-    }
-
-    // Apply is_active filtering
-    if (isActive !== undefined) {
-      query.andWhere('user.is_active = :isActive', { isActive });
-    }
-
-    return await query.getMany();
-  }
-
-  async updateEmployee(id: number, dto: CreateEmployeeDto) {
     const services = [
       { service: this.dispatcherService, type: UserRoleEnum.DISPATCHER },
       { service: this.quoteManagerService, type: UserRoleEnum.QUOTE_MANAGER },
       { service: this.hrService, type: UserRoleEnum.HR },
     ];
 
-    for (const { service } of services) {
+    if (targetRole) {
+      const targetService = services.find((s) => s.type === targetRole);
+      if (!targetService) {
+        throw new NotFoundException(`Service for role ${targetRole} not found`);
+      }
+
+      try {
+        const employee = await targetService.service.findOne(id);
+        if (employee) {
+          const mappedDto = this.mapDtoForRole(dto, targetRole);
+          return await targetService.service.update(id, mappedDto);
+        }
+        throw new NotFoundException(
+          `Employee with ID ${id} not found in ${targetRole} table`,
+        );
+      } catch (error) {
+        console.error(
+          `Error updating ${targetRole} employee with ID ${id}:`,
+          error,
+        );
+        throw new NotFoundException(
+          `Employee with ID ${id} not found in ${targetRole} table`,
+        );
+      }
+    }
+
+    // Original logic for backward compatibility (update first found)
+    for (const { service, type } of services) {
       try {
         const employee = await service.findOne(id);
         if (employee) {
-          return await service.update(id, dto);
+          const mappedDto = this.mapDtoForRole(dto, type);
+          return await service.update(id, mappedDto);
         }
       } catch (error) {
         console.error(
-          `Error finding employee with ID ${id} in ${service.constructor.name}:`,
+          `Error finding employee with ID ${id} in ${type}:`,
           error,
         );
         continue;
@@ -216,6 +196,37 @@ export class EmployeeService {
     throw new NotFoundException(
       `Employee with ID ${id} not found in any role table`,
     );
+  }
+
+  private mapDtoForRole(dto: UpdateEmployeeDto, role: UserRoleEnum) {
+    switch (role) {
+      case UserRoleEnum.DISPATCHER:
+        return {
+          user: dto.user,
+          date_of_joining: dto.date_of_joining,
+          highest_education: dto.highest_education,
+          created_by: dto.created_by,
+        };
+      case UserRoleEnum.QUOTE_MANAGER:
+        return {
+          user: dto.user,
+          date_of_joining: dto.date_of_joining,
+          highest_education: dto.highest_education,
+          created_by: dto.created_by,
+          is_refused_or_failed_drug_test: dto.is_refused_or_failed_drug_test,
+        };
+      case UserRoleEnum.HR:
+        return {
+          user: dto.user,
+          user_id: dto.user_id,
+          created_by: dto.created_by,
+          date_of_joining: dto.date_of_joining,
+          highest_education: dto.highest_education,
+          is_refused_or_failed_drug_test: dto.is_refused_or_failed_drug_test,
+        };
+      default:
+        throw new BadRequestException('Unsupported employee role');
+    }
   }
 
   async terminateEmployee(id: number) {
