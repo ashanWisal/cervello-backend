@@ -15,6 +15,7 @@ import {
 import { Type, Transform } from 'class-transformer';
 import { CreateJobApplicantDto } from '@app/modules/job/dtos/create-job-applicant.dto';
 import { CreateApplicantDto } from '@app/modules/job/dtos/create-applicant.dto';
+import { LicenseTypeEnum } from '@app/shared/enums/license-type.enum';
 export class CreateDriverDto {
   @Type(() => CreateUserDto)
   @ApiProperty({
@@ -740,4 +741,8 @@ export class CreateDriverDto {
   @IsOptional()
   @IsString()
   cdl_experience?: string;
+
+  @IsOptional()
+  @IsEnum(LicenseTypeEnum)
+  license_type?: LicenseTypeEnum;
 }
