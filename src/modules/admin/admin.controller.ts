@@ -9,7 +9,6 @@ import {
   Delete,
   Get,
   Param,
-  Patch,
   Post,
   Put,
   Query,
@@ -21,7 +20,6 @@ import { DashboardQueryDto, OrdersQueryDto } from './dto';
 import { CreateAdminDto } from './dtos/create-admin.dto';
 import { UpdateAdminDto } from './dtos/update-admin.dto';
 import { Admin } from './entities/admin.entity';
-import { CreateEmployeeDto } from '../employee/dto/create-employee.dto';
 
 @ApiTags('admins')
 @Controller('admins')
@@ -55,20 +53,10 @@ export class AdminController {
     return await this.adminService.createAdmin(dto, user);
   }
 
-  @Get('get-employees')
-  async getEmployees(@GetUser() user: User, @Query() query: any) {
-    return await this.adminService.getEmployees(user, query);
-  }
-
-  @Patch('terminate-employee/:id')
-  async terminateEmployee(@Param('id') id: string) {
-    return await this.adminService.terminateEmployee(+id);
-  }
-
-  @Patch('reactivate-employee/:id')
-  async reactivateEmployee(@Param('id') id: string) {
-    return await this.adminService.reactivateEmployee(+id);
-  }
+  // @Get('get-employees')
+  // async getEmployees(@GetUser() user: User, @Query() query: any) {
+  //   return await this.adminService.getEmployees(user, query);
+  // }
 
   @Get(':id')
   async findOne(@Param('id') id: number): Promise<Admin> {
@@ -81,15 +69,6 @@ export class AdminController {
     @Body() dto: UpdateAdminDto,
   ): Promise<Admin> {
     return await this.adminService.update(id, dto);
-  }
-
-  @Put('update-employee/:id')
-  async updateEmployee(
-    @Param('id') id: string,
-    @Body() dto: CreateEmployeeDto,
-  ) {
-    const completeUpdate = await this.adminService.updateEmployees(+id, dto);
-    return completeUpdate;
   }
 
   @Delete(':id')

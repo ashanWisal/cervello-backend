@@ -1,9 +1,20 @@
-import { Controller, Get, Post, Body, Param } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Param,
+  Query,
+  Put,
+  Patch,
+} from '@nestjs/common';
 import { EmployeeService } from './employee.service';
 import { CreateEmployeeDto } from './dto/create-employee.dto';
 import { User } from '../user/entities/user.entity';
 import { GetUser } from '@app/shared/decorators/get-user.decorator';
 import { AdminAndManagerWithHr } from '@app/shared/decorators/user-access.decorators';
+import { UpdateEmployeeDto } from './dto/update-employee.dto';
+import { FindEmployeesFilterDto } from './dto/find-employee-filter.dto';
 
 @Controller('employee')
 export class EmployeeController {
@@ -18,13 +29,26 @@ export class EmployeeController {
     return this.employeeService.create(id, createEmployeeDto);
   }
 
-  @Get()
-  findAll() {
-    return this.employeeService.findAll();
+  @Put('user/:id')
+  @AdminAndManagerWithHr()
+  async updateEmployee(
+    @Param('id') id: string,
+    @Body() dto: UpdateEmployeeDto,
+  ) {
+    return await this.employeeService.updateEmployee(+id, dto, dto.role);
   }
 
-  @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.employeeService.findOne(+id);
+  @Get('user/get-employees')
+  async getEmployees(
+    @GetUser() user: User,
+    @Query() query: FindEmployeesFilterDto,
+  ) {
+    return await this.employeeService.findAll(user, query);
+  }
+
+  @Patch('user/:userId/terminate')
+  @AdminAndManagerWithHr()
+  async terminateEmployee(@Param('userId') userId: string) {
+    return await this.employeeService.terminateEmployee(+userId);
   }
 }

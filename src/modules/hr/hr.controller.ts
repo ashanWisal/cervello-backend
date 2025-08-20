@@ -9,7 +9,6 @@ import {
   Post,
   Put,
   Query,
-  Patch,
 } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { User } from '../user/entities/user.entity';
@@ -17,26 +16,16 @@ import { CreateHrDto } from './dtos/create-hr.dto';
 import { UpdateHrDto } from './dtos/updare-hr.dto';
 import { HrEntity } from './entities/hr.entity';
 import { HrService } from './hr.service';
-import { CreateEmployeeDto } from '../employee/dto/create-employee.dto';
 
 ApiTags('hrs');
 @Controller('hrs')
 export class HrController {
   constructor(private readonly hrService: HrService) {}
 
-  @Get('get-employees')
-  async getEmployees(@GetUser() user: User, @Query() query: any) {
-    return await this.hrService.getEmployees(user, query);
-  }
-
-  @Put('update-employee/:id')
-  async updateEmployee(
-    @Param('id') id: string,
-    @Body() dto: CreateEmployeeDto,
-  ) {
-    const completeUpdate = await this.hrService.updateEmployee(+id, dto);
-    return completeUpdate;
-  }
+  // @Get('get-employees')
+  // async getEmployees(@GetUser() user: User, @Query() query: any) {
+  //   return await this.hrService.getEmployees(user, query);
+  // }
 
   @Post()
   @AdminOnly()
@@ -63,11 +52,6 @@ export class HrController {
     @Body() updateHrDto: UpdateHrDto,
   ): Promise<HrEntity> {
     return this.hrService.update(+id, updateHrDto);
-  }
-
-  @Patch('terminate-employee/:id')
-  async terminateEmployee(@Param('id') id: string) {
-    return this.hrService.deactivateEmployee(+id);
   }
 
   @Delete(':id')
