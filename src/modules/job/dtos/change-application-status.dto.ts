@@ -7,6 +7,9 @@ export class ChangeApplicationStatusDto {
   job_id: number;
 
   @IsNotEmpty()
+  applicant_id: number;
+
+  @IsNotEmpty()
   @IsEnum(ApplicationStatusEnum)
   application_status: ApplicationStatusEnum;
 
