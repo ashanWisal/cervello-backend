@@ -10,7 +10,6 @@ import {
 } from '@nestjs/common';
 import { EmployeeService } from './employee.service';
 import { CreateEmployeeDto } from './dto/create-employee.dto';
-import { ToggleEmployeeStatusDto } from './dto/toggle-employee-status.dto';
 import { User } from '../user/entities/user.entity';
 import { GetUser } from '@app/shared/decorators/get-user.decorator';
 import { AdminAndManagerWithHr } from '@app/shared/decorators/user-access.decorators';
@@ -43,22 +42,9 @@ export class EmployeeController {
     return await this.employeeService.findAll(user, query);
   }
 
-  @Patch('toggle-status/:id')
+  @Patch('terminate/:id')
   @AdminAndManagerWithHr()
-  async toggleEmployeeStatus(
-    @Param('id') id: string,
-    @Body() toggleStatusDto: ToggleEmployeeStatusDto,
-    @GetUser() user: User,
-  ) {
-    return await this.employeeService.employeeActivation(
-      +id,
-      toggleStatusDto.action,
-      user,
-    );
-  }
-
-  @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.employeeService.findOne(+id);
+  async terminateEmployee(@Param('id') id: string) {
+    return await this.employeeService.terminateEmployee(+id);
   }
 }

@@ -9,7 +9,6 @@ import {
 import { CreateEmployeeDto } from './dto/create-employee.dto';
 import { CreateHrDto } from '../hr/dtos/create-hr.dto';
 import { UserRoleEnum } from '../user/enums/user-roles.enum';
-// import { EmployeeStatusAction } from './dto/toggle-employee-status.dto';
 import { DispatcherService } from '../dispatcher/dispatcher.service';
 import { QuoteManagerService } from '../quote-manager/quote-manager.service';
 import { HrService } from '../hr/hr.service';
@@ -20,7 +19,6 @@ import { HrEntity } from '../hr/entities/hr.entity';
 import { Dispatcher } from '../dispatcher/entities/dispatcher.entity';
 import { QuoteManager } from '../quote-manager/entities/quote-manager.entity';
 import { InjectRepository } from '@nestjs/typeorm';
-import { EmployeeStatusAction } from '@app/shared/enums/employee-status.enum';
 
 @Injectable()
 export class EmployeeService {
@@ -193,15 +191,7 @@ export class EmployeeService {
     return await query.getMany();
   }
 
-  async updateEmployee(id: number, dto: any) {
-    console.log('Updating employee with ID:', id);
-
-    if (dto.user && dto.user.date_of_birth) {
-      const date = new Date(dto.user.date_of_birth);
-      dto.user.date_of_birth = date.toISOString().split('T')[0];
-      console.log('Formatted date_of_birth:', dto.user.date_of_birth);
-    }
-
+  async updateEmployee(id: number, dto: CreateEmployeeDto) {
     const services = [
       { service: this.dispatcherService, type: UserRoleEnum.DISPATCHER },
       { service: this.quoteManagerService, type: UserRoleEnum.QUOTE_MANAGER },
@@ -210,11 +200,8 @@ export class EmployeeService {
 
     for (const { service } of services) {
       try {
-        // Try to find the employee
         const employee = await service.findOne(id);
-        console.log(`Found employee in`, employee);
         if (employee) {
-          // If found, update the employee
           return await service.update(id, dto);
         }
       } catch (error) {
@@ -226,43 +213,23 @@ export class EmployeeService {
       }
     }
 
-    // If no employee was found in any service
     throw new NotFoundException(
       `Employee with ID ${id} not found in any role table`,
     );
   }
 
-  async employeeActivation(
-    id: number,
-    action: EmployeeStatusAction,
-    user: User,
-  ) {
-    // HR can only deactivate, not activate
-    if (
-      user.role.name === UserRoleEnum.HR &&
-      action === EmployeeStatusAction.ACTIVATE
-    ) {
-      throw new BadRequestException(
-        'HR users can only deactivate employees, not activate them',
-      );
-    }
-
+  async terminateEmployee(id: number) {
     try {
       const targetUser = await this.userService.findOne(id);
       if (!targetUser) {
         throw new NotFoundException(`User not found at ID: ${id}`);
       }
 
-      if (action === EmployeeStatusAction.ACTIVATE) {
-        const res = await this.userService.update(id, { is_active: true });
-        return { message: 'Employee activated successfully', data: res };
-      } else {
-        const res = await this.userService.deactivateUser(id);
-        return { message: 'Employee deactivated successfully', data: res };
-      }
+      const res = await this.userService.deactivateUser(id);
+      return { message: 'Employee terminated successfully', data: res };
     } catch (error) {
       throw new InternalServerErrorException(
-        `Failed to ${action} employee: ${error.message}`,
+        `Failed to terminate employee: ${error.message}`,
       );
     }
   }
