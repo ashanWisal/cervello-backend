@@ -69,6 +69,7 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
 
   @SubscribeMessage('ping')
   handlePing(@MessageBody() data: any): string {
+    console.log('Ping received:', data);
     return 'pong';
   }
 
