@@ -16,9 +16,10 @@ export class DriverMapperHelper {
       highest_level_of_education: driverData.highest_level_of_education,
       type_of_max_motor_vehicle_record:
         driverData.type_of_max_motor_vehicle_record,
-      no_of_years_max_motor_vehicle_record: parseInt(
-        driverData.no_of_years_max_motor_vehicle_record,
-      ),
+      no_of_years_max_motor_vehicle_record:
+        driverData.no_of_years_max_motor_vehicle_record
+          ? parseInt(driverData.no_of_years_max_motor_vehicle_record, 10)
+          : null,
 
       // Boolean fields with defaults
       is_released_or_failed_drug_test:
