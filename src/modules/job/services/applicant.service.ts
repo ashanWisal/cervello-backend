@@ -56,7 +56,7 @@ export class ApplicantService {
 
   async findOne(id: number): Promise<Applicant> {
     const applicant = await this.queryBuilder()
-      .where('id = :id', { id })
+      .where(`${TableAlias.APPLICANT}.id = :id`, { id })
       .leftJoinAndSelect(`${TableAlias.APPLICANT}.user`, 'user')
       .getOne();
 

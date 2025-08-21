@@ -65,7 +65,9 @@ export class JobService {
   }
 
   async findOne(id: number): Promise<Job> {
-    const job = await this.queryBuilder().where('id = :id', { id }).getOne();
+    const job = await this.queryBuilder()
+      .where(`${TableAlias.JOB}.id = :id`, { id })
+      .getOne();
     if (!job) {
       throw new InternalServerErrorException('Job not found');
     }

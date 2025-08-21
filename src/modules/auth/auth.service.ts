@@ -142,11 +142,11 @@ export class AuthService {
       }
 
       const newUser = await this.userService.register(createUserDto);
-      const otpCode = await this.otpService.generateOtp(
-        newUser,
-        OtpTypeEnum.EMAIL_VERIFICATION,
-      );
-      await this.emailSender.sendMail(newUser.email, otpCode.otp_code);
+      // const otpCode = await this.otpService.generateOtp(
+      //   newUser,
+      //   OtpTypeEnum.EMAIL_VERIFICATION,
+      // );
+      // await this.emailSender.sendMail(newUser.email, otpCode.otp_code);
 
       const { password: _, ...result } = newUser;
       console.log(_);
