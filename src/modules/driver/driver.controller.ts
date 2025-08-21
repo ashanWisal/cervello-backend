@@ -40,7 +40,12 @@ export class DriverController {
     @Body() body: CreateDriverDto,
     @UploadedFiles() files: Express.Multer.File[],
   ) {
-    return this.driverServie.createDriver(body, files);
+    try {
+      const result = await this.driverServie.createDriver(body, files);
+      return result;
+    } catch (error) {
+      throw error;
+    }
   }
 
   // When driver is being created from the portal inside
