@@ -35,7 +35,7 @@ export class EmployeeController {
     @Param('id') id: string,
     @Body() dto: UpdateEmployeeDto,
   ) {
-    return await this.employeeService.updateEmployee(+id, dto, dto.role);
+    return await this.employeeService.updateEmployee(+id, dto);
   }
 
   @Get('user/get-employees')
