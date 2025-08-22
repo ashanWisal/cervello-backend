@@ -17,6 +17,8 @@ import { ChatRoom } from './entities/chat-room.entity';
 import { ChatMessageTypeEnum } from './enums/chat.message.enum';
 import { Quotation } from './entities/quotation.entity';
 import { QuoteManagerService } from '../quote-manager/quote-manager.service';
+import { QuotationStatus } from './enums/quotation.status.enum';
+import { NegotiationStateEnum } from '../shipment/enums/negotiation-state.enum';
 
 @Injectable()
 export class ChatService {
@@ -163,6 +165,21 @@ export class ChatService {
     document_url?: string;
   }): Promise<any> {
     try {
+      // If this is a quotation message, validate first
+      if (dto.type === ChatMessageTypeEnum.QUOTATION) {
+        const validation = await this.canSendQuotation(dto.roomId, dto.userId);
+        if (!validation.canSend) {
+          throw new Error(
+            validation.reason || 'Cannot send quotation at this time',
+          );
+        }
+        if (!dto.quotation_amount) {
+          throw new Error(
+            'Quotation amount is required for quotation messages',
+          );
+        }
+      }
+
       // Verify room and user access
       const chatRoom = await this.chatRoomRepo.findOne({
         where: { id: dto.roomId },
@@ -396,5 +413,106 @@ export class ChatService {
       joined_at: new Date(),
     });
     return await this.participantRepo.save(participant);
+  }
+
+  async canSendQuotation(
+    roomId: number,
+    userId: number,
+  ): Promise<{
+    canSend: boolean;
+    reason?: string;
+    latestQuotation?: Quotation;
+  }> {
+    try {
+      // Verify user has access to this room
+      const hasAccess = await this.isRoomParticipant(roomId, userId);
+      if (!hasAccess) {
+        return {
+          canSend: false,
+          reason: 'Access denied to this chat room',
+        };
+      }
+
+      // Get the chat room with shipment info
+      const chatRoom = await this.chatRoomRepo.findOne({
+        where: { id: roomId },
+        relations: ['shipment'],
+      });
+
+      if (!chatRoom) {
+        return {
+          canSend: false,
+          reason: 'Chat room not found',
+        };
+      }
+
+      // Check shipment negotiation state
+      if (chatRoom.shipment) {
+        // If shipment is already accepted or completed, no new quotations allowed
+        if (
+          chatRoom.shipment.negotiation_state === NegotiationStateEnum.ACCEPTED
+        ) {
+          return {
+            canSend: false,
+            reason: 'Shipment negotiation has already been completed',
+          };
+        }
+      }
+
+      // Get the latest quotation for this room
+      const latestQuotation = await this.quotationRepo
+        .createQueryBuilder('q')
+        .leftJoinAndSelect('q.created_by_user', 'creator')
+        .leftJoinAndSelect('q.accepted_by_user', 'acceptor')
+        .where('q.chat_room_id = :roomId', { roomId })
+        .orderBy('q.created_at', 'DESC')
+        .getOne();
+
+      if (!latestQuotation) {
+        // No previous quotations - can send
+        return { canSend: true };
+      }
+
+      // Check quotation status
+      switch (latestQuotation.status) {
+        case QuotationStatus.ACCEPTED:
+          return {
+            canSend: false,
+            reason: 'Previous quotation has been accepted',
+            latestQuotation,
+          };
+
+        case QuotationStatus.PENDING:
+          // Check if quotation has expired
+          if (
+            latestQuotation.expires_at &&
+            new Date() > latestQuotation.expires_at
+          ) {
+            // Expired - can send new quotation
+            return { canSend: true, latestQuotation };
+          }
+          return {
+            canSend: false,
+            reason:
+              'A quotation is still pending. Please wait for customer response or expiration.',
+            latestQuotation,
+          };
+
+        case QuotationStatus.REJECTED:
+        case QuotationStatus.EXPIRED:
+        case QuotationStatus.SUPERSEDED:
+          // Can send new quotation
+          return { canSend: true, latestQuotation };
+
+        default:
+          return { canSend: true, latestQuotation };
+      }
+    } catch (error) {
+      console.error('Error checking quotation send permission:', error);
+      return {
+        canSend: false,
+        reason: 'Internal server error while validating quotation permission',
+      };
+    }
   }
 }

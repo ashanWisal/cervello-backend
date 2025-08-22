@@ -1,5 +1,14 @@
 import { GetUser } from '@app/shared/decorators/get-user.decorator';
-import { Body, Controller, Get, Param, Post, Query, Req } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  ParseIntPipe,
+  Post,
+  Query,
+  Req,
+} from '@nestjs/common';
 import { User } from '../user/entities/user.entity';
 import { ChatService } from './chat.service';
 
@@ -18,17 +27,11 @@ export class ChatController {
     @GetUser() user: User,
     @Body() body: { other_user_id: number; shipment_id: number },
   ) {
-    try {
-      const result = await this.chatService.findOrCreateDirectRoom(
-        user.id,
-        body.other_user_id,
-        body.shipment_id,
-      );
-
-      return result;
-    } catch (error) {
-      throw error;
-    }
+    return await this.chatService.findOrCreateDirectRoom(
+      user.id,
+      body.other_user_id,
+      body.shipment_id,
+    );
   }
 
   @Get('room/shipment/:shipmentId')
@@ -41,7 +44,6 @@ export class ChatController {
   // Paginated messages API for infinite scroll
   @Get('/rooms/:roomId/messages')
   async getRoomMessages(
-    @Req() req,
     @Param('roomId') roomId: number,
     @Query('page') page = 1,
     @Query('limit') limit = 50,
@@ -52,6 +54,15 @@ export class ChatController {
   @Get('/rooms/:roomId/participants')
   async getRoomParticipants(@Param('roomId') roomId: number) {
     return this.chatService.getRoomParticipants(roomId);
+  }
+
+  @Get('rooms/:roomId/can-send-quotation')
+  async canSendQuotation(
+    @Param('roomId', ParseIntPipe) roomId: number,
+    @Req() request: any,
+  ) {
+    const userId = request.user.id;
+    return await this.chatService.canSendQuotation(roomId, userId);
   }
 
   // @Post(':roomId/message')

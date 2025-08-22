@@ -19,6 +19,7 @@ import { QuotationService } from './services/quotation.service';
   cors: {
     origin: [
       'https://develop.d11em5sfjmxcp5.amplifyapp.com',
+      // 'http://localhost:5173',
       // 'https://dev-cervello-backend.cloudupscale.com',
     ],
     // methods: ['GET', 'POST'],
@@ -69,8 +70,7 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
 
   @SubscribeMessage('ping')
   handlePing(@MessageBody() data: any): string {
-    console.log('Ping received:', data);
-    return 'pong';
+    return 'pong' + JSON.stringify(data);
   }
 
   @SubscribeMessage('join_room')
@@ -313,6 +313,30 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
       client.emit('quotation_response_error', {
         quotationId: data.quotationId,
         message: error.message,
+      });
+    }
+  }
+
+  @UseGuards(WsAuthGuard)
+  @SubscribeMessage('can_send_quotation')
+  async handleCanSendQuotation(
+    @ConnectedSocket() client: Socket,
+    @MessageBody() data: { roomId: number },
+  ) {
+    try {
+      const userId = client.data.user.id;
+      const result = await this.chatService.canSendQuotation(
+        data.roomId,
+        userId,
+      );
+
+      client.emit('quotation_send_permission', {
+        roomId: data.roomId,
+        ...result,
+      });
+    } catch (error) {
+      client.emit('error', {
+        message: 'Failed to check quotation send permission: ' + error.message,
       });
     }
   }
