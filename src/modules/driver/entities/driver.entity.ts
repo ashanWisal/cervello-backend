@@ -37,7 +37,7 @@ export class Driver {
   @Column({ type: 'int', nullable: false })
   created_by_id: number;
 
-  @ManyToOne(() => User, (user) => user.drivers, {
+  @ManyToOne(() => User, (user) => user.created_drivers, {
     nullable: true,
     onDelete: 'SET NULL',
   })

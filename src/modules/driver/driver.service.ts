@@ -345,204 +345,33 @@ export class DriverService {
         // Don't fail the entire driver creation if license creation fails
       }
     }
-    //   const finalDriver = await this.driverRepository
-    // .createQueryBuilder('driver')
-    // .leftJoinAndSelect('driver.user', 'user')
-    // .leftJoinAndSelect('user.documents', 'documents')
-    // .leftJoinAndSelect('user.licenses', 'licenses')
-    // .select([
-    //   'driver.id',
-    //   'driver.driver_type',
-    //   'driver.availability_status',
-    //   'driver.is_partner',
-    //   'driver.having_sayrate_business',
-    //   'driver.dot_number',
-    //   'driver.mc_number',
-    //   'driver.entity_type',
-    //   'driver.ddb_number',
-    //   'driver.mc_authority_number',
-    //   'driver.scae',
-    //   'driver.fedral_id',
-    //   'driver.surety_company',
-    //   'driver.police_number',
-    //   'driver.emergency_contact_number',
-    //   'driver.emergency_contact_relation',
-    //   'driver.highest_level_of_education',
-    //   'driver.type_of_max_motor_vehicle_record',
-    //   'driver.no_of_years_max_motor_vehicle_record',
-    //   'driver.is_released_or_failed_drug_test',
-    //   'driver.is_partner_with_cervello',
-    //   'driver.is_approved',
-    //   'driver.is_company_employee',
-    //   'driver.is_active',
-    //   'driver.is_able_to_Work_in_USA',
-    //   'driver.is_able_to_Work_abroad',
-    //   'driver.can_handle_endorsement_hazardous_material',
-    //   'driver.can_handle_endorsement_tank_vehicles',
-    //   'driver.can_handle_endorsement_passengers_vehicle',
-    //   'driver.can_handle_endorsement_school_bus',
-    //   'driver.can_handle_endorsement_double_type_trailers',
-    //   'driver.can_handle_endorsement_tank_and_hazardous',
-    //   'driver.can_handle_endorsement_mammal',
-    //   'driver.can_handle_endorsement_automatic',
-    //   'driver.created_at',
-    //   'driver.updated_at',
-    //   'driver.deleted_at',
-    // ])
-    // .addSelect([
-    //   'user.id as user_id',
-    //   'user.email',
-    //   'user.security_level',
-    //   'user.is_active',
-    //   'user.job_title',
-    //   'user.role_id',
-    //   'user.region_id',
-    //   'user.phone',
-    //   'user.full_name',
-    //   'user.date_of_birth',
-    //   'user.gender',
-    //   'user.ssn',
-    //   'user.city',
-    //   'user.createdAt',
-    //   'user.updatedAt',
-    //   'user.deleted_at',
-    //   'user.is_verified',
-    // ])
-    // .addSelect([
-    //   'documents.id as document_id',
-    //   'documents.user_id',
-    //   'documents.documentable_id',
-    //   'documents.documentable_type',
-    //   'documents.type',
-    //   'documents.name',
-    //   'documents.path',
-    //   'documents.description',
-    //   'documents.created_at',
-    //   'documents.updated_at',
-    // ])
-    // .addSelect([
-    //   'licenses.id as license_id',
-    //   'licenses.user_id',
-    //   'licenses.user_role',
-    //   'licenses.license_type',
-    //   'licenses.license_country',
-    //   'licenses.license_state',
-    //   'licenses.license_number',
-    //   'licenses.cdl_class_type',
-    //   'licenses.cdl_experience',
-    //   'licenses.license_expiry_date',
-    //   'licenses.license_front_image',
-    //   'licenses.license_back_image',
-    //   'licenses.created_at',
-    //   'licenses.updated_at',
-    // ])
-    // .where('driver.id = :driverId', { driverId: createdDriver.id })
-    // .andWhere(`user.deleted_at IS NULL`)
-    // .andWhere('user.is_verified = :isVerified', { isVerified: true })
-    // .andWhere('user.is_active = :isActive', { isActive: true })
-    // .getOne();
 
     // Return driver with user, documents, and licenses (excluding password)
     try {
-      console.log('Querying driver with ID:', createdDriver.id);
       const finalDriver = await this.driverRepository.findOne({
         where: { id: createdDriver.id },
         relations: ['user', 'user.documents', 'user.licenses'],
-        select: {
-          id: true,
-          driver_type: true,
-          availability_status: true,
-          is_partner: true,
-          having_sayrate_business: true,
-          dot_number: true,
-          mc_number: true,
-          entity_type: true,
-          ddb_number: true,
-          mc_authority_number: true,
-          scae: true,
-          fedral_id: true,
-          surety_company: true,
-          police_number: true,
-          emergency_contact_number: true,
-          emergency_contact_relation: true,
-          highest_level_of_education: true,
-          type_of_max_motor_vehicle_record: true,
-          no_of_years_max_motor_vehicle_record: true,
-          is_released_or_failed_drug_test: true,
-          is_partner_with_cervello: true,
-          is_approved: true,
-          is_company_employee: true,
-          is_active: true,
-          is_able_to_Work_in_USA: true,
-          is_able_to_Work_abroad: true,
-          can_handle_endorsement_hazardous_material: true,
-          can_handle_endorsement_tank_vehicles: true,
-          can_handle_endorsement_passengers_vehicle: true,
-          can_handle_endorsement_school_bus: true,
-          can_handle_endorsement_double_type_trailers: true,
-          can_handle_endorsement_tank_and_hazardous: true,
-          can_handle_endorsement_mammal: true,
-          can_handle_endorsement_automatic: true,
-          created_at: true,
-          updated_at: true,
-          deleted_at: true,
-          user: {
-            id: true,
-            email: true,
-            security_level: true,
-            is_active: true,
-            job_title: true,
-            role_id: true,
-            region_id: true,
-            phone: true,
-            full_name: true,
-            date_of_birth: true,
-            gender: true,
-            ssn: true,
-            city: true,
-            createdAt: true,
-            updatedAt: true,
-            deleted_at: true,
-            is_verified: true,
-            documents: {
-              id: true,
-              documentable_id: true,
-              documentable_type: true,
-              type: true,
-              name: true,
-              path: true,
-              description: true,
-              created_at: true,
-              updated_at: true,
-            },
-            licenses: {
-              id: true,
-              user_id: true,
-              user_role: true,
-              license_type: true,
-              license_country: true,
-              license_state: true,
-              license_number: true,
-              cdl_class_type: true,
-              cdl_experience: true,
-              license_expiry_date: true,
-              license_front_image: true,
-              license_back_image: true,
-              created_at: true,
-              updated_at: true,
-            },
-          },
-        },
       });
 
-      // Ensure the user is active and verified
-      if (
-        !finalDriver?.user?.is_verified ||
-        !finalDriver?.user?.is_active ||
-        finalDriver?.user?.deleted_at
-      ) {
+      // Ensure the driver was found
+      if (!finalDriver) {
         throw new InternalServerErrorException(
-          'Driver user is not properly configured',
+          'Driver not found after creation',
+        );
+      }
+
+      // Ensure the user exists
+      if (!finalDriver.user) {
+        throw new InternalServerErrorException(
+          'Driver user relationship not found',
+        );
+      }
+
+      // For newly created drivers, we only check if user is active and not deleted
+      // Verification can happen later in the process
+      if (!finalDriver.user.is_active || finalDriver.user.deleted_at) {
+        throw new InternalServerErrorException(
+          'Driver user is not active or has been deleted',
         );
       }
 
