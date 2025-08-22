@@ -107,120 +107,34 @@ export class EmployeeService {
     }
   }
 
-  // async updateEmployee(id: number, dto: CreateEmployeeDto) {
-  //   const services = [
-  //     { service: this.dispatcherService, type: UserRoleEnum.DISPATCHER },
-  //     { service: this.quoteManagerService, type: UserRoleEnum.QUOTE_MANAGER },
-  //     { service: this.hrService, type: UserRoleEnum.HR },
-  //   ];
+  async updateEmployee(id: number, dto: UpdateEmployeeDto) {
+    try {
+      const employee = await this.userService.findOne(id);
+      if (!employee) {
+        throw new NotFoundException(`Employee with ID ${id} not found`);
+      }
+      const employeeId = dto.employee_id;
 
-  //   for (const { service } of services) {
-  //     try {
-  //       const employee = await service.findOne(id);
-  //       if (employee) {
-  //         return await service.update(id, dto);
-  //       }
-  //     } catch (error) {
-  //       console.error(
-  //         `Error finding employee with ID ${id} in ${service.constructor.name}:`,
-  //         error,
-  //       );
-  //       continue;
-  //     }
-  //   }
-
-  //   throw new NotFoundException(
-  //     `Employee with ID ${id} not found in any role table`,
-  //   );
-  // }
-
-  async updateEmployee(
-    id: number,
-    dto: UpdateEmployeeDto,
-    targetRole?: UserRoleEnum,
-  ) {
-    const services = [
-      { service: this.dispatcherService, type: UserRoleEnum.DISPATCHER },
-      { service: this.quoteManagerService, type: UserRoleEnum.QUOTE_MANAGER },
-      { service: this.hrService, type: UserRoleEnum.HR },
-    ];
-
-    if (targetRole) {
-      const targetService = services.find((s) => s.type === targetRole);
-      if (!targetService) {
-        throw new NotFoundException(`Service for role ${targetRole} not found`);
+      if (!employeeId) {
+        throw new BadRequestException('Employee ID is required');
       }
 
-      try {
-        const employee = await targetService.service.findOne(id);
-        if (employee) {
-          const mappedDto = this.mapDtoForRole(dto, targetRole);
-          return await targetService.service.update(id, mappedDto);
-        }
-        throw new NotFoundException(
-          `Employee with ID ${id} not found in ${targetRole} table`,
-        );
-      } catch (error) {
-        console.error(
-          `Error updating ${targetRole} employee with ID ${id}:`,
-          error,
-        );
-        throw new NotFoundException(
-          `Employee with ID ${id} not found in ${targetRole} table`,
-        );
+      if (!dto.role) {
+        throw new BadRequestException('Role is required');
       }
-    }
-
-    // Original logic for backward compatibility (update first found)
-    for (const { service, type } of services) {
-      try {
-        const employee = await service.findOne(id);
-        if (employee) {
-          const mappedDto = this.mapDtoForRole(dto, type);
-          return await service.update(id, mappedDto);
-        }
-      } catch (error) {
-        console.error(
-          `Error finding employee with ID ${id} in ${type}:`,
-          error,
-        );
-        continue;
+      switch (dto.role) {
+        case UserRoleEnum.DISPATCHER:
+          return await this.dispatcherService.update(employeeId, dto);
+        case UserRoleEnum.QUOTE_MANAGER:
+          return await this.quoteManagerService.update(employeeId, dto);
+        case UserRoleEnum.HR:
+          return await this.hrService.update(employeeId, dto);
       }
-    }
-
-    throw new NotFoundException(
-      `Employee with ID ${id} not found in any role table`,
-    );
-  }
-
-  private mapDtoForRole(dto: UpdateEmployeeDto, role: UserRoleEnum) {
-    switch (role) {
-      case UserRoleEnum.DISPATCHER:
-        return {
-          user: dto.user,
-          date_of_joining: dto.date_of_joining,
-          highest_education: dto.highest_education,
-          created_by: dto.created_by,
-        };
-      case UserRoleEnum.QUOTE_MANAGER:
-        return {
-          user: dto.user,
-          date_of_joining: dto.date_of_joining,
-          highest_education: dto.highest_education,
-          created_by: dto.created_by,
-          is_refused_or_failed_drug_test: dto.is_refused_or_failed_drug_test,
-        };
-      case UserRoleEnum.HR:
-        return {
-          user: dto.user,
-          user_id: dto.user_id,
-          created_by: dto.created_by,
-          date_of_joining: dto.date_of_joining,
-          highest_education: dto.highest_education,
-          is_refused_or_failed_drug_test: dto.is_refused_or_failed_drug_test,
-        };
-      default:
-        throw new BadRequestException('Unsupported employee role');
+    } catch (error) {
+      if (error instanceof NotFoundException) {
+        throw error;
+      }
+      throw new NotFoundException(`Employee with ID ${id} not found`);
     }
   }
 
