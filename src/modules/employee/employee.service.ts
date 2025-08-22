@@ -113,7 +113,23 @@ export class EmployeeService {
       if (!employee) {
         throw new NotFoundException(`Employee with ID ${id} not found`);
       }
-      return await this.userService.update(id, dto.user);
+      const employeeId = dto.employee_id;
+
+      if (!employeeId) {
+        throw new BadRequestException('Employee ID is required');
+      }
+
+      if (!dto.role) {
+        throw new BadRequestException('Role is required');
+      }
+      switch (dto.role) {
+        case UserRoleEnum.DISPATCHER:
+          return await this.dispatcherService.update(employeeId, dto);
+        case UserRoleEnum.QUOTE_MANAGER:
+          return await this.quoteManagerService.update(employeeId, dto);
+        case UserRoleEnum.HR:
+          return await this.hrService.update(employeeId, dto);
+      }
     } catch (error) {
       if (error instanceof NotFoundException) {
         throw error;
