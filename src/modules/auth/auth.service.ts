@@ -143,6 +143,8 @@ export class AuthService {
 
       const newUser = await this.userService.register(createUserDto);
 
+      // Check if the user role requires email verification
+      // Skip verification for driver-related roles (LEASE_OWN, OWNER_OPERATOR, W2)
       const skipVerificationRoles = [
         UserRoleEnum.LEASE_OWN,
         UserRoleEnum.OWNER_OPERATOR,
