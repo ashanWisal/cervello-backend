@@ -341,7 +341,7 @@ export class DriverService {
           createdUser,
         );
       } catch (error) {
-        console.error('❌ Failed to create license:', error);
+        console.error('Failed to create license:', error);
         // Don't fail the entire driver creation if license creation fails
       }
     }
@@ -444,7 +444,7 @@ export class DriverService {
 
     // Return driver with user, documents, and licenses (excluding password)
     try {
-      console.log('📋 Querying driver with ID:', createdDriver.id);
+      console.log('Querying driver with ID:', createdDriver.id);
       const finalDriver = await this.driverRepository.findOne({
         where: { id: createdDriver.id },
         relations: ['user', 'user.documents', 'user.licenses'],
@@ -535,8 +535,6 @@ export class DriverService {
         },
       });
 
-      console.log('✅ Final driver retrieved successfully');
-
       // Ensure the user is active and verified
       if (
         !finalDriver?.user?.is_verified ||
@@ -550,18 +548,13 @@ export class DriverService {
 
       // Transform document paths to full S3 URLs
       if (finalDriver?.user?.documents) {
-        console.log('🔄 Transforming document paths...');
         await this.documentService.transformDocumentPaths(
           finalDriver.user.documents,
         );
-        console.log('✅ Document paths transformed');
       }
 
-      console.log('🎉 CREATE DRIVER - Process completed successfully!');
       return finalDriver;
     } catch (error) {
-      console.error('❌ Error in final driver query:', error.message);
-      console.error('Full error:', error);
       throw new InternalServerErrorException(
         'Failed to retrieve final driver data',
         error.message,
