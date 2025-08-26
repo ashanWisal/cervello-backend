@@ -3,5 +3,4 @@ export enum ApplicationStatusEnum {
   SCHEDULED = 'scheduled',
   HIRED = 'hired',
   REJECTED = 'rejected',
-  ALL = 'all',
 }
