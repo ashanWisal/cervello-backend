@@ -45,7 +45,7 @@ export class ApplicantService {
       query.andWhere('job_applicant.job_id = :job_id', { job_id });
     }
 
-    if (!!application_status && application_status !== 'all') {
+    if (!!application_status) {
       query.andWhere('job_applicant.application_status = :application_status', {
         application_status,
       });
