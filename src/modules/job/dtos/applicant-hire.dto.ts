@@ -1,5 +1,6 @@
 // dto/update-application-status.dto.ts
-import { IsNotEmpty, IsOptional } from 'class-validator';
+import { IsEnum, IsNotEmpty, IsOptional } from 'class-validator';
+import { ApplicationStatusEnum } from '../enums/application-status.enum';
 
 export class ApplicantHireDto {
   @IsNotEmpty()
@@ -8,4 +9,8 @@ export class ApplicantHireDto {
   @IsOptional()
   @IsNotEmpty()
   applicant_id: number;
+
+  @IsOptional()
+  @IsEnum(ApplicationStatusEnum)
+  application_status: ApplicationStatusEnum;
 }

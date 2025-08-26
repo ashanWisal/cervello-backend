@@ -85,9 +85,10 @@ export class JobApplicantService {
       false,
     );
 
-    if (application_status === ApplicationStatusEnum.ACCEPTED) {
+    if (application_status === ApplicationStatusEnum.SCHEDULED) {
       jobApplication.application_status = application_status;
       jobApplication.scheduled_at = scheduled_at;
+      // Mail the applicant for the interview
     } else {
       jobApplication.application_status = application_status;
     }
@@ -95,28 +96,54 @@ export class JobApplicantService {
     return await this.jobApplicantRepository.save(jobApplication);
   }
 
-  async hireApplicant(applicant_id: number, dto: ApplicantHireDto) {
-    const { job_id: jobId } = dto;
+  async hireOrRejectApplicant(applicant_id: number, dto: ApplicantHireDto) {
+    const { job_id: jobId, application_status } = dto;
 
     // Ensure application exists
-    await this.findByJobIdAndApplicantId(jobId, applicant_id, false);
+    const jobApplication = await this.findByJobIdAndApplicantId(
+      jobId,
+      applicant_id,
+      false,
+    );
 
+    // If rejection, just update status and return
+    if (application_status === ApplicationStatusEnum.REJECTED) {
+      jobApplication.application_status = ApplicationStatusEnum.REJECTED;
+      return await this.jobApplicantRepository.save(jobApplication);
+    }
+
+    // For hiring, we need to update multiple entities
     const applicant = await this.applicantService.findOne(applicant_id);
     if (!applicant) {
       throw new NotFoundException('Applicant not found');
     }
 
-    if (applicant.user) {
-      await this.userService.update(applicant.user.id, {
-        is_verified: true,
-      });
+    if (!applicant.user) {
+      throw new NotFoundException('User not found for this applicant');
     }
-    if (applicant.user?.driver) {
-      await this.driverService.updateDriver(applicant.user.driver.id, {
+    // Update user verification status
+    await this.userService.update(applicant.user.id, {
+      is_verified: true,
+    });
+
+    // Find driver by user_id and update driver status
+    const driver = await this.driverService.findDriverByUserId(
+      applicant.user.id,
+    );
+    if (driver) {
+      console.log('FOR Driver : ', driver);
+
+      await this.driverService.updateDriver(driver.id, {
         is_active: true,
         is_approved: true,
       });
+    } else {
+      throw new NotFoundException('Driver not found for this applicant');
     }
+
+    // Update job application status to hired
+    jobApplication.application_status = ApplicationStatusEnum.HIRED;
+    await this.jobApplicantRepository.save(jobApplication);
 
     return applicant;
   }

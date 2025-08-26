@@ -79,6 +79,7 @@ export class JobController {
     return await this.jobService.updateJobStatus(id, dto);
   }
 
+  // This will be utilized for Scheduling interviews
   @HROnly()
   @Patch('application/:id/update-status')
   async changeApplicationStatus(
@@ -89,7 +90,10 @@ export class JobController {
   }
 
   @Patch('applicants/:id/hire')
-  async hireApplicant(@Param('id') id: number, dto: ApplicantHireDto) {
-    return await this.jobService.jobApplicantService.hireApplicant(id, dto);
+  async hireApplicant(@Param('id') id: number, @Body() dto: ApplicantHireDto) {
+    return await this.jobService.jobApplicantService.hireOrRejectApplicant(
+      id,
+      dto,
+    );
   }
 }
