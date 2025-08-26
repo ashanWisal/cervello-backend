@@ -143,6 +143,11 @@ export class ShipmentOrderService {
         'driver',
         'shipment_order.driver_id IS NOT NULL',
       )
+      .leftJoinAndSelect(
+        'shipment_order.truck',
+        'truck',
+        'shipment_order.truck_id IS NOT NULL',
+      )
       .leftJoinAndSelect('driver.user', 'driverUser')
       .leftJoinAndSelect('assignee.user', 'assigneeUser')
       .leftJoinAndSelect('shipment.customer', 'customer')
