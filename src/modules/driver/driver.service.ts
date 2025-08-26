@@ -32,6 +32,9 @@ import { DriverMapperHelper } from '@app/shared/helpers/driver-mapper.helper';
 import { ApplicationStatusEnum } from '../job/enums/application-status.enum';
 import { LicenseService } from '../user/services/license.service';
 import { AssignDriverTruckDto } from './dtos/assign-driver-truck.dto';
+import { OwnerOperatorStatsDto } from './dtos/owner-operator-stats.dto';
+import { AssigneeStatusEnum } from '../shipment/enums/assginee-status.enum';
+import { DeliveryStatusEnum } from '@app/shared/enums/delivery-status.enum';
 
 @Injectable()
 export class DriverService {
@@ -403,5 +406,48 @@ export class DriverService {
   async updateDriver(id: number, data: Partial<Driver>): Promise<Driver> {
     await this.driverRepository.update(id, data);
     return this.findOne(id);
+  }
+
+  async getOwnerOperatorStats(user: User): Promise<OwnerOperatorStatsDto> {
+    if (!user) {
+      throw new BadRequestException('User data is required to fetch stats');
+    }
+    const userWithDriver = await this.driverRepository
+      .createQueryBuilder(TableAlias.DRIVER)
+      .leftJoinAndSelect(`${TableAlias.DRIVER}.user`, 'user')
+      .where(`user.id = :userId`, { userId: user.id })
+      .getOne();
+
+    if (!userWithDriver) {
+      throw new BadRequestException('Driver profile not found for the user');
+    }
+    const assigneeId = userWithDriver.id;
+    const allShipments = await this.orderService.findOrderForPartners({
+      assignee_id: assigneeId,
+    });
+    const total_shipments = allShipments.length;
+    const pending_shipments = allShipments.filter(
+      (s) => s.assignee_status === AssigneeStatusEnum.PENDING,
+    ).length;
+    const approved_shipments = allShipments.filter(
+      (s) => s.assignee_status === AssigneeStatusEnum.ACCEPTED,
+    ).length;
+    const rejected_shipments = allShipments.filter(
+      (s) => s.assignee_status === AssigneeStatusEnum.REJECTED,
+    ).length;
+    const completed_shipments = allShipments.filter(
+      (s) =>
+        s.delivery_status === DeliveryStatusEnum.IN_PROGRESS ||
+        s.delivery_status === DeliveryStatusEnum.IN_TRANSIT ||
+        s.delivery_status === DeliveryStatusEnum.DELIVERED ||
+        s.delivery_status === DeliveryStatusEnum.COMPLETED,
+    ).length;
+    return {
+      total_shipments,
+      pending_shipments,
+      approved_shipments,
+      rejected_shipments,
+      completed_shipments,
+    };
   }
 }
