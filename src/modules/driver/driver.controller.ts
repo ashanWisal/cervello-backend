@@ -88,6 +88,12 @@ export class DriverController {
     return this.driverServie.findAllShipments(filterDto);
   }
 
+  @Get('stats')
+  @CervelloPartners()
+  async getOwnerOperatorStats(@GetUser() user: User) {
+    return this.driverServie.getOwnerOperatorStats(user);
+  }
+
   @Get('single-order-details/:id')
   async singleOrderDetails(@Param('id') id: string) {
     return this.driverServie.singleOrderDetails(id);
