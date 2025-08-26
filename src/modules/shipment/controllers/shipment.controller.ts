@@ -19,7 +19,12 @@ import { FindAllShipmentsDto } from '../dtos/find-all-shipments-dto';
 import { UpdateShipmentDto } from '../dtos/update-shipment.dto';
 import { Shipment } from '../entities/shipment.entity';
 import { ShipmentService } from '../services/shipment.service';
-import { CustomerOnly } from '@shared/decorators/user-access.decorators';
+import {
+  CustomerOnly,
+  DriverOnly,
+} from '@shared/decorators/user-access.decorators';
+import { ShipmentOrder } from '../entities/shipment-order.entity';
+import { ShipmentOrderFilterDto } from '../dtos/shipment-order-filter.dto';
 
 @Controller('shipments')
 export class ShipmentController {
@@ -47,6 +52,14 @@ export class ShipmentController {
       id,
       role: role as unknown as UserRoleEnum,
     });
+  }
+
+  @Get('shipments-orders')
+  @DriverOnly()
+  async getAll(
+    @Query() query: ShipmentOrderFilterDto,
+  ): Promise<ShipmentOrder[]> {
+    return await this.shipmentService.getAllShipments(query);
   }
 
   @Get(':id')

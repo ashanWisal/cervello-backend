@@ -30,6 +30,7 @@ import { ShipmentDocumentMetadataHelper } from '@app/shared/helpers/shipment-doc
 import { User } from '@app/modules/user/entities/user.entity';
 import { SHIPMENT_TYPE_IDS } from '@app/shared/constants/shipment.constants';
 import { DocumentableType } from '@app/modules/document/enums/documentable-type.enum';
+import { ShipmentOrderFilterDto } from '../dtos/shipment-order-filter.dto';
 
 @Injectable()
 export class ShipmentService {
@@ -441,5 +442,9 @@ export class ShipmentService {
         rejected: todayRejected || 0,
       },
     };
+  }
+
+  async getAllShipments(filterShipmentDto: ShipmentOrderFilterDto) {
+    return await this.shipmentOrderService.findAll(filterShipmentDto);
   }
 }
