@@ -1,5 +1,6 @@
 // dto/update-application-status.dto.ts
-import { IsDateString, IsEnum, IsNotEmpty } from 'class-validator';
+import { Type } from 'class-transformer';
+import { IsDate, IsEnum, IsNotEmpty } from 'class-validator';
 import { ApplicationStatusEnum } from '../enums/application-status.enum';
 
 export class ChangeApplicationStatusDto {
@@ -14,6 +15,7 @@ export class ChangeApplicationStatusDto {
   application_status: ApplicationStatusEnum;
 
   @IsNotEmpty()
-  @IsDateString()
+  @Type(() => Date)
+  @IsDate()
   scheduled_at: Date;
 }

@@ -156,13 +156,22 @@ export class DriverService {
   }
 
   async findOne(id: number): Promise<Driver | null> {
-    return this.driverRepository
+    return await this.driverRepository
       .createQueryBuilder(TableAlias.DRIVER)
       .leftJoinAndSelect(`${TableAlias.DRIVER}.user`, 'user')
       .where(`${TableAlias.DRIVER}.id = :id`, { id })
       .andWhere(`user.deleted_at IS NULL`)
       .andWhere('user.is_verified = :isVerified', { isVerified: true })
       .andWhere('user.is_active = :isActive', { isActive: true })
+      .getOne();
+  }
+
+  async findDriverByUserId(userId: number): Promise<Driver | null> {
+    return await this.driverRepository
+      .createQueryBuilder(TableAlias.DRIVER)
+      .leftJoinAndSelect(`${TableAlias.DRIVER}.user`, 'user')
+      .where(`${TableAlias.DRIVER}.user_id = :userId`, { userId })
+      .andWhere(`user.deleted_at IS NULL`)
       .getOne();
   }
 

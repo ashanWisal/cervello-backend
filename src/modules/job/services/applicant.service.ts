@@ -6,6 +6,7 @@ import { Repository, SelectQueryBuilder } from 'typeorm';
 import { CreateApplicantDto } from '../dtos/create-applicant.dto';
 import { FindAllApplicantDto } from '../dtos/find-all-applicant.dto';
 import { Applicant } from '../entities/applicant.entity';
+import { ApplicationStatusEnum } from '../enums/application-status.enum';
 
 export class ApplicantService {
   constructor(
@@ -28,19 +29,23 @@ export class ApplicantService {
       .leftJoinAndSelect(`${TableAlias.APPLICANT}.user`, 'user')
       .leftJoinAndSelect(`job_applicant.job`, 'job')
       .where(`${TableAlias.APPLICANT}.deleted_at IS NULL`)
+      .andWhere('job_applicant.application_status != :excludedStatus', {
+        excludedStatus: ApplicationStatusEnum.HIRED,
+      })
       .andWhere(`job_applicant.id IS NOT NULL`);
 
-    if (user.region_id !== null && user.region_id !== undefined) {
-      query.andWhere('user.region_id = :region_id', {
-        region_id: user.region_id,
-      });
-    }
+    //There will be only 1 HR and we need to show all applicants to him not specific to origin
+    // if (user.region_id !== null && user.region_id !== undefined) {
+    //   query.andWhere('user.region_id = :region_id', {
+    //     region_id: user.region_id,
+    //   });
+    // }
 
     if (!!job_id) {
       query.andWhere('job_applicant.job_id = :job_id', { job_id });
     }
 
-    if (!!application_status) {
+    if (!!application_status && application_status !== 'all') {
       query.andWhere('job_applicant.application_status = :application_status', {
         application_status,
       });
