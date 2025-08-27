@@ -11,6 +11,7 @@ import { JobApplicant } from '../entities/job-applicant.entity';
 import { ApplicationStatusEnum } from '../enums/application-status.enum';
 import { ApplicantService } from './applicant.service';
 import { JobService } from './job.service';
+import { JobApplicantStatisticsDto } from '../dtos/job-applicant-statistics.dto';
 
 export class JobApplicantService {
   constructor(
@@ -146,5 +147,23 @@ export class JobApplicantService {
     await this.jobApplicantRepository.save(jobApplication);
 
     return applicant;
+  }
+
+  async getAllJobsApplicantStatistics(): Promise<JobApplicantStatisticsDto[]> {
+    // Get all jobs with their applicant counts using a simple COUNT query
+    return await this.jobApplicantRepository
+      .createQueryBuilder('ja')
+      .select([
+        'job.id as job_id',
+        'job.title as job_title',
+        'job.job_type as job_type',
+        'job.job as job_category',
+        'job.experience as experience',
+        'job.salary as salary',
+        'COUNT(ja.id) as total_applicants',
+      ])
+      .leftJoin('ja.job', 'job')
+      .groupBy('job.id')
+      .getRawMany();
   }
 }
