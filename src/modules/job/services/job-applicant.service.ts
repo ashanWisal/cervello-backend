@@ -151,7 +151,7 @@ export class JobApplicantService {
 
   async getAllJobsApplicantStatistics(): Promise<JobApplicantStatisticsDto[]> {
     // Get all jobs with their applicant counts using a simple COUNT query
-    const jobStats = await this.jobApplicantRepository
+    return await this.jobApplicantRepository
       .createQueryBuilder('ja')
       .select([
         'job.id as job_id',
@@ -165,21 +165,5 @@ export class JobApplicantService {
       .leftJoin('ja.job', 'job')
       .groupBy('job.id')
       .getRawMany();
-
-    // Transform the raw results to match our DTO
-    return jobStats.map((stat) => ({
-      job_id: stat.job_id,
-      job_title: stat.job_title,
-      job_type: stat.job_type,
-      job_category: stat.job_category,
-      experience: stat.experience,
-      total_applicants: parseInt(stat.total_applicants),
-      applicants_by_job_type: {}, // We can add this later if needed
-      applicants_by_job_category: {
-        [stat.job_category]: parseInt(stat.total_applicants),
-      },
-      salary: stat.salary,
-      application_status_breakdown: {}, // We can add this later if needed
-    }));
   }
 }
