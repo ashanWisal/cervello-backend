@@ -53,6 +53,12 @@ export class JobController {
     return await this.jobService.applicantService.findAll(user, query);
   }
 
+  @HROnly()
+  @Get('all-applicant-statistics')
+  async getAllJobsApplicantStatistics() {
+    return await this.jobService.getAllJobsApplicantStatistics();
+  }
+
   @Get(':id')
   async findOne(@Param('id') id): Promise<Job> {
     return await this.jobService.findOne(id);

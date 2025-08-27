@@ -11,6 +11,7 @@ import { JobApplicant } from '../entities/job-applicant.entity';
 import { ApplicationStatusEnum } from '../enums/application-status.enum';
 import { ApplicantService } from './applicant.service';
 import { JobService } from './job.service';
+import { JobApplicantStatisticsDto } from '../dtos/job-applicant-statistics.dto';
 
 export class JobApplicantService {
   constructor(
@@ -146,5 +147,71 @@ export class JobApplicantService {
     await this.jobApplicantRepository.save(jobApplication);
 
     return applicant;
+  }
+
+  async getAllJobsApplicantStatistics(): Promise<JobApplicantStatisticsDto[]> {
+    // Get all applications with job details
+    const applications = await this.jobApplicantRepository
+      .createQueryBuilder('ja')
+      .leftJoinAndSelect('ja.job', 'job')
+      .leftJoinAndSelect('ja.applicant', 'applicant')
+      .leftJoinAndSelect('applicant.user', 'user')
+      .leftJoinAndSelect('user.driver', 'driver')
+      .getMany();
+
+    // Use Map for better performance and cleaner grouping
+    const jobGroups = new Map<number, JobApplicant[]>();
+
+    // Single pass to group applications
+    applications.forEach((app) => {
+      const jobId = app.job.id;
+      if (!jobGroups.has(jobId)) {
+        jobGroups.set(jobId, []);
+      }
+      jobGroups.get(jobId)!.push(app);
+    });
+
+    // Process each job group
+    return Array.from(jobGroups.entries()).map(([jobId, jobApplications]) => {
+      const job = jobApplications[0].job;
+
+      // Single pass to calculate all statistics
+      const stats = jobApplications.reduce(
+        (acc, app) => {
+          // Count by driver type
+          if (app.applicant?.user?.driver?.driver_type) {
+            const driverType = app.applicant.user.driver.driver_type;
+            acc.applicants_by_job_type[driverType] =
+              (acc.applicants_by_job_type[driverType] || 0) + 1;
+          }
+
+          // Count by application status
+          const status = app.application_status;
+          acc.application_status_breakdown[status] =
+            (acc.application_status_breakdown[status] || 0) + 1;
+
+          return acc;
+        },
+        {
+          applicants_by_job_type: {},
+          application_status_breakdown: {},
+        },
+      );
+
+      return {
+        job_id: jobId,
+        job_title: job.title,
+        job_type: job.job_type,
+        job_category: job.job,
+        experience: job.experience,
+        total_applicants: jobApplications.length,
+        applicants_by_job_type: stats.applicants_by_job_type,
+        applicants_by_job_category: {
+          [job.job]: jobApplications.length,
+        },
+        salary: job.salary,
+        application_status_breakdown: stats.application_status_breakdown,
+      };
+    });
   }
 }

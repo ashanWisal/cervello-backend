@@ -14,6 +14,7 @@ import { UpdateStatusDto } from '../dtos/update-status.dto';
 import { Job } from '../entities/job.entity';
 import { JobApplicantService } from './job-applicant.service';
 import { ApplicantService } from './applicant.service';
+import { JobApplicantStatisticsDto } from '../dtos/job-applicant-statistics.dto';
 
 @Injectable()
 export class JobService {
@@ -116,5 +117,9 @@ export class JobService {
         error.message,
       );
     }
+  }
+
+  async getAllJobsApplicantStatistics(): Promise<JobApplicantStatisticsDto[]> {
+    return await this.jobApplicantService.getAllJobsApplicantStatistics();
   }
 }
