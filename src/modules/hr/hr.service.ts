@@ -4,6 +4,8 @@ import {
   Injectable,
   InternalServerErrorException,
   NotFoundException,
+  Inject,
+  forwardRef,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, SelectQueryBuilder } from 'typeorm';
@@ -14,6 +16,14 @@ import { UserService } from '../user/user.service';
 import { CreateHrDto } from './dtos/create-hr.dto';
 import { UpdateHrDto } from './dtos/updare-hr.dto';
 import { HrEntity } from './entities/hr.entity';
+import { EmployeeService } from '../employee/employee.service';
+import { JobService } from '../job/services/job.service';
+import { DriverService } from '../driver/driver.service';
+import { DispatcherService } from '../dispatcher/dispatcher.service';
+import { QuoteManagerService } from '../quote-manager/quote-manager.service';
+import { FindFilteredJobDto } from '../job/dtos/find-filtered-jobs.dto';
+import { FindAllDriverFilterDto } from '../driver/dtos/find.driver.filter.dto';
+import { JobApplicantService } from '../job/services/job-applicant.service';
 
 @Injectable()
 export class HrService {
@@ -22,127 +32,65 @@ export class HrService {
     private readonly hrRepository: Repository<HrEntity>,
     private readonly authService: AuthService,
     private readonly userService: UserService,
+    @Inject(forwardRef(() => EmployeeService))
+    private readonly employeeService: EmployeeService,
+    private readonly jobService: JobService,
+    private readonly driverService: DriverService,
+    private readonly dispatcherService: DispatcherService,
+    private readonly quoteManagerService: QuoteManagerService,
+    private readonly jobapplicantService: JobApplicantService,
   ) {}
 
   private queryBuilder(): SelectQueryBuilder<HrEntity> {
     return this.hrRepository.createQueryBuilder(TableAlias.HR);
   }
 
-  // async getEmployees(user: User, query: any) {
-  //   try {
-  //     const transformedQuery = {
-  //       isActive:
-  //         query.isActive !== undefined
-  //           ? query.isActive === 'true' || query.isActive === true
-  //           : undefined,
-  //     };
+  async getstats(user: User) {
+    try {
+      const allDispatchers =
+        await this.dispatcherService.getFilteredDispatchers(
+          { region_id: user.region_id, role: user.role.name as UserRoleEnum },
+          undefined,
+        );
 
-  //     const isActive = transformedQuery.isActive;
+      const allQuoteManagers =
+        await this.quoteManagerService.getFilteredQuoteManagers(
+          { region_id: user.region_id, role: user.role.name as UserRoleEnum },
+          undefined,
+        );
 
-  //     const userRole = user.role.name as UserRoleEnum;
+      const allHrEmployees = await this.getFilteredHrEmployees(user, undefined);
 
-  //     // Build base conditions
-  //     const baseConditions = {
-  //       region_id: user?.region_id,
-  //       role: userRole,
-  //     };
+      const employeeCount =
+        allDispatchers.length + allQuoteManagers.length + allHrEmployees.length;
 
-  //     // Get employees with proper filtering at database level
-  //     const dispatchers = await this.getFilteredDispatchers(
-  //       baseConditions,
-  //       isActive,
-  //     );
-  //     const quoteManagers = await this.getFilteredQuoteManagers(
-  //       baseConditions,
-  //       isActive,
-  //     );
-  //     const hrEmployees = await this.getFilteredHrEmployees(user, isActive);
+      const allJobs = await this.jobService.findAll({
+        region_id: user.region_id,
+      } as FindFilteredJobDto);
+      const jobCount = allJobs.length;
 
-  //     return {
-  //       dispatchers,
-  //       quoteManagers,
-  //       hrEmployees,
-  //     };
-  //   } catch (error) {
-  //     throw new InternalServerErrorException(
-  //       'Failed to fetch employees',
-  //       error.message,
-  //     );
-  //   }
-  // }
+      const allDrivers = await this.driverService.findAll(
+        { region_id: user.region_id } as FindAllDriverFilterDto,
+        user,
+      );
+      const driverCount = allDrivers.length;
 
-  // private async getFilteredDispatchers(
-  //   baseConditions: { region_id: number; role: UserRoleEnum },
-  //   isActive: boolean | undefined,
-  // ) {
-  //   const query = this.dispatcherRepository
-  //     .createQueryBuilder('dispatchers')
-  //     .leftJoinAndSelect('dispatchers.user', 'user')
-  //     .where('dispatchers.deleted_at IS NULL');
+      const allApplicants = await this.jobapplicantService.findAll();
+      const applicantCount = allApplicants.length;
 
-  //   // Apply region and role filtering
-  //   if (baseConditions.region_id) {
-  //     query.andWhere('user.region_id = :regionId', {
-  //       regionId: baseConditions.region_id,
-  //     });
-  //   }
-
-  //   // Apply is_active filtering
-  //   if (isActive !== undefined) {
-  //     query.andWhere('user.is_active = :isActive', { isActive });
-  //   }
-
-  //   const result = await query.getMany();
-  //   return result;
-  // }
-
-  // private async getFilteredQuoteManagers(
-  //   baseConditions: { region_id: number; role: UserRoleEnum },
-  //   isActive: boolean | undefined,
-  // ) {
-  //   const query = this.quoteManagerRepository
-  //     .createQueryBuilder('quote_managers')
-  //     .leftJoinAndSelect('quote_managers.user', 'user')
-  //     .where('quote_managers.deleted_at IS NULL');
-
-  //   // Apply region and role filtering
-  //   if (baseConditions.region_id) {
-  //     query.andWhere('user.region_id = :regionId', {
-  //       regionId: baseConditions.region_id,
-  //     });
-  //   }
-
-  //   // Apply is_active filtering
-  //   if (isActive !== undefined) {
-  //     query.andWhere('user.is_active = :isActive', { isActive });
-  //   }
-
-  //   return await query.getMany();
-  // }
-
-  // private async getFilteredHrEmployees(
-  //   user: User,
-  //   isActive: boolean | undefined,
-  // ) {
-  //   const query = this.hrRepository
-  //     .createQueryBuilder('hrs')
-  //     .leftJoinAndSelect('hrs.user', 'user')
-  //     .where('hrs.deleted_at IS NULL');
-
-  //   // Apply region filtering for HR employees
-  //   if (user?.region_id) {
-  //     query.andWhere('user.region_id = :regionId', {
-  //       regionId: user.region_id,
-  //     });
-  //   }
-
-  //   // Apply is_active filtering
-  //   if (isActive !== undefined) {
-  //     query.andWhere('user.is_active = :isActive', { isActive });
-  //   }
-
-  //   return await query.getMany();
-  // }
+      return {
+        totalEmployees: employeeCount,
+        totalJobs: jobCount,
+        totalApplicants: applicantCount,
+        totalDrivers: driverCount,
+      };
+    } catch (error) {
+      throw new InternalServerErrorException(
+        'Failed to get employee counts',
+        error.message,
+      );
+    }
+  }
 
   async create(dto: CreateHrDto, user_id: number): Promise<HrEntity> {
     if (!dto.user) {
@@ -173,20 +121,6 @@ export class HrService {
     }
   }
 
-  // async findAll(user: User): Promise<HrEntity[]> {
-  //   const query = this.queryBuilder().where(
-  //     `${TableAlias.}.deleted_at IS NULL`,
-  //   );
-
-  //   if (user.role.name === UserRoleEnum.ADMIN) {
-  //     query.andWhere(`${TableAlias.ADMIN}.created_by = :userId`, {
-  //       userId: user.id,
-  //     });
-  //   }
-
-  //   return await query.getMany();
-  // }
-
   async findAll(user: User): Promise<HrEntity[]> {
     const query = this.queryBuilder()
       .leftJoinAndSelect(`${TableAlias.HR}.user`, 'user')
@@ -211,6 +145,7 @@ export class HrService {
 
     return await query.getOne();
   }
+
   async update(id: number, dto: UpdateHrDto): Promise<HrEntity> {
     let updatedValue;
     const hr = await this.queryBuilder()

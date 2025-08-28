@@ -17,15 +17,15 @@ import { UpdateHrDto } from './dtos/updare-hr.dto';
 import { HrEntity } from './entities/hr.entity';
 import { HrService } from './hr.service';
 
-ApiTags('hrs');
+@ApiTags('hrs')
 @Controller('hrs')
 export class HrController {
   constructor(private readonly hrService: HrService) {}
 
-  // @Get('get-employees')
-  // async getEmployees(@GetUser() user: User, @Query() query: any) {
-  //   return await this.hrService.getEmployees(user, query);
-  // }
+  @Get('stats')
+  async getStats(@GetUser() user: User) {
+    return await this.hrService.getstats(user);
+  }
 
   @Post()
   @AdminOnly()

@@ -13,6 +13,7 @@ import {
   UploadedFiles,
 } from '@nestjs/common';
 import { FilesInterceptor } from '@nestjs/platform-express';
+import { ApiTags } from '@nestjs/swagger';
 import { GetUser } from '@app/shared/decorators/get-user.decorator';
 import { CreateShipmentDto } from '../dtos/create-shipment.dto';
 import { FindAllShipmentsDto } from '../dtos/find-all-shipments-dto';
@@ -26,6 +27,7 @@ import {
 import { ShipmentOrder } from '../entities/shipment-order.entity';
 import { ShipmentOrderFilterDto } from '../dtos/shipment-order-filter.dto';
 
+@ApiTags('shipments')
 @Controller('shipments')
 export class ShipmentController {
   constructor(private readonly shipmentService: ShipmentService) {}

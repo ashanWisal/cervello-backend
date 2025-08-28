@@ -5,6 +5,8 @@ import { DispatcherModule } from '../dispatcher/dispatcher.module';
 import { QuoteManagerModule } from '../quote-manager/quote-manager.module';
 import { UserModule } from '../user/user.module';
 import { EmployeeModule } from '../employee/employee.module';
+import { JobModule } from '../job/job.module';
+import { DriverModule } from '../driver/driver.module';
 import { HrEntity } from './entities/hr.entity';
 import { HrController } from './hr.controller';
 import { HrService } from './hr.service';
@@ -19,6 +21,8 @@ import { QuoteManager } from '../quote-manager/entities/quote-manager.entity';
     AuthModule,
     UserModule,
     forwardRef(() => EmployeeModule),
+    JobModule,
+    DriverModule,
   ],
   controllers: [HrController],
   providers: [HrService],

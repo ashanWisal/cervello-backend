@@ -1,5 +1,4 @@
 export enum JobCategoryEnum {
-  PERMANENT = 'permanent',
-  CONTRACT = 'contract',
-  INTERNSHIP = 'internship',
+  FULL_TIME = 'full-time',
+  PART_TIME = 'part-time',
 }
