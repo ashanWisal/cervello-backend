@@ -9,4 +9,8 @@ export class FindFilteredJobDto {
   @IsOptional()
   @IsNumber()
   posted_by?: number;
+
+  @IsOptional()
+  @IsNumber()
+  region_id?: number;
 }

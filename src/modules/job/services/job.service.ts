@@ -45,10 +45,10 @@ export class JobService {
   }
 
   async findAll(dto: FindFilteredJobDto): Promise<Job[]> {
-    const { status, posted_by } = dto;
-    const query = this.queryBuilder().where(
-      `${TableAlias.JOB}.deleted_at IS NULL`,
-    );
+    const { status, posted_by, region_id } = dto;
+    const query = this.queryBuilder()
+      .leftJoinAndSelect(`${TableAlias.JOB}.user`, 'user')
+      .where(`${TableAlias.JOB}.deleted_at IS NULL`);
 
     if (!!status) {
       query.andWhere(`${TableAlias.JOB}.status = :status`, {
@@ -59,6 +59,12 @@ export class JobService {
     if (!!posted_by) {
       query.andWhere(`${TableAlias.JOB}.posted_by = :posted_by`, {
         posted_by,
+      });
+    }
+
+    if (!!region_id) {
+      query.andWhere('user.region_id = :region_id', {
+        region_id,
       });
     }
 

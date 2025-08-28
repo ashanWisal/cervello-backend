@@ -166,4 +166,11 @@ export class JobApplicantService {
       .groupBy('job.id')
       .getRawMany();
   }
+
+  async findAll(): Promise<JobApplicant[]> {
+    return await this.queryBuilder()
+      .leftJoinAndSelect(`${TableAlias.JOB_APPLICANTS}.job`, 'job')
+      .leftJoinAndSelect(`${TableAlias.JOB_APPLICANTS}.applicant`, 'applicant')
+      .getMany();
+  }
 }
