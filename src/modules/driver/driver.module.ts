@@ -21,7 +21,7 @@ import { LicenseService } from '../user/services/license.service';
     UserModule,
     AuthModule,
     forwardRef(() => JobModule),
-    ShipmentModule,
+    forwardRef(() => ShipmentModule),
     DocumentModule,
   ],
   providers: [

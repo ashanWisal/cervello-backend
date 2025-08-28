@@ -7,6 +7,8 @@ import { DriverTypeEnum } from '@app/modules/driver/Enums/driver-type.enum';
 import { User } from '@app/modules/user/entities/user.entity';
 import { DeliveryStatusEnum } from '@app/shared/enums/delivery-status.enum';
 import {
+  forwardRef,
+  Inject,
   Injectable,
   InternalServerErrorException,
   NotFoundException,
@@ -18,12 +20,15 @@ import { ShipmentOrderFilterDto } from '../dtos/shipment-order-filter.dto';
 import { UpdateShipmentOrderDto } from '../dtos/update-shipment-order.dto';
 import { ShipmentOrder } from '../entities/shipment-order.entity';
 import { AssigneeStatusEnum } from '../enums/assginee-status.enum';
+import { DriverService } from '@app/modules/driver/driver.service';
 
 @Injectable()
 export class ShipmentOrderService {
   constructor(
     @InjectRepository(ShipmentOrder)
     private readonly shipmentOrderRepository: Repository<ShipmentOrder>,
+    @Inject(forwardRef(() => DriverService))
+    private readonly driverService: DriverService,
   ) {}
 
   private queryBuilder(alias: string): SelectQueryBuilder<ShipmentOrder> {
@@ -447,5 +452,25 @@ export class ShipmentOrderService {
     // const totalPages = Math.ceil(total / limit);
 
     return await query.getMany();
+  }
+
+  async getStats(user: User): Promise<any> {
+    // First, get the driver information for this user using the driver service
+    const driver = await this.driverService.getDriverByUserId(user.id);
+
+    if (!driver) {
+      throw new NotFoundException('Driver not found for the user');
+    }
+
+    const baseQuery = this.queryBuilder(`${TableAlias.SHIPMENT_ORDER}`)
+      .leftJoin(`${TableAlias.SHIPMENT_ORDER}.driver`, 'driver')
+      .where(`${TableAlias.SHIPMENT_ORDER}.deleted_at IS NULL`)
+      .andWhere('driver.id = :driverId', { driverId: driver.id });
+
+    const totalCount = await baseQuery.getCount();
+    return {
+      driver_id: driver.id,
+      total_assigned_shipments: totalCount,
+    };
   }
 }

@@ -25,7 +25,6 @@ import {
   DriverOnly,
 } from '@shared/decorators/user-access.decorators';
 import { ShipmentOrder } from '../entities/shipment-order.entity';
-import { ShipmentOrderFilterDto } from '../dtos/shipment-order-filter.dto';
 
 @ApiTags('shipments')
 @Controller('shipments')
@@ -58,15 +57,14 @@ export class ShipmentController {
 
   @Get('shipments-orders')
   @DriverOnly()
-  async getAll(
-    @Query() query: ShipmentOrderFilterDto,
-  ): Promise<ShipmentOrder[]> {
-    return await this.shipmentService.getAllShipments(query);
+  async getAll(@GetUser() user: User): Promise<ShipmentOrder[]> {
+    return await this.shipmentService.getAllShipments(user);
   }
 
-  @Get(':id')
-  async findOne(@Param('id') id: string): Promise<Shipment> {
-    return await this.shipmentService.findOne(+id);
+  @Get('stats')
+  @DriverOnly()
+  async getStats(@GetUser() user: User): Promise<Shipment> {
+    return await this.shipmentService.getStats(user);
   }
 
   @Put(':id')
