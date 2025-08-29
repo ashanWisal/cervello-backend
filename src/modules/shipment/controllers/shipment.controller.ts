@@ -55,6 +55,11 @@ export class ShipmentController {
     });
   }
 
+  @Get(':id')
+  async findOne(@Param('id') id: string): Promise<Shipment> {
+    return await this.shipmentService.findOne(+id);
+  }
+
   @Get('shipments-orders')
   @DriverOnly()
   async getAll(@GetUser() user: User): Promise<ShipmentOrder[]> {
