@@ -77,10 +77,12 @@ export class DriverService {
       });
     }
     if (role === UserRoleEnum.DISPATCHER) {
-      query.andWhere(
-        `${TableAlias.DRIVER}.is_company_employee = :isCompanyEmployee`,
-        { isCompanyEmployee: true },
-      );
+      if (driver_type === DriverTypeEnum.W2) {
+        query.andWhere(
+          `${TableAlias.DRIVER}.is_company_employee = :isCompanyEmployee`,
+          { isCompanyEmployee: true },
+        );
+      }
     }
     return await query.getMany();
   }
