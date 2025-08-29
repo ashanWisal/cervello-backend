@@ -447,12 +447,17 @@ export class ShipmentService {
     };
   }
 
-  async getAllShipments(user: User): Promise<ShipmentOrder[]> {
+  async getAllShipmentsForDriverOnly(
+    user: User,
+    query: ShipmentOrderFilterDto,
+  ): Promise<ShipmentOrder[]> {
+    const { shipment_type_id } = query;
     const driver = await this.driverService.getDriverByUserId(user.id);
 
-    return await this.shipmentOrderService.findAll(
-      driver as ShipmentOrderFilterDto,
-    );
+    return await this.shipmentOrderService.findAll({
+      ...driver,
+      shipment_type_id,
+    } as ShipmentOrderFilterDto);
   }
 
   async getStats(user: User): Promise<Shipment> {
