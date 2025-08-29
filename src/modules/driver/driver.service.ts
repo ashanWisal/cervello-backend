@@ -46,6 +46,7 @@ export class DriverService {
     private readonly applicantService: ApplicantService,
     @Inject(forwardRef(() => JobApplicantService))
     private readonly jobApplicantService: JobApplicantService,
+    @Inject(forwardRef(() => ShipmentOrderService))
     private readonly orderService: ShipmentOrderService,
     private readonly documentService: DocumentService,
     private readonly licenseService: LicenseService,
@@ -175,6 +176,13 @@ export class DriverService {
       .leftJoinAndSelect(`${TableAlias.DRIVER}.user`, 'user')
       .where(`${TableAlias.DRIVER}.user_id = :userId`, { userId })
       .andWhere(`user.deleted_at IS NULL`)
+      .getOne();
+  }
+
+  async getDriverByUserId(userId: number): Promise<Driver | null> {
+    return await this.driverRepository
+      .createQueryBuilder(TableAlias.DRIVER)
+      .where(`${TableAlias.DRIVER}.user_id = :userId`, { userId })
       .getOne();
   }
 

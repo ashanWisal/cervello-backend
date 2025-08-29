@@ -55,15 +55,20 @@ export class ShipmentController {
       role: role as unknown as UserRoleEnum,
     });
   }
-
   @Get('shipments-orders')
   @DriverOnly()
   async getAll(
+    @GetUser() user: User,
     @Query() query: ShipmentOrderFilterDto,
   ): Promise<ShipmentOrder[]> {
-    return await this.shipmentService.getAllShipments(query);
+    return await this.shipmentService.getAllShipmentsForDriverOnly(user, query);
   }
 
+  @Get('stats')
+  @DriverOnly()
+  async getStats(@GetUser() user: User): Promise<Shipment> {
+    return await this.shipmentService.getStats(user);
+  }
   @Get(':id')
   async findOne(@Param('id') id: string): Promise<Shipment> {
     return await this.shipmentService.findOne(+id);

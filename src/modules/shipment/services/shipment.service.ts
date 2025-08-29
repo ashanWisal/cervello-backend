@@ -31,6 +31,8 @@ import { User } from '@app/modules/user/entities/user.entity';
 import { SHIPMENT_TYPE_IDS } from '@app/shared/constants/shipment.constants';
 import { DocumentableType } from '@app/modules/document/enums/documentable-type.enum';
 import { ShipmentOrderFilterDto } from '../dtos/shipment-order-filter.dto';
+import { ShipmentOrder } from '../entities/shipment-order.entity';
+import { DriverService } from '@app/modules/driver/driver.service';
 
 @Injectable()
 export class ShipmentService {
@@ -44,6 +46,7 @@ export class ShipmentService {
     @Inject(forwardRef(() => CustomerService))
     private readonly customerService: CustomerService,
     private readonly documentService: DocumentService,
+    private readonly driverService: DriverService,
   ) {}
 
   private queryBuilder(): SelectQueryBuilder<Shipment> {
@@ -444,7 +447,20 @@ export class ShipmentService {
     };
   }
 
-  async getAllShipments(filterShipmentDto: ShipmentOrderFilterDto) {
-    return await this.shipmentOrderService.findAll(filterShipmentDto);
+  async getAllShipmentsForDriverOnly(
+    user: User,
+    query: ShipmentOrderFilterDto,
+  ): Promise<ShipmentOrder[]> {
+    const { shipment_type_id } = query;
+    const driver = await this.driverService.getDriverByUserId(user.id);
+
+    return await this.shipmentOrderService.findAll({
+      ...driver,
+      shipment_type_id,
+    } as ShipmentOrderFilterDto);
+  }
+
+  async getStats(user: User): Promise<Shipment> {
+    return await this.shipmentOrderService.getStats(user);
   }
 }
