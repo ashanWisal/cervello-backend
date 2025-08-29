@@ -58,6 +58,7 @@ export class DriverService {
 
   async findDriversByOrigin(dto: FindAllDriverFilterDto): Promise<Driver[]> {
     const { region_id, role, driver_type } = dto;
+
     if (!role || !region_id) {
       throw new BadRequestException(
         'Logged in user does not have a region assigned',
@@ -75,7 +76,12 @@ export class DriverService {
         driver_type,
       });
     }
-
+    if (role === UserRoleEnum.DISPATCHER) {
+      query.andWhere(
+        `${TableAlias.DRIVER}.is_company_employee = :isCompanyEmployee`,
+        { isCompanyEmployee: true },
+      );
+    }
     return await query.getMany();
   }
 
