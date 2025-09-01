@@ -37,6 +37,6 @@ export class CreateAdminDto {
   is_active: boolean;
 
   @IsOptional()
-  @ApiProperty({ description: 'User is admin or not', example: true })
-  is_admin: boolean;
+  @ApiProperty({ description: 'User is super admin or not', example: true })
+  is_super_admin: boolean;
 }

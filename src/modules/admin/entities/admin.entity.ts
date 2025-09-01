@@ -20,7 +20,7 @@ export class Admin {
 
   @Column({ nullable: false, default: false })
   @IsOptional()
-  is_admin: boolean;
+  is_super_admin: boolean;
 
   @OneToOne(() => User, { cascade: false, eager: false })
   @JoinColumn({ name: 'user_id' })

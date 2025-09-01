@@ -76,14 +76,7 @@ export class DriverService {
         driver_type,
       });
     }
-    if (role === UserRoleEnum.DISPATCHER) {
-      if (driver_type === DriverTypeEnum.W2) {
-        query.andWhere(
-          `${TableAlias.DRIVER}.is_company_employee = :isCompanyEmployee`,
-          { isCompanyEmployee: true },
-        );
-      }
-    }
+
     return await query.getMany();
   }
 

@@ -29,7 +29,7 @@ export async function seedAdmin(dataSource: DataSource) {
       // User exists but no admin record, create admin record only
       const admin = adminRepository.create({
         user: existingUser,
-        is_admin: true,
+        is_super_admin: true,
         added_by: existingUser.id,
       });
       await adminRepository.save(admin);
@@ -62,7 +62,7 @@ export async function seedAdmin(dataSource: DataSource) {
   // Create admin record
   const admin = adminRepository.create({
     user: savedUser,
-    is_admin: true,
+    is_super_admin: true,
     added_by: savedUser.id,
   });
 
