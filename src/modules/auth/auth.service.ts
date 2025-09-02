@@ -64,8 +64,8 @@ export class AuthService {
 
       switch (user.role.name) {
         case UserRoleEnum.SUPER_ADMIN:
-          extraRelationKey = 'user.super_admin';
-          relationPropertyName = 'super_admin';
+          extraRelationKey = 'user.admin';
+          relationPropertyName = 'admin';
           break;
         case UserRoleEnum.ADMIN:
           extraRelationKey = 'user.admin';
