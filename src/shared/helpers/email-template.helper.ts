@@ -29,16 +29,12 @@ export class EmailTemplateHelper {
     const TEMPLATE_PATH = this.getTemplatePath();
 
     try {
-      this.logger.log(`📁 Looking in: ${TEMPLATE_PATH}`);
-
       // Check if template directory exists
       if (!existsSync(TEMPLATE_PATH)) {
         return this.getFallbackTemplate();
       }
 
       const templatePath = join(TEMPLATE_PATH, `${templateName}.template.html`);
-
-      this.logger.log(`🔍 Looking for: ${templateName}.template.html`);
 
       if (!existsSync(templatePath)) {
         this.logAvailableTemplates(TEMPLATE_PATH);

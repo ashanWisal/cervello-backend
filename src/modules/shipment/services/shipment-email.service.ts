@@ -133,10 +133,6 @@ export class ShipmentEmailService {
     shipmentOrderId: number,
   ): Promise<void> {
     try {
-      this.logger.log(
-        `🚀 Starting dispatcher assignment notification for shipment order ${shipmentOrderId}`,
-      );
-
       const shipmentOrder =
         await this.shipmentOrderService.findOne(shipmentOrderId);
       if (!shipmentOrder) {
@@ -178,9 +174,6 @@ export class ShipmentEmailService {
           // Get the customer record directly using CustomerService
           const customerRecord = await this.customerService.findOne(
             shipmentOrder.shipment.customer_id,
-          );
-          this.logger.log(
-            `   - Customer record found: ${customerRecord ? 'Yes' : 'No'}`,
           );
 
           if (customerRecord && customerRecord.user) {
@@ -474,10 +467,6 @@ export class ShipmentEmailService {
    */
   async notifyW2DriverOnAssignment(shipmentOrderId: number): Promise<void> {
     try {
-      this.logger.log(
-        `🚀 Starting W2 driver assignment notification for shipment order ${shipmentOrderId}`,
-      );
-
       const shipmentOrder =
         await this.shipmentOrderService.findOne(shipmentOrderId);
 
@@ -489,18 +478,13 @@ export class ShipmentEmailService {
 
       // Check if driver is assigned
       if (!shipmentOrder.driver_id) {
-        this.logger.warn(
-          `⚠️ No driver assigned for shipment order ${shipmentOrderId}`,
-        );
         return;
       }
 
       // Get driver details to check if it's a W2 driver
       const driver = await this.getUserDetails(shipmentOrder.driver.user_id);
       if (!driver) {
-        this.logger.warn(
-          `⚠️ Driver not found for ID ${shipmentOrder.driver_id}`,
-        );
+        this.logger.warn(`Driver not found for ID ${shipmentOrder.driver_id}`);
         return;
       }
 
@@ -508,7 +492,7 @@ export class ShipmentEmailService {
       const shipment = shipmentOrder.shipment;
       if (!shipment) {
         this.logger.warn(
-          `⚠️ Shipment not found for shipment order ${shipmentOrderId}`,
+          `Shipment not found for shipment order ${shipmentOrderId}`,
         );
         return;
       }
