@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shipment Started by W2 Driver</title>
+    <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; margin: 0; padding: 0; }
+        .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+        .header { background: #8e44ad; color: white; padding: 20px; text-align: center; }
+        .content { padding: 20px; background: #f9f9f9; }
+        .shipment-details { background: white; padding: 20px; margin: 20px 0; border-radius: 5px; border-left: 4px solid #8e44ad; }
+        .detail-row { display: flex; justify-content: space-between; margin: 10px 0; padding: 8px 0; border-bottom: 1px solid #eee; }
+        .detail-label { font-weight: bold; color: #555; }
+        .detail-value { color: #333; }
+        .driver-info { background: #f4f1f7; padding: 15px; border-radius: 5px; margin: 20px 0; border: 1px solid #d7bde2; }
+        .status-badge { display: inline-block; background: #8e44ad; color: white; padding: 5px 15px; border-radius: 20px; font-size: 14px; }
+        .footer { text-align: center; padding: 20px; color: #666; font-size: 12px; }
+        .cta-button { display: inline-block; background: #8e44ad; color: white; padding: 12px 24px; text-decoration: none; border-radius: 5px; margin: 20px 0; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚛 Shipment Started!</h1>
+            <p>Your shipment is now in motion</p>
+        </div>
+        
+        <div class="content">
+            <p>Great news! Your shipment has started its journey and is now being transported by our W2 driver.</p>
+            
+            <div class="driver-info">
+                <h3>👨‍💼 Driver Information</h3>
+                <p><strong>Driver Name:</strong> {{driverName}}</p>
+                <p><strong>Start Date:</strong> {{startDate}}</p>
+                <p><strong>Status:</strong> <span class="status-badge">In Transit</span></p>
+            </div>
+            
+            <div class="shipment-details">
+                <h3>Shipment Details</h3>
+                
+                <div class="detail-row">
+                    <span class="detail-label">Reference Number:</span>
+                    <span class="detail-value">{{referenceNumber}}</span>
+                </div>
+                
+                <div class="detail-row">
+                    <span class="detail-label">Pickup Location:</span>
+                    <span class="detail-value">{{pickupLocation}}</span>
+                </div>
+                
+                <div class="detail-row">
+                    <span class="detail-label">Drop-off Location:</span>
+                    <span class="detail-value">{{dropOffLocation}}</span>
+                </div>
+                
+                <div class="detail-row">
+                    <span class="detail-label">Estimated Delivery:</span>
+                    <span class="detail-value">{{estimatedDelivery}}</span>
+                </div>
+            </div>
+            
+            <p><strong>What to expect:</strong></p>
+            <ul>
+                <li>Your shipment is now actively being transported</li>
+                <li>You'll receive regular updates on progress</li>
+                <li>Estimated delivery date: {{estimatedDelivery}}</li>
+                <li>Our team is monitoring the shipment closely</li>
+            </ul>
+            
+            <p><em>Thank you for choosing Cervello Logistics. We're committed to delivering your shipment safely and on time.</em></p>
+            
+            <div style="text-align: center;">
+                <a href="#" class="cta-button">Track Shipment</a>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>This is an automated notification from Cervello Logistics System.</p>
+            <p>Please do not reply to this email. Contact support if you have questions.</p>
+        </div>
+    </div>
+</body>
+</html>

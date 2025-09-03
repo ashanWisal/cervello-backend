@@ -1,6 +1,8 @@
 import { TableAlias } from '@database/enums/table-alias.enum';
 import {
   BadRequestException,
+  forwardRef,
+  Inject,
   Injectable,
   InternalServerErrorException,
   NotFoundException,
@@ -25,6 +27,7 @@ export class DispatcherService {
     private readonly dispatcherRepository: Repository<Dispatcher>,
     private readonly userService: UserService,
     private readonly authService: AuthService,
+    @Inject(forwardRef(() => ShipmentOrderService)) // ← Add this
     private readonly shipmentOrderService: ShipmentOrderService,
   ) {}
 
