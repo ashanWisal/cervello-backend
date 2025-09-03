@@ -1,6 +1,8 @@
 import { TableAlias } from '@database/enums/table-alias.enum';
 import {
   BadRequestException,
+  forwardRef,
+  Inject,
   Injectable,
   InternalServerErrorException,
   NotFoundException,
@@ -31,7 +33,9 @@ export class QuoteManagerService {
     private readonly quoteManagerRepository: Repository<QuoteManager>,
     private readonly userService: UserService,
     private readonly authService: AuthService,
+    @Inject(forwardRef(() => ShipmentService)) // ← Add this
     private readonly shipmentService: ShipmentService,
+    @Inject(forwardRef(() => ShipmentOrderService)) // ← Add this
     private readonly shipmentOrderService: ShipmentOrderService,
     private readonly shipmentInvoiceService: ShipmentInvoiceService,
   ) {}
@@ -95,6 +99,17 @@ export class QuoteManagerService {
       quote_amount,
       quoteManager?.id,
     );
+  }
+
+  /**
+   * Get all quote managers (simple method for email notifications)
+   */
+  async getAllQuoteManagers(): Promise<QuoteManager[]> {
+    const query = this.queryBuilder()
+      .leftJoinAndSelect(`${TableAlias.QUOTE_MANAGER}.user`, 'user')
+      .where(`${TableAlias.QUOTE_MANAGER}.deleted_at IS NULL`);
+
+    return await query.getMany();
   }
 
   async findAll(dto: RegionFilterShipmentDto) {

@@ -33,6 +33,7 @@ import { DocumentableType } from '@app/modules/document/enums/documentable-type.
 import { ShipmentOrderFilterDto } from '../dtos/shipment-order-filter.dto';
 import { ShipmentOrder } from '../entities/shipment-order.entity';
 import { DriverService } from '@app/modules/driver/driver.service';
+import { ShipmentEmailService } from './shipment-email.service';
 
 @Injectable()
 export class ShipmentService {
@@ -42,11 +43,14 @@ export class ShipmentService {
     @InjectRepository(Shipment)
     private readonly shipmentRepository: Repository<Shipment>,
     private readonly packageService: PackageService,
+    @Inject(forwardRef(() => ShipmentOrderService))
     private readonly shipmentOrderService: ShipmentOrderService,
     @Inject(forwardRef(() => CustomerService))
     private readonly customerService: CustomerService,
     private readonly documentService: DocumentService,
     private readonly driverService: DriverService,
+    @Inject(forwardRef(() => ShipmentEmailService))
+    private readonly shipmentEmailService: ShipmentEmailService,
   ) {}
 
   private queryBuilder(): SelectQueryBuilder<Shipment> {
@@ -104,6 +108,19 @@ export class ShipmentService {
           );
           // Don't fail the entire shipment creation if document upload fails
         }
+      }
+
+      // Send email notification to quote managers in the region
+      try {
+        await this.shipmentEmailService.notifyQuoteManagersOnShipmentCreation(
+          shipment.id,
+        );
+      } catch (error) {
+        this.logger.error(
+          'Failed to send email notification for new shipment:',
+          error,
+        );
+        // Don't fail shipment creation if email fails
       }
 
       return shipment;

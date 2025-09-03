@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { Module, forwardRef } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AuthModule } from '../auth/auth.module';
 import { UserModule } from '../user/user.module';
@@ -14,7 +14,7 @@ import { TruckModule } from '../truck/truck.module';
     TypeOrmModule.forFeature([Dispatcher]),
     UserModule,
     AuthModule,
-    ShipmentModule,
+    forwardRef(() => ShipmentModule),
     DriverModule,
     TruckModule,
   ],

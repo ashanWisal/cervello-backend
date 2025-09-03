@@ -21,14 +21,19 @@ import { UpdateShipmentOrderDto } from '../dtos/update-shipment-order.dto';
 import { ShipmentOrder } from '../entities/shipment-order.entity';
 import { AssigneeStatusEnum } from '../enums/assginee-status.enum';
 import { DriverService } from '@app/modules/driver/driver.service';
+import { ShipmentEmailService } from './shipment-email.service';
 
 @Injectable()
 export class ShipmentOrderService {
+  // private readonly logger = new Logger(ShipmentOrderService.name);
+
   constructor(
     @InjectRepository(ShipmentOrder)
     private readonly shipmentOrderRepository: Repository<ShipmentOrder>,
     @Inject(forwardRef(() => DriverService))
     private readonly driverService: DriverService,
+    @Inject(forwardRef(() => ShipmentEmailService))
+    private readonly shipmentEmailService: ShipmentEmailService,
   ) {}
 
   private queryBuilder(alias: string): SelectQueryBuilder<ShipmentOrder> {
@@ -127,10 +132,35 @@ export class ShipmentOrderService {
     dispatcher_id: number,
   ): Promise<ShipmentOrder> {
     const shipmentOrder = await this.findOne(id);
+
+    // Update the fields
     shipmentOrder.dispatcher_id = dispatcher_id;
     shipmentOrder.delivery_status = DeliveryStatusEnum.DISPATCHED;
+    shipmentOrder.dispatched_date = new Date();
 
-    return await this.shipmentOrderRepository.save(shipmentOrder);
+    // Save to database
+    const updatedOrder = await this.shipmentOrderRepository.save(shipmentOrder);
+
+    // Verify the update was successful
+    if (updatedOrder.dispatcher_id !== dispatcher_id) {
+      throw new Error(
+        `Failed to update dispatcher_id. Expected: ${dispatcher_id}, Got: ${updatedOrder.dispatcher_id}`,
+      );
+    }
+
+    // Send email notification to dispatcher and customer
+    try {
+      await this.shipmentEmailService.notifyDispatcherAndCustomerOnAssignment(
+        id,
+      );
+    } catch (error) {
+      console.error(
+        ` Error sending email notification for shipment order ${id}:`,
+        error,
+      );
+    }
+
+    return updatedOrder;
   }
 
   async findOne(id: number | string): Promise<ShipmentOrder> {
@@ -179,10 +209,16 @@ export class ShipmentOrderService {
       if (!shipmentOrder) {
         throw new NotFoundException('Shipment order not found');
       }
+      const isW2DriverAssignment =
+        dto.driver_id && dto.assigned_driver_type === DriverTypeEnum.W2;
 
       const updated = Object.assign(shipmentOrder, dto);
 
-      return await this.shipmentOrderRepository.save(updated);
+      const updatedDriver = await this.shipmentOrderRepository.save(updated);
+      if (isW2DriverAssignment) {
+        await this.shipmentEmailService.notifyW2DriverOnAssignment(id);
+      }
+      return updatedDriver;
     } catch (error) {
       if (error instanceof NotFoundException) {
         throw error;

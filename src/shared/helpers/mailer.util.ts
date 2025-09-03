@@ -1,10 +1,15 @@
-import { Injectable, InternalServerErrorException } from '@nestjs/common';
+import {
+  Injectable,
+  InternalServerErrorException,
+  Logger,
+} from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import * as nodemailer from 'nodemailer';
 
 @Injectable()
 export class MailerUtil {
-  private transporter: nodemailer.Transporter;
+  private readonly logger = new Logger(MailerUtil.name);
+  private readonly transporter: nodemailer.Transporter;
 
   constructor(private configService: ConfigService) {
     this.transporter = nodemailer.createTransport({
@@ -19,6 +24,27 @@ export class MailerUtil {
         rejectUnauthorized: false,
       },
     });
+
+    // Test connection on startup
+    this.testConnection();
+  }
+
+  /**
+   * Test SMTP connection
+   */
+  private async testConnection(): Promise<void> {
+    try {
+      this.logger.log(`🔌 Testing SMTP connection...`);
+      await this.transporter.verify();
+      this.logger.log(`✅ SMTP connection verified successfully`);
+    } catch (error) {
+      this.logger.error(`❌ SMTP connection verification failed:`, error);
+      this.logger.error(`Error details:`, {
+        message: error.message,
+        code: error.code,
+        command: error.command,
+      });
+    }
   }
 
   /**
@@ -49,10 +75,49 @@ export class MailerUtil {
 
     try {
       const info = await this.transporter.sendMail(mailOptions);
-      console.log('Email sent successfully:', info.messageId);
+      this.logger.log(`OTP email sent successfully: ${info.messageId}`);
     } catch (error) {
-      console.error(error);
+      this.logger.error('Failed to send OTP email:', error);
       throw new InternalServerErrorException('Failed to send Email');
+    }
+  }
+
+  /**
+   * Send shipment notification email
+   */
+  async sendShipmentNotification(
+    recipients: string[],
+    subject: string,
+    htmlContent: string,
+    fromEmail?: string,
+  ): Promise<void> {
+    if (!recipients || recipients.length === 0) {
+      throw new InternalServerErrorException('Recipients list cannot be empty');
+    }
+
+    const mailOptions = {
+      from:
+        fromEmail ||
+        this.configService.get<string>('NODE_MAILER_SHIPMENT_FROM_EMAIL') ||
+        this.configService.get<string>('NODE_MAILER_EMAIL'),
+      to: recipients.join(', '),
+      subject: subject,
+      html: htmlContent,
+      replyTo:
+        this.configService.get<string>('NODE_MAILER_SHIPMENT_REPLY_TO') ||
+        this.configService.get<string>('NODE_MAILER_EMAIL'),
+    };
+
+    try {
+      const info = await this.transporter.sendMail(mailOptions);
+      this.logger.log(
+        `Shipment notification sent successfully: ${info.messageId} to ${recipients.length} recipients`,
+      );
+    } catch (error) {
+      this.logger.error('Failed to send shipment notification:', error);
+      throw new InternalServerErrorException(
+        'Failed to send shipment notification',
+      );
     }
   }
 
