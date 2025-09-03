@@ -135,10 +135,6 @@ export class ShipmentEmailService {
     shipmentOrderId: number,
   ): Promise<void> {
     try {
-      this.logger.log(
-        `🚀 Starting dispatcher assignment notification for shipment order ${shipmentOrderId}`,
-      );
-
       const shipmentOrder =
         await this.shipmentOrderService.findOne(shipmentOrderId);
       if (!shipmentOrder) {
@@ -146,11 +142,6 @@ export class ShipmentEmailService {
           `Shipment order with ID ${shipmentOrderId} not found`,
         );
       }
-
-      this.logger.log(`✅ Found shipment order: ${shipmentOrder.id}`);
-      this.logger.log(
-        `📋 Order details - dispatcher_id: ${shipmentOrder.dispatcher_id}, customer_id: ${shipmentOrder.shipment?.customer_id}`,
-      );
 
       // Get dispatcher details through dispatcher service to get the user_id
       let dispatcher: EmailRecipientDto | null = null;
@@ -166,9 +157,6 @@ export class ShipmentEmailService {
               role: 'dispatcher',
               userId: dispatcherRecord.user.id,
             };
-            this.logger.log(
-              `✅ Found dispatcher: ${dispatcher.email} (${dispatcher.name})`,
-            );
           }
         } catch (error) {
           this.logger.error(
@@ -182,44 +170,18 @@ export class ShipmentEmailService {
       let customer: EmailRecipientDto | null = null;
       if (shipmentOrder.shipment?.customer_id) {
         try {
-          this.logger.log(`🔍 Debugging customer retrieval:`);
-          this.logger.log(
-            `   - Shipment customer_id: ${shipmentOrder.shipment.customer_id}`,
-          );
-          this.logger.log(`   - Shipment ID: ${shipmentOrder.shipment.id}`);
-
           // Get the customer record directly using CustomerService
           const customerRecord = await this.customerService.findOne(
             shipmentOrder.shipment.customer_id,
           );
-          this.logger.log(
-            `   - Customer record found: ${customerRecord ? 'Yes' : 'No'}`,
-          );
 
           if (customerRecord && customerRecord.user) {
-            this.logger.log(
-              `   - Customer ID from record: ${customerRecord.id}`,
-            );
-            this.logger.log(`   - Customer user_id: ${customerRecord.user_id}`);
-            this.logger.log(
-              `   - Customer company_name: ${customerRecord.company_name || 'N/A'}`,
-            );
-            this.logger.log(`   - User email: ${customerRecord.user.email}`);
-            this.logger.log(`   - User name: ${customerRecord.user.full_name}`);
-
             customer = {
               email: customerRecord.user.email,
               name: customerRecord.user.full_name,
               role: 'customer',
               userId: customerRecord.user.id,
             };
-            this.logger.log(
-              `✅ Found customer: ${customer.email} (${customer.name})`,
-            );
-          } else {
-            this.logger.log(
-              `⚠️ Customer record found but user relationship not loaded`,
-            );
           }
         } catch (error) {
           this.logger.error(
@@ -229,25 +191,15 @@ export class ShipmentEmailService {
         }
       }
 
-      this.logger.log(
-        `👤 User retrieval - Dispatcher: ${dispatcher ? '✅ Found' : '❌ Not found'}, Customer: ${customer ? '✅ Found' : '❌ Not found'}`,
-      );
-
       if (!dispatcher || !customer) {
         this.logger.warn(
-          `⚠️ Dispatcher or customer not found for shipment order ${shipmentOrderId}`,
+          `Dispatcher or customer not found for shipment order ${shipmentOrderId}`,
         );
         this.logger.warn(
           `Dispatcher: ${dispatcher ? 'Found' : 'Not found'}, Customer: ${customer ? 'Found' : 'Not found'}`,
         );
         return;
       }
-
-      this.logger.log(`📧 Preparing email notification for:`);
-      this.logger.log(
-        `   - Dispatcher: ${dispatcher.email} (${dispatcher.name})`,
-      );
-      this.logger.log(`   - Customer: ${customer.email} (${customer.name})`);
 
       // Send notification to dispatcher
       const dispatcherNotification: ShipmentEmailNotificationDto = {
@@ -295,26 +247,14 @@ export class ShipmentEmailService {
         },
       };
 
-      this.logger.log(
-        `📝 Dispatcher notification prepared with context: ${JSON.stringify(dispatcherNotification.context)}`,
-      );
-      this.logger.log(
-        `📝 Customer notification prepared with context: ${JSON.stringify(customerNotification.context)}`,
-      );
-      this.logger.log(`📤 Sending notifications...`);
-
       // Send both notifications
       await Promise.all([
         this.sendNotification(dispatcherNotification),
         this.sendNotification(customerNotification),
       ]);
-
-      this.logger.log(
-        `✅ Successfully sent dispatcher assignment notification for shipment order ${shipmentOrderId}`,
-      );
     } catch (error) {
       this.logger.error(
-        `❌ Failed to notify dispatcher and customer for shipment order ${shipmentOrderId}:`,
+        `Failed to notify dispatcher and customer for shipment order ${shipmentOrderId}:`,
         error,
       );
       this.logger.error(`Error stack: ${error.stack}`);
