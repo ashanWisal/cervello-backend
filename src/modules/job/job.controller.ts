@@ -64,6 +64,12 @@ export class JobController {
     return await this.jobService.findOne(id);
   }
 
+  @HROnly()
+  @Get('job-applicant/:id')
+  async findOneApplicant(@Param('id') id: number) {
+    return await this.jobService.findOneApplicant(id);
+  }
+
   @Put(':id')
   async update(
     @Param('id') id: number,
