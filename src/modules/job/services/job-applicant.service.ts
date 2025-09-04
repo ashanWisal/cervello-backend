@@ -173,4 +173,24 @@ export class JobApplicantService {
       .leftJoinAndSelect(`${TableAlias.JOB_APPLICANTS}.applicant`, 'applicant')
       .getMany();
   }
+
+  async findOne(id: number): Promise<JobApplicant> {
+    const jobApplicant = await this.queryBuilder()
+      .where(`${TableAlias.JOB_APPLICANTS}.id = :id`, { id })
+      .leftJoinAndSelect(`${TableAlias.JOB_APPLICANTS}.job`, 'job')
+      .leftJoinAndSelect(`${TableAlias.JOB_APPLICANTS}.applicant`, 'applicant')
+      .leftJoinAndSelect(`applicant.user`, 'user')
+      .leftJoinAndSelect(`user.licenses`, 'licenses')
+      .leftJoinAndSelect(
+        `user.employment_experiences`,
+        'employment_experiences',
+      )
+      .leftJoinAndSelect(`user.driver`, 'driver')
+      .getOne();
+
+    if (!jobApplicant) {
+      throw new NotFoundException('Job Applicant not found');
+    }
+    return jobApplicant;
+  }
 }

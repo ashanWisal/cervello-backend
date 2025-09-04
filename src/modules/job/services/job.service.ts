@@ -15,6 +15,7 @@ import { Job } from '../entities/job.entity';
 import { JobApplicantService } from './job-applicant.service';
 import { ApplicantService } from './applicant.service';
 import { JobApplicantStatisticsDto } from '../dtos/job-applicant-statistics.dto';
+import { JobApplicant } from '../entities/job-applicant.entity';
 
 @Injectable()
 export class JobService {
@@ -127,5 +128,9 @@ export class JobService {
 
   async getAllJobsApplicantStatistics(): Promise<JobApplicantStatisticsDto[]> {
     return await this.jobApplicantService.getAllJobsApplicantStatistics();
+  }
+
+  async findApplicant(applicantId: number): Promise<JobApplicant> {
+    return await this.jobApplicantService.findOne(applicantId);
   }
 }
