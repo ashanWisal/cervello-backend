@@ -130,7 +130,7 @@ export class JobService {
     return await this.jobApplicantService.getAllJobsApplicantStatistics();
   }
 
-  async findOneApplicant(applicantId: number): Promise<JobApplicant> {
+  async findApplicant(applicantId: number): Promise<JobApplicant> {
     return await this.jobApplicantService.findOne(applicantId);
   }
 }

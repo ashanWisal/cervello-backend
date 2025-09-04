@@ -65,9 +65,9 @@ export class JobController {
   }
 
   @HROnly()
-  @Get('job-applicant/:id')
-  async findOneApplicant(@Param('id') id: number) {
-    return await this.jobService.findOneApplicant(id);
+  @Get('applicants/:id')
+  async findApplicant(@Param('id') id: number) {
+    return await this.jobService.findApplicant(id);
   }
 
   @Put(':id')
