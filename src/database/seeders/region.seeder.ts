@@ -6,6 +6,7 @@ export async function seedRegions(dataSource: DataSource) {
   const regionRepository = dataSource.getRepository(RegionEntity);
 
   const regions = [
+    { name: 'United States' },
     { name: 'Australia' },
     { name: 'Belgium' },
     { name: 'Germany' },
