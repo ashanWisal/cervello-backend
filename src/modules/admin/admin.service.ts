@@ -70,6 +70,7 @@ export class AdminService {
     const createdUser = await this.authService.register(dto.user);
     try {
       dto.is_active = true;
+      dto.is_super_admin = true;
       dto.added_by = user.id;
 
       const admin = this.adminRepository.create({
