@@ -145,6 +145,7 @@ export class AuthService {
       const existingUser = await this.userService.findByEmail(
         createUserDto?.email,
       );
+      console.log('created user dto', createUserDto);
       if (existingUser) {
         throw new UnauthorizedException('User already exists');
       }
@@ -160,9 +161,7 @@ export class AuthService {
       ];
 
       const shouldSendVerificationEmail =
-        newUser.role?.name &&
-        !skipVerificationRoles.includes(newUser.role.name);
-
+        newUser.role && !skipVerificationRoles.includes(newUser.role.name);
       if (shouldSendVerificationEmail) {
         const otpCode = await this.otpService.generateOtp(
           newUser,
