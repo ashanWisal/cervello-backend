@@ -71,7 +71,13 @@ export class UserService {
         ...userData,
         password: hashedPassword,
       });
-      return await this.userRepository.save(user);
+      await this.userRepository.save(user);
+      // Fetch the user with relations after creation
+      return await this.userRepository.findOne({
+        where: { id: user.id },
+        relations: ['role', 'region'],
+      });
+      // return await this.userRepository.save(user);
     } catch (error) {
       throw new Error('Failed to register user' + error.message);
     }

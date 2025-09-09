@@ -163,7 +163,7 @@ export class AuthService {
       console.log('newUser', newUser);
 
       const shouldSendVerificationEmail =
-        newUser.role && !skipVerificationRoles.includes(newUser.role.name);
+        newUser.role.name && !skipVerificationRoles.includes(newUser.role.name);
       console.log('shouldSendVerificationEmail', shouldSendVerificationEmail);
       if (shouldSendVerificationEmail) {
         const otpCode = await this.otpService.generateOtp(
