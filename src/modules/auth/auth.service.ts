@@ -145,10 +145,11 @@ export class AuthService {
       const existingUser = await this.userService.findByEmail(
         createUserDto?.email,
       );
+
       if (existingUser) {
         throw new UnauthorizedException('User already exists');
       }
-
+      console.log('existingUser', existingUser);
       const newUser = await this.userService.register(createUserDto);
 
       // Check if the user role requires email verification
@@ -159,10 +160,11 @@ export class AuthService {
         UserRoleEnum.W2,
       ];
 
-      const shouldSendVerificationEmail =
-        newUser.role?.name &&
-        !skipVerificationRoles.includes(newUser.role.name);
+      console.log('newUser', newUser);
 
+      const shouldSendVerificationEmail =
+        newUser.role && !skipVerificationRoles.includes(newUser.role.name);
+      console.log('shouldSendVerificationEmail', shouldSendVerificationEmail);
       if (shouldSendVerificationEmail) {
         const otpCode = await this.otpService.generateOtp(
           newUser,
