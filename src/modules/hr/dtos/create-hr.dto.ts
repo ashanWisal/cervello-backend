@@ -33,18 +33,23 @@ export class CreateHrDto {
   })
   created_by?: number;
 
-  @IsNotEmpty()
+  @IsOptional()
   @IsDateString()
-  @ApiProperty({ description: 'Date of joining', example: '2023-10-01' })
-  date_of_joining: string;
+  @ApiProperty({
+    description: 'Date of joining',
+    example: '2023-10-01',
+    required: false,
+  })
+  date_of_joining?: string;
 
-  @IsNotEmpty()
+  @IsOptional()
   @IsString()
   @ApiProperty({
     description: 'Highest level of education',
     example: "Bachelor's Degree",
+    required: false,
   })
-  highest_education: string;
+  highest_education?: string;
 
   @IsNotEmpty()
   @IsBoolean()

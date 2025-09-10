@@ -38,10 +38,9 @@ export class CreateEmployeeDto {
   })
   created_by: number;
 
-  @IsNotEmpty()
   @IsDateString()
   @ApiProperty({ description: 'Date of joining', example: '2023-10-01' })
-  date_of_joining: string;
+  date_of_joining?: string;
 
   @IsOptional()
   @IsEnum(UserRoleEnum)
@@ -51,13 +50,12 @@ export class CreateEmployeeDto {
   })
   role: UserRoleEnum;
 
-  @IsNotEmpty()
   @IsString()
   @ApiProperty({
     description: 'Highest level of education',
     example: "Bachelor's Degree",
   })
-  highest_education: string;
+  highest_education?: string;
 
   @IsOptional()
   @IsBoolean()
