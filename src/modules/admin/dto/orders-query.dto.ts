@@ -64,4 +64,15 @@ export class OrdersQueryDto {
   @IsInt()
   @Min(1)
   limit?: number = 10;
+
+  @ApiProperty({
+    description: 'Filter orders by shipment type ID',
+    type: Number,
+    required: false,
+    example: 1,
+  })
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  shipment_type_id?: number;
 }
