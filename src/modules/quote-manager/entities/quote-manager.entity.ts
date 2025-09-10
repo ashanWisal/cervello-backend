@@ -42,8 +42,8 @@ export class QuoteManager {
   @Column({ type: 'date' })
   date_of_joining: Date;
 
-  @Column({ type: 'varchar' })
-  highest_education: string;
+  @Column({ type: 'varchar', nullable: true })
+  highest_education: string | null;
 
   @Column({ type: 'boolean' })
   is_refused_or_failed_drug_test: boolean;
