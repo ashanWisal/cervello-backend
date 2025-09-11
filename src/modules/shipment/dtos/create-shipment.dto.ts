@@ -1,6 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { Type, Transform } from 'class-transformer';
 import {
+  IsArray,
   IsEnum,
   IsNumber,
   IsOptional,
@@ -203,4 +204,27 @@ export class CreateShipmentDto {
     required: false,
   })
   packages?: CreatePackageDto[];
+
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  @Transform(({ value }) => {
+    if (typeof value === 'string') {
+      try {
+        const parsed = JSON.parse(value);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (error) {
+        console.warn('Failed to parse documentFieldNames:', error);
+        return [];
+      }
+    }
+    return Array.isArray(value) ? value : [];
+  })
+  @ApiProperty({
+    description:
+      'Array of document field names corresponding to uploaded files',
+    type: [String],
+    required: false,
+  })
+  documentFieldNames?: string[];
 }

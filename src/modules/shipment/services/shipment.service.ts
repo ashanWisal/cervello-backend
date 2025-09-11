@@ -60,6 +60,7 @@ export class ShipmentService {
     user: User,
     dto: CreateShipmentDto,
     files?: Express.Multer.File[],
+    // documentFieldNames?: string[],
   ): Promise<Shipment> {
     const { packages, ...shipmentData } = dto;
 
@@ -85,6 +86,7 @@ export class ShipmentService {
           const documentsMeta =
             ShipmentDocumentMetadataHelper.createShipmentDocumentMetadata(
               files,
+              dto.documentFieldNames,
             );
 
           await this.documentService.uploadAndSaveDocuments(

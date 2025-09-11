@@ -31,29 +31,52 @@ export class ShipmentDocumentMetadataHelper {
 
   /**
    * @param files - Array of uploaded files
+   * @param documentFieldNames - Array of field names corresponding to each file
    * @returns Array of document metadata objects
    */
-  static createShipmentDocumentMetadata(files: Express.Multer.File[]) {
+  static createShipmentDocumentMetadata(
+    files: Express.Multer.File[],
+    documentFieldNames?: string[],
+  ) {
     const metadata = [];
 
     // Process each file
-    for (const file of files) {
-      const fileName = file.originalname.toLowerCase();
+    for (let i = 0; i < files.length; i++) {
+      const file = files[i];
+      const fieldName = documentFieldNames?.[i];
       let documentType: DocumentTypeEnum = DocumentTypeEnum.OTHER; // Default type
 
-      // Find matching document type based on file name patterns using enum-based mapping
-      for (const [docType, patterns] of Object.entries(
-        ShipmentDocumentMetadataHelper.DOCUMENT_PATTERNS,
-      )) {
-        if (patterns.some((pattern) => fileName.includes(pattern))) {
-          documentType = docType as DocumentTypeEnum;
-          break;
+      // If field name is provided, use it directly
+      if (fieldName) {
+        // Map field names to DocumentTypeEnum
+        const fieldToEnumMap: { [key: string]: DocumentTypeEnum } = {
+          bill_of_lading: DocumentTypeEnum.BILL_OF_LADING,
+          commercial_invoice: DocumentTypeEnum.COMMERCIAL_INVOICE,
+          msds: DocumentTypeEnum.MSDS,
+          packaging_list: DocumentTypeEnum.PACKAGING_LIST,
+          certificate_of_origin: DocumentTypeEnum.CERTIFICATE_OF_ORIGIN,
+          customs_declaration: DocumentTypeEnum.CUSTOMS_DECLARATION,
+          insurance_certificate: DocumentTypeEnum.INSURANCE_CERTIFICATE,
+          export_license: DocumentTypeEnum.EXPORT_LICENSE,
+        };
+
+        documentType = fieldToEnumMap[fieldName] || DocumentTypeEnum.OTHER;
+      } else {
+        // Fallback to pattern matching if no field names provided
+        const fileName = file.originalname.toLowerCase();
+        for (const [docType, patterns] of Object.entries(
+          ShipmentDocumentMetadataHelper.DOCUMENT_PATTERNS,
+        )) {
+          if (patterns.some((pattern) => fileName.includes(pattern))) {
+            documentType = docType as DocumentTypeEnum;
+            break;
+          }
         }
       }
 
       metadata.push({
         type: documentType,
-        name: file.originalname,
+        name: fieldName || file.originalname, // Store field name if available, otherwise filename
         description: ShipmentDocumentMetadataHelper.getDocumentDescription(
           documentType,
           file.originalname,
