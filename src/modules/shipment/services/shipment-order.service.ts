@@ -452,6 +452,8 @@ export class ShipmentOrderService {
 
     let query = this.queryBuilder(`${TableAlias.SHIPMENT_ORDER}`)
       .leftJoinAndSelect('shipment_orders.shipment', 'shipment')
+      .leftJoinAndSelect('shipment_orders.driver', 'driver')
+      .leftJoinAndSelect('driver.user', 'user')
       .leftJoinAndSelect('shipment.customer', 'customer')
       .leftJoinAndSelect('customer.user', 'customerUser');
 
