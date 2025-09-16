@@ -96,8 +96,14 @@ export class DriverService {
     filterDto?: Partial<FindAllDriverFilterDto>,
     user?: User,
   ): Promise<Driver[]> {
-    const { region_id, role, driver_type, is_company_employee, created_by_id } =
-      filterDto;
+    const {
+      region_id,
+      role,
+      driver_type,
+      is_company_employee,
+      show_company_w2_and_all_partners,
+      created_by_id,
+    } = filterDto;
 
     const query = this.queryBuilder()
       .leftJoinAndSelect(`${TableAlias.DRIVER}.user`, `user`)
@@ -141,7 +147,18 @@ export class DriverService {
     }
 
     // Optional filters
-    if (is_company_employee !== undefined) {
+    if (show_company_w2_and_all_partners) {
+      // Show W2 company employees OR all partner drivers (owner-operator/lease-own)
+      query.andWhere(
+        `(${TableAlias.DRIVER}.is_company_employee = :is_company_employee AND ${TableAlias.DRIVER}.driver_type = :w2_type) OR (${TableAlias.DRIVER}.driver_type IN (:owner_operator, :lease_own))`,
+        {
+          is_company_employee: true,
+          w2_type: DriverTypeEnum.W2,
+          owner_operator: DriverTypeEnum.OWNER_OPERATOR,
+          lease_own: DriverTypeEnum.LEASE_OWN,
+        },
+      );
+    } else if (is_company_employee !== undefined) {
       query.andWhere(
         `${TableAlias.DRIVER}.is_company_employee = :is_company_employee`,
         { is_company_employee },
