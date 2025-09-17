@@ -1,5 +1,6 @@
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
+import { ConfigService } from '@nestjs/config';
 import { UserService } from '../user/user.service';
 import { comparePassword } from './helpers/password.helper';
 import { CreateUserDto } from '../user/dto/create-user.dto';
@@ -16,7 +17,93 @@ export class AuthService {
     private jwtService: JwtService,
     private otpService: OtpService,
     private emailSender: MailerUtil,
+    private configService: ConfigService,
   ) {}
+
+  /**
+   * Get relation configuration based on user role
+   */
+  private getRoleRelationConfig(roleName: UserRoleEnum): {
+    extraRelationKey: string | null;
+    relationPropertyName: string | null;
+  } {
+    let extraRelationKey: string | null = null;
+    let relationPropertyName: string | null = null;
+
+    switch (roleName) {
+      case UserRoleEnum.SUPER_ADMIN:
+        extraRelationKey = 'user.admin';
+        relationPropertyName = 'admin';
+        break;
+      case UserRoleEnum.ADMIN:
+        extraRelationKey = 'user.admin';
+        relationPropertyName = 'admin';
+        break;
+      case UserRoleEnum.CUSTOMER:
+        extraRelationKey = 'user.customer';
+        relationPropertyName = 'customer';
+        break;
+      case UserRoleEnum.OWNER_OPERATOR:
+        extraRelationKey = 'user.driver';
+        relationPropertyName = 'driver';
+        break;
+      case UserRoleEnum.LEASE_OWN:
+        extraRelationKey = 'user.driver';
+        relationPropertyName = 'driver';
+        break;
+      case UserRoleEnum.DISPATCHER:
+        extraRelationKey = 'user.dispatcher';
+        relationPropertyName = 'dispatcher';
+        break;
+      case UserRoleEnum.QUOTE_MANAGER:
+        extraRelationKey = 'user.quote_manager';
+        relationPropertyName = 'quote_manager';
+        break;
+      case UserRoleEnum.HR:
+        extraRelationKey = 'user.hr';
+        relationPropertyName = 'hr';
+        break;
+      case UserRoleEnum.W2:
+        extraRelationKey = 'user.driver';
+        relationPropertyName = 'driver';
+        break;
+      default:
+        extraRelationKey = null;
+        relationPropertyName = null;
+    }
+
+    return { extraRelationKey, relationPropertyName };
+  }
+
+  /**
+   * Get user with extra relations and build payload
+   */
+  private async buildUserPayload(user: any): Promise<any> {
+    const { extraRelationKey, relationPropertyName } =
+      this.getRoleRelationConfig(user.role.name);
+
+    let userWithExtraRelation = user;
+    if (extraRelationKey) {
+      userWithExtraRelation = await this.userService.userEntityDetails(
+        extraRelationKey,
+        user,
+      );
+    }
+
+    const payload: any = {
+      ...user,
+      role: user.role?.name || user.role,
+      region: user.region?.name || null,
+    };
+
+    // Add the extra relation data to payload
+    if (relationPropertyName && userWithExtraRelation?.[relationPropertyName]) {
+      payload[relationPropertyName] =
+        userWithExtraRelation[relationPropertyName];
+    }
+
+    return payload;
+  }
 
   async validateUser(email: string, password: string): Promise<any> {
     try {
@@ -59,76 +146,17 @@ export class AuthService {
         );
       }
 
-      let extraRelationKey: string | null = null;
-      let relationPropertyName: string | null = null;
-
-      switch (user.role.name) {
-        case UserRoleEnum.SUPER_ADMIN:
-          extraRelationKey = 'user.admin';
-          relationPropertyName = 'admin';
-          break;
-        case UserRoleEnum.ADMIN:
-          extraRelationKey = 'user.admin';
-          relationPropertyName = 'admin';
-          break;
-        case UserRoleEnum.CUSTOMER:
-          extraRelationKey = 'user.customer';
-          relationPropertyName = 'customer';
-          break;
-        case UserRoleEnum.OWNER_OPERATOR:
-          extraRelationKey = 'user.driver';
-          relationPropertyName = 'driver';
-          break;
-        case UserRoleEnum.LEASE_OWN:
-          extraRelationKey = 'user.driver';
-          relationPropertyName = 'driver';
-          break;
-        case UserRoleEnum.DISPATCHER:
-          extraRelationKey = 'user.dispatcher';
-          relationPropertyName = 'dispatcher';
-          break;
-        case UserRoleEnum.QUOTE_MANAGER:
-          extraRelationKey = 'user.quote_manager';
-          relationPropertyName = 'quote_manager';
-          break;
-        case UserRoleEnum.HR:
-          extraRelationKey = 'user.hr';
-          relationPropertyName = 'hr';
-          break;
-        case UserRoleEnum.W2:
-          extraRelationKey = 'user.driver';
-          relationPropertyName = 'driver';
-          break;
-        default:
-          extraRelationKey = null;
-          relationPropertyName = null;
-      }
-
-      let userWithExtraRelation = user;
-      if (extraRelationKey) {
-        userWithExtraRelation = await this.userService.userEntityDetails(
-          extraRelationKey,
-          user,
-        );
-      }
-
-      const payload: any = {
-        ...user,
-        role: user.role.name,
-        region: user.region.name,
-      };
-
-      // Add the extra relation data to payload
-      if (
-        relationPropertyName &&
-        userWithExtraRelation?.[relationPropertyName]
-      ) {
-        payload[relationPropertyName] =
-          userWithExtraRelation[relationPropertyName];
-      }
+      // Build user payload with extra relations
+      const payload = await this.buildUserPayload(user);
 
       const accessToken = this.jwtService.sign(payload);
-      const refreshToken = this.jwtService.sign(payload, { expiresIn: '7d' });
+      const refreshToken = this.jwtService.sign(payload, {
+        secret: this.configService.get<string>('JWT_REFRESH_SECRET'),
+        expiresIn: this.configService.get<string>(
+          'JWT_REFRESH_TOKEN_EXPIRATION',
+          '7d',
+        ),
+      });
 
       return {
         user: payload,
@@ -137,6 +165,45 @@ export class AuthService {
       };
     } catch (error) {
       throw new UnauthorizedException(error.message || 'Login failed');
+    }
+  }
+
+  async refreshToken(refreshToken: string): Promise<any> {
+    try {
+      const payload = this.jwtService.verify(refreshToken, {
+        secret: this.configService.get<string>('JWT_REFRESH_SECRET'),
+      });
+      const user = await this.userService.findOne(payload.id);
+      if (!user) {
+        throw new UnauthorizedException('User not found');
+      }
+
+      // Build user payload with extra relations (same as login)
+      const newPayload = await this.buildUserPayload(user);
+
+      const newAccessToken = this.jwtService.sign(newPayload, {
+        expiresIn: this.configService.get<string>(
+          'JWT_ACCESS_TOKEN_EXPIRATION',
+          '15m',
+        ),
+      });
+      const newRefreshToken = this.jwtService.sign(newPayload, {
+        secret: this.configService.get<string>('JWT_REFRESH_SECRET'),
+        expiresIn: this.configService.get<string>(
+          'JWT_REFRESH_TOKEN_EXPIRATION',
+          '7d',
+        ),
+      });
+
+      return {
+        user: newPayload,
+        access_token: newAccessToken,
+        refresh_token: newRefreshToken,
+      };
+    } catch (error) {
+      console.error('❌ Refresh token error:', error.message);
+      console.error('❌ Error details:', error);
+      throw new UnauthorizedException('Invalid refresh token');
     }
   }
 
