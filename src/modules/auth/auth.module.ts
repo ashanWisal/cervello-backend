@@ -26,7 +26,12 @@ import { MailerUtil } from '@shared/helpers/mailer.util';
       inject: [ConfigService],
       useFactory: async (configService: ConfigService) => ({
         secret: configService.get<string>('JWT_SECRET'),
-        signOptions: { expiresIn: '1d' },
+        signOptions: {
+          expiresIn: configService.get<string>(
+            'JWT_ACCESS_TOKEN_EXPIRATION',
+            '1d',
+          ),
+        },
       }),
     }),
   ],

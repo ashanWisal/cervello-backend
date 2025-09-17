@@ -70,4 +70,10 @@ export class AuthController {
       body.confirmPassword,
     );
   }
+
+  @Public()
+  @Post('refresh')
+  async refresh(@Body() body: { refresh_token: string }) {
+    return this.authService.refreshToken(body.refresh_token);
+  }
 }
