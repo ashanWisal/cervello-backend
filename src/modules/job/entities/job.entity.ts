@@ -32,6 +32,9 @@ export class Job {
   @Column({ type: 'varchar', length: 255 })
   title: string;
 
+  @Column({ nullable: false })
+  region_id?: number;
+
   @Column({ type: 'text', nullable: true })
   description?: string;
 
@@ -41,9 +44,6 @@ export class Job {
     default: JobStatusEnum.ACTIVE,
   })
   status: JobStatusEnum;
-
-  @Column({ type: 'varchar' })
-  location: string;
 
   @Column({
     type: 'enum',

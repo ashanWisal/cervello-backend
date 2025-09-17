@@ -22,6 +22,14 @@ export class CreateJobDto {
   @ApiProperty({ description: 'The title of the job' })
   title: string;
 
+  @IsNumber()
+  @ApiProperty({
+    description:
+      'The ID of the region the user belongs to. This is a numeric identifier for the region.',
+    example: 101,
+  })
+  region_id: number;
+
   @IsString()
   @ApiProperty({ description: 'The description of the job' })
   description: string;
@@ -50,10 +58,6 @@ export class CreateJobDto {
   @IsNumber()
   @ApiProperty({ description: 'The salary for the job' })
   salary: number;
-
-  @IsString()
-  @ApiProperty({ description: 'The location of the job' })
-  location: string;
 
   @IsString()
   @ApiProperty({ description: 'The last experience for the job' })
