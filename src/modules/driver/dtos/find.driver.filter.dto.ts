@@ -26,6 +26,14 @@ export class FindAllDriverFilterDto {
   @IsOptional()
   is_company_employee?: boolean;
 
+  @ApiPropertyOptional({
+    type: Boolean,
+    description:
+      'Show W2 company employees + all partners (owner-operator/lease-own)',
+  })
+  @IsOptional()
+  show_company_w2_and_all_partners?: boolean;
+
   @ApiPropertyOptional({ enum: DriverTypeEnum, description: 'Driver Type' })
   @IsOptional()
   @IsEnum(DriverTypeEnum)
