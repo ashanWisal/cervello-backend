@@ -11,7 +11,6 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 import { AvailabilityStatusEnum } from '../enums/availability-status.enum';
-import { TrailerTypeEnum } from '../enums/trailer-type.enum';
 import { TransmissionEnum } from '../enums/transmission.enum';
 import { TruckTypeEnum } from '../enums/truck-type.enum';
 
@@ -37,11 +36,11 @@ export class Truck {
   @Column({ nullable: true })
   assigned_driver_id: number;
 
-  @Column({ type: 'enum', enum: TruckTypeEnum })
-  truck_type: TruckTypeEnum;
+  @Column({ type: 'enum', enum: TruckTypeEnum, nullable: true })
+  truck_type?: TruckTypeEnum;
 
-  @Column({ type: 'enum', enum: TrailerTypeEnum })
-  trailer_type: TrailerTypeEnum;
+  @Column({ type: 'decimal', default: 0, nullable: false })
+  weight_capacity: number;
 
   @Column({ type: 'enum', enum: TransmissionEnum })
   transmission: TransmissionEnum;

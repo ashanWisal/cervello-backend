@@ -9,7 +9,6 @@ import {
   IsString,
 } from 'class-validator';
 import { AvailabilityStatusEnum } from '../enums/availability-status.enum';
-import { TrailerTypeEnum } from '../enums/trailer-type.enum';
 import { TransmissionEnum } from '../enums/transmission.enum';
 import { TruckTypeEnum } from '../enums/truck-type.enum';
 
@@ -28,8 +27,8 @@ export class TruckFilterDto {
   truck_type?: TruckTypeEnum;
 
   @IsOptional()
-  @IsEnum(TrailerTypeEnum)
-  trailer_type?: TrailerTypeEnum;
+  @IsNumber()
+  weight_capacity?: number;
 
   @IsOptional()
   @IsEnum(TransmissionEnum)

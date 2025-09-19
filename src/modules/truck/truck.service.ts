@@ -62,7 +62,7 @@ export class TruckService {
     const {
       is_company_vehicle,
       truck_type,
-      trailer_type,
+
       transmission,
       availability_status,
       make,
@@ -120,12 +120,6 @@ export class TruckService {
     if (truck_type) {
       qb.andWhere(`${TableAlias.TRUCK}.truck_type = :truck_type`, {
         truck_type,
-      });
-    }
-
-    if (trailer_type) {
-      qb.andWhere(`${TableAlias.TRUCK}.trailer_type = :trailer_type`, {
-        trailer_type,
       });
     }
 

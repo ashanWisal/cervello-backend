@@ -1,4 +1,4 @@
 export enum TransmissionEnum {
-  MANUAL = 'manual',
-  AUTOMATIC = 'automatic',
+  MANUAL = 'Manual',
+  AUTOMATIC = 'Automatic',
 }

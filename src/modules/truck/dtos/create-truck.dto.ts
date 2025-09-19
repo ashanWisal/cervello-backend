@@ -10,7 +10,6 @@ import {
   MaxLength,
 } from 'class-validator';
 import { AvailabilityStatusEnum } from '../enums/availability-status.enum';
-import { TrailerTypeEnum } from '../enums/trailer-type.enum';
 import { TransmissionEnum } from '../enums/transmission.enum';
 import { TruckTypeEnum } from '../enums/truck-type.enum';
 
@@ -39,16 +38,21 @@ export class CreateTruckDto {
   })
   assigned_driver_id?: number;
 
+  @IsOptional()
   @IsEnum(TruckTypeEnum)
-  @ApiProperty({ description: 'Type of truck', enum: TruckTypeEnum })
-  truck_type: TruckTypeEnum;
-
-  @IsEnum(TrailerTypeEnum)
   @ApiProperty({
-    description: 'Type of trailer attached to the truck',
-    enum: TrailerTypeEnum,
+    description: 'Type of truck',
+    enum: TruckTypeEnum,
+    required: false,
   })
-  trailer_type: TrailerTypeEnum;
+  truck_type?: TruckTypeEnum;
+
+  @IsNotEmpty()
+  @ApiProperty({
+    description: 'Weight capacity of the truck',
+    example: 45000,
+  })
+  weight_capacity: number;
 
   @IsEnum(TransmissionEnum)
   @ApiProperty({
@@ -69,13 +73,14 @@ export class CreateTruckDto {
   @ApiProperty({ description: 'Truck registration number' })
   truck_reg_no: string;
 
+  @IsOptional()
   @IsString()
-  @IsNotEmpty()
   @ApiProperty({
     description: 'Interior unit of measurement (e.g., feet, meters)',
     example: 'feet',
+    required: false,
   })
-  interior_unit: string;
+  interior_unit?: string;
 
   @IsNotEmpty()
   @ApiProperty({
@@ -98,34 +103,38 @@ export class CreateTruckDto {
   })
   interior_height: number;
 
+  @IsOptional()
   @IsString()
-  @IsNotEmpty()
   @ApiProperty({
     description: 'Exterior unit of measurement (e.g., feet, meters)',
     example: 'feet',
+    required: false,
   })
-  exterior_unit: string;
+  exterior_unit?: string;
 
-  @IsNotEmpty()
+  @IsOptional()
   @ApiProperty({
     description: 'Exterior length of the truck',
     example: 24,
+    required: false,
   })
-  exterior_length: number;
+  exterior_length?: number;
 
-  @IsNotEmpty()
+  @IsOptional()
   @ApiProperty({
     description: 'Exterior width of the truck',
     example: 8.5,
+    required: false,
   })
-  exterior_width: number;
+  exterior_width?: number;
 
-  @IsNotEmpty()
+  @IsOptional()
   @ApiProperty({
     description: 'Exterior height of the truck',
     example: 9,
+    required: false,
   })
-  exterior_height: number;
+  exterior_height?: number;
 
   @IsString()
   @IsNotEmpty()
