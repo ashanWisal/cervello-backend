@@ -232,4 +232,24 @@ export class QuoteManagerService {
 
     return await query.getMany();
   }
+
+  // Dashboard statistics method for AdminService
+  async getQuoteManagerEmployeeCount(
+    startDate?: string,
+    endDate?: string,
+  ): Promise<number> {
+    let query = this.queryBuilder()
+      .leftJoin(`${TableAlias.QUOTE_MANAGER}.user`, 'user')
+      .leftJoin('user.role', 'role')
+      .where('role.name = :qmRole', { qmRole: UserRoleEnum.QUOTE_MANAGER });
+
+    if (startDate && endDate) {
+      query = query.andWhere(
+        `${TableAlias.QUOTE_MANAGER}.created_at BETWEEN :startDate AND :endDate`,
+        { startDate, endDate },
+      );
+    }
+
+    return await query.getCount();
+  }
 }

@@ -65,6 +65,31 @@ export class CustomerService {
     return await this.shipmentService.acceptOrReject(id, dto);
   }
 
+  // Dashboard statistics method for AdminService
+  async getRegisteredCustomersCount(
+    regionId: number,
+    startDate?: string,
+    endDate?: string,
+  ): Promise<number> {
+    let query = this.queryBuilder()
+      .leftJoin(`${TableAlias.CUSTOMER}.user`, 'user')
+      .where('user.is_verified = :isVerified', { isVerified: true })
+      .andWhere('user.is_active = :isActive', { isActive: true });
+
+    if (regionId) {
+      query = query.andWhere('user.region_id = :regionId', { regionId });
+    }
+
+    if (startDate && endDate) {
+      query = query.andWhere(
+        `${TableAlias.CUSTOMER}.created_at BETWEEN :startDate AND :endDate`,
+        { startDate, endDate },
+      );
+    }
+
+    return await query.getCount();
+  }
+
   async findOne(id: number): Promise<Customer> {
     return await this.queryBuilder()
       .leftJoinAndSelect(`${TableAlias.CUSTOMER}.user`, 'user')

@@ -204,4 +204,24 @@ export class HrService {
 
     return await query.getMany();
   }
+
+  // Dashboard statistics method for AdminService
+  async getHREmployeeCount(
+    startDate?: string,
+    endDate?: string,
+  ): Promise<number> {
+    let query = this.queryBuilder()
+      .leftJoin(`${TableAlias.HR}.user`, 'user')
+      .leftJoin('user.role', 'role')
+      .where('role.name = :hrRole', { hrRole: UserRoleEnum.HR });
+
+    if (startDate && endDate) {
+      query = query.andWhere(
+        `${TableAlias.HR}.created_at BETWEEN :startDate AND :endDate`,
+        { startDate, endDate },
+      );
+    }
+
+    return await query.getCount();
+  }
 }
