@@ -16,6 +16,7 @@ import { JobApplicantService } from './job-applicant.service';
 import { ApplicantService } from './applicant.service';
 import { JobApplicantStatisticsDto } from '../dtos/job-applicant-statistics.dto';
 import { JobApplicant } from '../entities/job-applicant.entity';
+import { UserRoleEnum } from '../../user/enums/user-roles.enum';
 
 @Injectable()
 export class JobService {
@@ -132,5 +133,31 @@ export class JobService {
 
   async findApplicant(applicantId: number): Promise<JobApplicant> {
     return await this.jobApplicantService.findOne(applicantId);
+  }
+
+  // Dashboard statistics method for AdminService
+  async getJobsCreatedByHRCount(
+    regionId: number,
+    startDate?: string,
+    endDate?: string,
+  ): Promise<number> {
+    let query = this.queryBuilder()
+      .leftJoin('jobs.user', 'user')
+      .leftJoin('user.role', 'role')
+      .where('role.name = :hrRole', { hrRole: UserRoleEnum.HR })
+      .andWhere('jobs.deleted_at IS NULL');
+
+    if (regionId) {
+      query = query.andWhere('user.region_id = :regionId', { regionId });
+    }
+
+    if (startDate && endDate) {
+      query = query.andWhere(
+        'jobs.created_at BETWEEN :startDate AND :endDate',
+        { startDate, endDate },
+      );
+    }
+
+    return await query.getCount();
   }
 }

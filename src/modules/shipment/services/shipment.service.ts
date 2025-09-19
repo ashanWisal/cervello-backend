@@ -482,4 +482,99 @@ export class ShipmentService {
   async getStats(user: User): Promise<Shipment> {
     return await this.shipmentOrderService.getStats(user);
   }
+
+  // Dashboard statistics methods for AdminService
+  async getTotalQuotationsCount(
+    regionId: number,
+    startDate?: string,
+    endDate?: string,
+  ): Promise<number> {
+    let query = this.queryBuilder().where(
+      `${TableAlias.SHIPMENT}.deleted_at IS NULL`,
+    );
+
+    if (regionId) {
+      query = query.andWhere(
+        '(pickup_country_id = :regionId OR drop_off_country_id = :regionId)',
+        { regionId },
+      );
+    }
+
+    if (startDate && endDate) {
+      query = query.andWhere(
+        `${TableAlias.SHIPMENT}.created_at BETWEEN :startDate AND :endDate`,
+        { startDate, endDate },
+      );
+    }
+
+    return await query.getCount();
+  }
+
+  async getApprovedQuotationsCount(
+    regionId: number,
+    startDate?: string,
+    endDate?: string,
+  ): Promise<number> {
+    let query = this.queryBuilder()
+      .where(`${TableAlias.SHIPMENT}.deleted_at IS NULL`)
+      .andWhere(`${TableAlias.SHIPMENT}.negotiation_state = :acceptedState`, {
+        acceptedState: NegotiationStateEnum.ACCEPTED,
+      });
+
+    if (regionId) {
+      query = query.andWhere(
+        '(pickup_country_id = :regionId OR drop_off_country_id = :regionId)',
+        { regionId },
+      );
+    }
+
+    if (startDate && endDate) {
+      query = query.andWhere(
+        `${TableAlias.SHIPMENT}.created_at BETWEEN :startDate AND :endDate`,
+        { startDate, endDate },
+      );
+    }
+
+    return await query.getCount();
+  }
+
+  async getRejectedQuotationsCount(
+    regionId: number,
+    startDate?: string,
+    endDate?: string,
+  ): Promise<number> {
+    let query = this.queryBuilder()
+      .where(`${TableAlias.SHIPMENT}.deleted_at IS NULL`)
+      .andWhere(`${TableAlias.SHIPMENT}.negotiation_state = :rejectedState`, {
+        rejectedState: NegotiationStateEnum.REJECTED,
+      });
+
+    if (regionId) {
+      query = query.andWhere(
+        '(pickup_country_id = :regionId OR drop_off_country_id = :regionId)',
+        { regionId },
+      );
+    }
+
+    if (startDate && endDate) {
+      query = query.andWhere(
+        `${TableAlias.SHIPMENT}.created_at BETWEEN :startDate AND :endDate`,
+        { startDate, endDate },
+      );
+    }
+
+    return await query.getCount();
+  }
+
+  async getTotalRevenue(
+    regionId: number,
+    startDate?: string,
+    endDate?: string,
+  ): Promise<number> {
+    return await this.shipmentOrderService.getTotalRevenue(
+      regionId,
+      startDate,
+      endDate,
+    );
+  }
 }

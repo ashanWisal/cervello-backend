@@ -76,4 +76,12 @@ export class DashboardStatsDto {
     },
   })
   total_employees: number;
+
+  @ApiProperty({
+    description: 'Total number of jobs created by HR users in the region',
+    type: Number,
+    example: 12,
+    minimum: 0,
+  })
+  total_jobs_created_by_hr: number;
 }

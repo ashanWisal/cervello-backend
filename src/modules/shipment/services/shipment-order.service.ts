@@ -513,4 +513,63 @@ export class ShipmentOrderService {
       total_assigned_shipments: totalCount,
     };
   }
+
+  // Dashboard statistics methods for AdminService
+  async getCompletedOrdersCount(
+    regionId: number,
+    startDate?: string,
+    endDate?: string,
+  ): Promise<number> {
+    let query = this.queryBuilder(`${TableAlias.SHIPMENT_ORDER}`)
+      .leftJoin(`${TableAlias.SHIPMENT_ORDER}.shipment`, 'shipments')
+      .where(`${TableAlias.SHIPMENT_ORDER}.order_status = :completedStatus`, {
+        completedStatus: DeliveryStatusEnum.COMPLETED,
+      })
+      .andWhere(`${TableAlias.SHIPMENT_ORDER}.deleted_at IS NULL`);
+
+    if (regionId) {
+      query = query.andWhere(
+        '(shipments.pickup_country_id = :regionId OR shipments.drop_off_country_id = :regionId)',
+        { regionId },
+      );
+    }
+
+    if (startDate && endDate) {
+      query = query.andWhere(
+        `${TableAlias.SHIPMENT_ORDER}.created_at BETWEEN :startDate AND :endDate`,
+        { startDate, endDate },
+      );
+    }
+
+    return await query.getCount();
+  }
+
+  async getTotalRevenue(
+    regionId: number,
+    startDate?: string,
+    endDate?: string,
+  ): Promise<number> {
+    let query = this.queryBuilder(`${TableAlias.SHIPMENT_ORDER}`)
+      .leftJoin(`${TableAlias.SHIPMENT_ORDER}.shipment`, 'shipments')
+      .select('SUM(shipments.quote_amount)', 'total_revenue')
+      .where(`${TableAlias.SHIPMENT_ORDER}.id IS NOT NULL`) // Any shipment_order means confirmed business
+      .andWhere(`${TableAlias.SHIPMENT_ORDER}.deleted_at IS NULL`);
+
+    if (regionId) {
+      query = query.andWhere(
+        '(shipments.pickup_country_id = :regionId OR shipments.drop_off_country_id = :regionId)',
+        { regionId },
+      );
+    }
+
+    if (startDate && endDate) {
+      query = query.andWhere(
+        `${TableAlias.SHIPMENT_ORDER}.created_at BETWEEN :startDate AND :endDate`,
+        { startDate, endDate },
+      );
+    }
+
+    const result = await query.getRawOne();
+    return parseFloat(result?.total_revenue || '0');
+  }
 }

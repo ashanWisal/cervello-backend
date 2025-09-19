@@ -163,4 +163,26 @@ export class DispatcherService {
     const result = await query.getMany();
     return result;
   }
+
+  // Dashboard statistics method for AdminService
+  async getDispatcherEmployeeCount(
+    startDate?: string,
+    endDate?: string,
+  ): Promise<number> {
+    let query = this.queryBuilder()
+      .leftJoin(`${TableAlias.DISPATCHER}.user`, 'user')
+      .leftJoin('user.role', 'role')
+      .where('role.name = :dispatcherRole', {
+        dispatcherRole: UserRoleEnum.DISPATCHER,
+      });
+
+    if (startDate && endDate) {
+      query = query.andWhere(
+        `${TableAlias.DISPATCHER}.created_at BETWEEN :startDate AND :endDate`,
+        { startDate, endDate },
+      );
+    }
+
+    return await query.getCount();
+  }
 }
