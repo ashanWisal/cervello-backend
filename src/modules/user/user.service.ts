@@ -41,7 +41,9 @@ export class UserService {
       const user = await this.userRepository
         .createQueryBuilder('user')
         .leftJoinAndSelect('user.role', 'role')
+        .leftJoinAndSelect('user.region', 'region')
         .where('user.id = :id', { id })
+        .select(['user', 'role.name', 'region.name'])
         .getOne();
       if (!user) {
         throw new Error('User not found');
