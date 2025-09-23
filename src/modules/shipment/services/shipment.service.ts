@@ -553,28 +553,28 @@ export class ShipmentService {
     return await query.getCount();
   }
 
-  async getTotalRevenue(dto: DashboardQueryDto): Promise<number> {
-    let query = this.queryBuilder()
-      .select(`SUM(${TableAlias.SHIPMENT}.quote_amount)`, 'total_revenue')
-      .leftJoin(`${TableAlias.SHIPMENT}.shipment_order`, 'shipment_order')
-      .where(`${TableAlias.SHIPMENT}.deleted_at IS NULL`)
-      .andWhere('shipment_order.id IS NOT NULL');
+  // async getTotalRevenue(dto: DashboardQueryDto): Promise<number> {
+  //   let query = this.queryBuilder()
+  //     .select(`SUM(${TableAlias.SHIPMENT}.quote_amount)`, 'total_revenue')
+  //     .leftJoin(`${TableAlias.SHIPMENT}.shipment_order`, 'shipment_order')
+  //     .where(`${TableAlias.SHIPMENT}.deleted_at IS NULL`)
+  //     .andWhere('shipment_order.id IS NOT NULL');
 
-    if (dto.region_id) {
-      query = query.andWhere(
-        '(pickup_country_id = :regionId OR drop_off_country_id = :regionId)',
-        { regionId: dto.region_id },
-      );
-    }
+  //   if (dto.region_id) {
+  //     query = query.andWhere(
+  //       '(pickup_country_id = :regionId OR drop_off_country_id = :regionId)',
+  //       { regionId: dto.region_id },
+  //     );
+  //   }
 
-    if (dto.start_date && dto.end_date) {
-      query = query.andWhere(
-        `${TableAlias.SHIPMENT}.created_at BETWEEN :startDate AND :endDate`,
-        { startDate: dto.start_date, endDate: dto.end_date },
-      );
-    }
+  //   if (dto.start_date && dto.end_date) {
+  //     query = query.andWhere(
+  //       `${TableAlias.SHIPMENT}.created_at BETWEEN :startDate AND :endDate`,
+  //       { startDate: dto.start_date, endDate: dto.end_date },
+  //     );
+  //   }
 
-    const result = await query.getRawOne();
-    return parseFloat(result?.total_revenue || '0');
-  }
+  //   const result = await query.getRawOne();
+  //   return parseFloat(result?.total_revenue || '0');
+  // }
 }

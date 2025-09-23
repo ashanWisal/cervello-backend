@@ -159,7 +159,11 @@ export class AdminService {
         start_date: queryDto.start_date,
         end_date: queryDto.end_date,
       }),
-      this.shipmentService.getTotalRevenue({ region_id: adminRegionId }),
+      this.shipmentOrderService.getTotalRevenue({
+        region_id: adminRegionId,
+        start_date: queryDto.start_date,
+        end_date: queryDto.end_date,
+      }),
       this.customerService.getRegisteredCustomersCount({
         region_id: adminRegionId,
       }),
