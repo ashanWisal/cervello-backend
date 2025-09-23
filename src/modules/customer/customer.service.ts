@@ -14,6 +14,7 @@ import { QuoteAcceptReject } from './dto/quote-accept-reject.dto';
 import { Customer } from './entities/customer.entity';
 import { UpdateCustomerDto } from './dto/update.customer.dto';
 import { TableAlias } from '@app/database/enums/table-alias.enum';
+import { DashboardQueryDto } from '../admin/dto';
 
 @Injectable()
 export class CustomerService {
@@ -66,24 +67,20 @@ export class CustomerService {
   }
 
   // Dashboard statistics method for AdminService
-  async getRegisteredCustomersCount(
-    regionId: number,
-    startDate?: string,
-    endDate?: string,
-  ): Promise<number> {
-    let query = this.queryBuilder()
-      .leftJoin(`${TableAlias.CUSTOMER}.user`, 'user')
-      .where('user.is_verified = :isVerified', { isVerified: true })
-      .andWhere('user.is_active = :isActive', { isActive: true });
+  async getRegisteredCustomersCount(dto: DashboardQueryDto): Promise<number> {
+    let query = this.queryBuilder();
 
-    if (regionId) {
-      query = query.andWhere('user.region_id = :regionId', { regionId });
+    if (dto.region_id) {
+      query.leftJoin(`${TableAlias.CUSTOMER}.user`, 'user');
+      query.where('user.is_verified = :isVerified', { isVerified: true });
+      query.andWhere('user.is_active = :isActive', { isActive: true });
+      query.andWhere('user.region_id = :regionId', { regionId: dto.region_id });
     }
 
-    if (startDate && endDate) {
+    if (dto.start_date && dto.end_date) {
       query = query.andWhere(
         `${TableAlias.CUSTOMER}.created_at BETWEEN :startDate AND :endDate`,
-        { startDate, endDate },
+        { startDate: dto.start_date, endDate: dto.end_date },
       );
     }
 

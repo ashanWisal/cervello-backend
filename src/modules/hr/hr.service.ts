@@ -24,6 +24,7 @@ import { QuoteManagerService } from '../quote-manager/quote-manager.service';
 import { FindFilteredJobDto } from '../job/dtos/find-filtered-jobs.dto';
 import { FindAllDriverFilterDto } from '../driver/dtos/find.driver.filter.dto';
 import { JobApplicantService } from '../job/services/job-applicant.service';
+import { DashboardQueryDto } from '../admin/dto';
 
 @Injectable()
 export class HrService {
@@ -206,19 +207,20 @@ export class HrService {
   }
 
   // Dashboard statistics method for AdminService
-  async getHREmployeeCount(
-    startDate?: string,
-    endDate?: string,
-  ): Promise<number> {
-    let query = this.queryBuilder()
-      .leftJoin(`${TableAlias.HR}.user`, 'user')
-      .leftJoin('user.role', 'role')
-      .where('role.name = :hrRole', { hrRole: UserRoleEnum.HR });
+  async getHREmployeeCount(dto: DashboardQueryDto): Promise<number> {
+    let query = this.queryBuilder();
 
-    if (startDate && endDate) {
+    if (dto.region_id) {
+      query.leftJoin(`${TableAlias.HR}.user`, 'user');
+      query.leftJoin('user.role', 'role');
+      query.where('role.name = :hrRole', { hrRole: UserRoleEnum.HR });
+      query.andWhere('user.region_id = :regionId', { regionId: dto.region_id });
+    }
+
+    if (dto.start_date && dto.end_date) {
       query = query.andWhere(
         `${TableAlias.HR}.created_at BETWEEN :startDate AND :endDate`,
-        { startDate, endDate },
+        { startDate: dto.start_date, endDate: dto.end_date },
       );
     }
 

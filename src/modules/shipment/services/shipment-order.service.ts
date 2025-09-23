@@ -1,5 +1,5 @@
 import { TableAlias } from '@app/database/enums/table-alias.enum';
-import { OrdersQueryDto } from '@app/modules/admin/dto';
+import { DashboardQueryDto, OrdersQueryDto } from '@app/modules/admin/dto';
 import { AcceptRejectInviteDto } from '@app/modules/driver/dtos/accept-reject-invite.dto';
 import { AssignDriverTruckDto } from '@app/modules/driver/dtos/assign-driver-truck.dto';
 import { OrderAssignedFilters } from '@app/modules/driver/dtos/order-assigned.dto';
@@ -515,11 +515,7 @@ export class ShipmentOrderService {
   }
 
   // Dashboard statistics methods for AdminService
-  async getCompletedOrdersCount(
-    regionId: number,
-    startDate?: string,
-    endDate?: string,
-  ): Promise<number> {
+  async getCompletedOrdersCount(dto: DashboardQueryDto): Promise<number> {
     let query = this.queryBuilder(`${TableAlias.SHIPMENT_ORDER}`)
       .leftJoin(`${TableAlias.SHIPMENT_ORDER}.shipment`, 'shipments')
       .where(`${TableAlias.SHIPMENT_ORDER}.order_status = :completedStatus`, {
@@ -527,45 +523,40 @@ export class ShipmentOrderService {
       })
       .andWhere(`${TableAlias.SHIPMENT_ORDER}.deleted_at IS NULL`);
 
-    if (regionId) {
+    if (dto.region_id) {
       query = query.andWhere(
         '(shipments.pickup_country_id = :regionId OR shipments.drop_off_country_id = :regionId)',
-        { regionId },
+        { regionId: dto.region_id },
       );
     }
 
-    if (startDate && endDate) {
+    if (dto.end_date && dto.end_date) {
       query = query.andWhere(
         `${TableAlias.SHIPMENT_ORDER}.created_at BETWEEN :startDate AND :endDate`,
-        { startDate, endDate },
+        { startDate: dto.start_date, endDate: dto.end_date },
       );
     }
 
     return await query.getCount();
   }
 
-  async getTotalRevenue(
-    regionId: number,
-    startDate?: string,
-    endDate?: string,
-  ): Promise<number> {
+  async getTotalRevenue(dto: DashboardQueryDto): Promise<number> {
     let query = this.queryBuilder(`${TableAlias.SHIPMENT_ORDER}`)
       .leftJoin(`${TableAlias.SHIPMENT_ORDER}.shipment`, 'shipments')
       .select('SUM(shipments.quote_amount)', 'total_revenue')
-      .where(`${TableAlias.SHIPMENT_ORDER}.id IS NOT NULL`) // Any shipment_order means confirmed business
-      .andWhere(`${TableAlias.SHIPMENT_ORDER}.deleted_at IS NULL`);
+      .where(`${TableAlias.SHIPMENT_ORDER}.deleted_at IS NULL`);
 
-    if (regionId) {
+    if (dto.region_id) {
       query = query.andWhere(
         '(shipments.pickup_country_id = :regionId OR shipments.drop_off_country_id = :regionId)',
-        { regionId },
+        { regionId: dto.region_id },
       );
     }
 
-    if (startDate && endDate) {
+    if (dto.start_date && dto.end_date) {
       query = query.andWhere(
         `${TableAlias.SHIPMENT_ORDER}.created_at BETWEEN :startDate AND :endDate`,
-        { startDate, endDate },
+        { startDate: dto.start_date, endDate: dto.end_date },
       );
     }
 
