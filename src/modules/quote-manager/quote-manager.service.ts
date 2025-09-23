@@ -25,6 +25,7 @@ import { UpdateQuoteManagerDto } from './dtos/update-quote-manager.dto';
 import { QuoteManager } from './entities/quote-manager.entity';
 import { ShipmentInvoiceService } from '../shipment/services/shipment-invoice.service';
 import { User } from '../user/entities/user.entity';
+import { DashboardQueryDto } from '../admin/dto';
 
 @Injectable()
 export class QuoteManagerService {
@@ -234,19 +235,23 @@ export class QuoteManagerService {
   }
 
   // Dashboard statistics method for AdminService
-  async getQuoteManagerEmployeeCount(
-    startDate?: string,
-    endDate?: string,
-  ): Promise<number> {
-    let query = this.queryBuilder()
-      .leftJoin(`${TableAlias.QUOTE_MANAGER}.user`, 'user')
-      .leftJoin('user.role', 'role')
-      .where('role.name = :qmRole', { qmRole: UserRoleEnum.QUOTE_MANAGER });
+  async getQuoteManagerEmployeeCount(dto: DashboardQueryDto): Promise<number> {
+    let query = this.queryBuilder();
 
-    if (startDate && endDate) {
+    if (dto.region_id) {
+      query.leftJoin(`${TableAlias.QUOTE_MANAGER}.user`, 'user');
+      query.leftJoin('user.role', 'role');
+      query.where('role.name = :qmRole', {
+        qmRole: UserRoleEnum.QUOTE_MANAGER,
+      });
+
+      query.andWhere('user.region_id = :regionId', { regionId: dto.region_id });
+    }
+
+    if (dto.start_date && dto.end_date) {
       query = query.andWhere(
         `${TableAlias.QUOTE_MANAGER}.created_at BETWEEN :startDate AND :endDate`,
-        { startDate, endDate },
+        { startDate: dto.start_date, endDate: dto.end_date },
       );
     }
 

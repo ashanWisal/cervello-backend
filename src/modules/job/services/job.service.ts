@@ -17,6 +17,7 @@ import { ApplicantService } from './applicant.service';
 import { JobApplicantStatisticsDto } from '../dtos/job-applicant-statistics.dto';
 import { JobApplicant } from '../entities/job-applicant.entity';
 import { UserRoleEnum } from '../../user/enums/user-roles.enum';
+import { DashboardQueryDto } from '@app/modules/admin/dto';
 
 @Injectable()
 export class JobService {
@@ -136,25 +137,21 @@ export class JobService {
   }
 
   // Dashboard statistics method for AdminService
-  async getJobsCreatedByHRCount(
-    regionId: number,
-    startDate?: string,
-    endDate?: string,
-  ): Promise<number> {
-    let query = this.queryBuilder()
-      .leftJoin('jobs.user', 'user')
-      .leftJoin('user.role', 'role')
-      .where('role.name = :hrRole', { hrRole: UserRoleEnum.HR })
-      .andWhere('jobs.deleted_at IS NULL');
+  async getJobsCreatedByHRCount(dto: DashboardQueryDto): Promise<number> {
+    let query = this.queryBuilder();
 
-    if (regionId) {
-      query = query.andWhere('user.region_id = :regionId', { regionId });
+    if (dto.region_id) {
+      query.leftJoin('jobs.user', 'user');
+      query.leftJoin('user.role', 'role');
+      query.where('role.name = :hrRole', { hrRole: UserRoleEnum.HR });
+      query.andWhere('jobs.deleted_at IS NULL');
+      query.andWhere('user.region_id = :regionId', { regionId: dto.region_id });
     }
 
-    if (startDate && endDate) {
+    if (dto.start_date && dto.end_date) {
       query = query.andWhere(
         'jobs.created_at BETWEEN :startDate AND :endDate',
-        { startDate, endDate },
+        { startDate: dto.start_date, endDate: dto.end_date },
       );
     }
 

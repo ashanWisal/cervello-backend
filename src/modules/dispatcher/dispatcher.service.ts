@@ -19,6 +19,7 @@ import { Dispatcher } from './entities/dispatcher.entity';
 import { FindAllDispatcherFilterDto } from './dtos/find-all-dispatcher-filter.dto';
 import { UserRoleEnum } from '../user/enums/user-roles.enum';
 import { UpdateShipmentOrderDto } from '../shipment/dtos/update-shipment-order.dto';
+import { DashboardQueryDto } from '../admin/dto';
 
 @Injectable()
 export class DispatcherService {
@@ -165,21 +166,22 @@ export class DispatcherService {
   }
 
   // Dashboard statistics method for AdminService
-  async getDispatcherEmployeeCount(
-    startDate?: string,
-    endDate?: string,
-  ): Promise<number> {
-    let query = this.queryBuilder()
-      .leftJoin(`${TableAlias.DISPATCHER}.user`, 'user')
-      .leftJoin('user.role', 'role')
-      .where('role.name = :dispatcherRole', {
+  async getDispatcherEmployeeCount(dto: DashboardQueryDto): Promise<number> {
+    let query = this.queryBuilder();
+
+    if (dto.region_id) {
+      query.leftJoin(`${TableAlias.DISPATCHER}.user`, 'user');
+      query.leftJoin('user.role', 'role');
+      query.where('role.name = :dispatcherRole', {
         dispatcherRole: UserRoleEnum.DISPATCHER,
       });
+      query.andWhere('user.region_id = :regionId', { regionId: dto.region_id });
+    }
 
-    if (startDate && endDate) {
+    if (dto.start_date && dto.end_date) {
       query = query.andWhere(
         `${TableAlias.DISPATCHER}.created_at BETWEEN :startDate AND :endDate`,
-        { startDate, endDate },
+        { startDate: dto.start_date, endDate: dto.end_date },
       );
     }
 

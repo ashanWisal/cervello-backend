@@ -26,12 +26,14 @@ import { Admin } from './entities/admin.entity';
 export class AdminController {
   constructor(private readonly adminService: AdminService) {}
 
+  @AdminOnly()
+  @SuperAdminOnly()
   @Get('dashboard')
   async getDashboard(
     @GetUser() user: User,
-    @Query() queryDto: DashboardQueryDto,
+    @Query() query?: DashboardQueryDto,
   ) {
-    return await this.adminService.getDashboardStats(user, queryDto);
+    return await this.adminService.getDashboardStats(user, query);
   }
 
   @AdminOnly()

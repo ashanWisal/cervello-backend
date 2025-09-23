@@ -122,14 +122,13 @@ export class AdminService {
 
   async getDashboardStats(
     user: User,
-    queryDto?: DashboardQueryDto,
+    queryDto: DashboardQueryDto,
   ): Promise<DashboardStatsDto> {
-    const { start_date, end_date, region_id } = queryDto || {};
+    let adminRegionId: number | undefined;
+    if (user.role === (UserRoleEnum.ADMIN as any)) {
+      adminRegionId = user.region_id;
+    }
 
-    // Use admin's region if no region_id is provided in query
-    const adminRegionId = region_id || user.region_id;
-
-    // Use Promise.all for parallel execution to improve performance
     const [
       total_quotations_received,
       approved_quotations,
@@ -140,38 +139,42 @@ export class AdminService {
       total_employees,
       total_jobs_created_by_hr,
     ] = await Promise.all([
-      this.shipmentService.getTotalQuotationsCount(
-        adminRegionId,
-        start_date,
-        end_date,
-      ),
-      this.shipmentService.getApprovedQuotationsCount(
-        adminRegionId,
-        start_date,
-        end_date,
-      ),
-      this.shipmentService.getRejectedQuotationsCount(
-        adminRegionId,
-        start_date,
-        end_date,
-      ),
-      this.shipmentOrderService.getCompletedOrdersCount(
-        adminRegionId,
-        start_date,
-        end_date,
-      ),
-      this.shipmentService.getTotalRevenue(adminRegionId, start_date, end_date),
-      this.customerService.getRegisteredCustomersCount(
-        adminRegionId,
-        start_date,
-        end_date,
-      ),
-      this.getTotalEmployees(user, queryDto),
-      this.jobService.getJobsCreatedByHRCount(
-        adminRegionId,
-        start_date,
-        end_date,
-      ),
+      this.shipmentService.getTotalQuotationsCount({
+        region_id: adminRegionId,
+        start_date: queryDto.start_date,
+        end_date: queryDto.end_date,
+      }),
+      this.shipmentService.getApprovedQuotationsCount({
+        region_id: adminRegionId,
+        start_date: queryDto.start_date,
+        end_date: queryDto.end_date,
+      }),
+      this.shipmentService.getRejectedQuotationsCount({
+        region_id: adminRegionId,
+        start_date: queryDto.start_date,
+        end_date: queryDto.end_date,
+      }),
+      this.shipmentOrderService.getCompletedOrdersCount({
+        region_id: adminRegionId,
+        start_date: queryDto.start_date,
+        end_date: queryDto.end_date,
+      }),
+      this.shipmentService.getTotalRevenue({ region_id: adminRegionId }),
+      this.customerService.getRegisteredCustomersCount({
+        region_id: adminRegionId,
+      }),
+
+      this.getTotalEmployees(user, {
+        region_id: adminRegionId,
+        start_date: queryDto.start_date,
+        end_date: queryDto.end_date,
+      }),
+
+      this.jobService.getJobsCreatedByHRCount({
+        region_id: adminRegionId,
+        start_date: queryDto.start_date,
+        end_date: queryDto.end_date,
+      }),
     ]);
 
     return {
@@ -191,7 +194,6 @@ export class AdminService {
     queryDto?: DashboardQueryDto,
   ): Promise<number> {
     const userRole = user.role as unknown as UserRoleEnum;
-    const { start_date, end_date } = queryDto || {};
 
     const allowedRoles = ROLE_HIERARCHY[userRole] || [];
 
@@ -206,25 +208,19 @@ export class AdminService {
 
     // Count HR employees
     if (allowedRoles.includes(UserRoleEnum.HR)) {
-      totalHr = await this.hrService.getHREmployeeCount(start_date, end_date);
+      totalHr = await this.hrService.getHREmployeeCount(queryDto);
     }
 
     // Count Quote Managers
     if (allowedRoles.includes(UserRoleEnum.QUOTE_MANAGER)) {
       totalQuoteManagers =
-        await this.quotemanagerService.getQuoteManagerEmployeeCount(
-          start_date,
-          end_date,
-        );
+        await this.quotemanagerService.getQuoteManagerEmployeeCount(queryDto);
     }
 
     // Count Dispatchers
     if (allowedRoles.includes(UserRoleEnum.DISPATCHER)) {
       totalDispatchers =
-        await this.dispatcherService.getDispatcherEmployeeCount(
-          start_date,
-          end_date,
-        );
+        await this.dispatcherService.getDispatcherEmployeeCount(queryDto);
     }
 
     // Count W2 Drivers (company employees)
