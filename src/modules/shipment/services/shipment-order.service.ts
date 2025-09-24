@@ -22,6 +22,7 @@ import { ShipmentOrder } from '../entities/shipment-order.entity';
 import { AssigneeStatusEnum } from '../enums/assginee-status.enum';
 import { DriverService } from '@app/modules/driver/driver.service';
 import { ShipmentEmailService } from './shipment-email.service';
+import { UserRoleEnum } from '@app/modules/user/enums/user-roles.enum';
 
 @Injectable()
 export class ShipmentOrderService {
@@ -447,8 +448,12 @@ export class ShipmentOrderService {
   async getOrders(user: User, queryDto?: OrdersQueryDto) {
     const { order_status, start_date, end_date } = queryDto || {};
 
+    let adminRegionId: number | undefined;
+
+    if (user.role === (UserRoleEnum.ADMIN as unknown)) {
+      adminRegionId = user.region_id;
+    }
     // Always filter by admin's region
-    const adminRegionId = user.region_id;
 
     let query = this.queryBuilder(`${TableAlias.SHIPMENT_ORDER}`)
       .leftJoinAndSelect('shipment_orders.shipment', 'shipment')
