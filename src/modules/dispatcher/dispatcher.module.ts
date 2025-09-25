@@ -8,6 +8,7 @@ import { Dispatcher } from './entities/dispatcher.entity';
 import { ShipmentModule } from '../shipment/shipment.module';
 import { DriverModule } from '../driver/driver.module';
 import { TruckModule } from '../truck/truck.module';
+import { MailerUtil } from '@app/shared/helpers/mailer.util';
 
 @Module({
   imports: [
@@ -19,7 +20,7 @@ import { TruckModule } from '../truck/truck.module';
     TruckModule,
   ],
   controllers: [DispatcherController],
-  providers: [DispatcherService],
+  providers: [DispatcherService, MailerUtil],
   exports: [DispatcherService],
 })
 export class DispatcherModule {}

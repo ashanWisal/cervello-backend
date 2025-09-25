@@ -8,6 +8,7 @@ import { QuoteManagerController } from './quote-manager.controller';
 import { QuoteManagerService } from './quote-manager.service';
 import { DriverModule } from '../driver/driver.module';
 import { TruckModule } from '../truck/truck.module';
+import { MailerUtil } from '@app/shared/helpers/mailer.util';
 // import { ShipmentOrderService } from '../shipment/services/shipment-order.service';
 
 @Module({
@@ -20,7 +21,7 @@ import { TruckModule } from '../truck/truck.module';
     TruckModule,
   ],
   controllers: [QuoteManagerController],
-  providers: [QuoteManagerService],
+  providers: [QuoteManagerService, MailerUtil],
   exports: [QuoteManagerService],
 })
 export class QuoteManagerModule {}

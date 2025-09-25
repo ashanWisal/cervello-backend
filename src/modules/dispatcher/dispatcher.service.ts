@@ -6,10 +6,10 @@ import {
   Injectable,
   InternalServerErrorException,
   NotFoundException,
+  Logger,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, SelectQueryBuilder } from 'typeorm';
-import { AuthService } from '../auth/auth.service';
 import { ShipmentOrderFilterDto } from '../shipment/dtos/shipment-order-filter.dto';
 import { ShipmentOrderService } from '../shipment/services/shipment-order.service';
 import { UserService } from '../user/user.service';
@@ -20,16 +20,19 @@ import { FindAllDispatcherFilterDto } from './dtos/find-all-dispatcher-filter.dt
 import { UserRoleEnum } from '../user/enums/user-roles.enum';
 import { UpdateShipmentOrderDto } from '../shipment/dtos/update-shipment-order.dto';
 import { DashboardQueryDto } from '../admin/dto';
+import { MailerUtil } from '@app/shared/helpers/mailer.util';
 
 @Injectable()
 export class DispatcherService {
+  private readonly logger = new Logger(DispatcherService.name);
+
   constructor(
     @InjectRepository(Dispatcher)
     private readonly dispatcherRepository: Repository<Dispatcher>,
     private readonly userService: UserService,
-    private readonly authService: AuthService,
     @Inject(forwardRef(() => ShipmentOrderService)) // ← Add this
     private readonly shipmentOrderService: ShipmentOrderService,
+    private readonly mailerUtil: MailerUtil,
   ) {}
 
   private queryBuilder(): SelectQueryBuilder<Dispatcher> {
@@ -45,7 +48,7 @@ export class DispatcherService {
 
     const createdUser = await this.userService.register({
       ...dto.user,
-      is_verified: true, // Employees should be immediately verified
+      is_verified: true, // Skip email verification for employees
       is_active: true, // Employees should be immediately active
     });
 
@@ -55,7 +58,28 @@ export class DispatcherService {
         user: createdUser,
       });
 
-      return await this.dispatcherRepository.save(dispatcher);
+      const savedDispatcher = await this.dispatcherRepository.save(dispatcher);
+
+      // Send welcome email with login credentials and password reset instructions
+      try {
+        await this.mailerUtil.sendEmployeeWelcomeEmail(
+          createdUser.email,
+          createdUser.full_name,
+          'Dispatcher',
+          dto.user.password,
+        );
+        this.logger.log(
+          `Welcome email sent to dispatcher: ${createdUser.email}`,
+        );
+      } catch (emailError) {
+        this.logger.warn(
+          `Failed to send welcome email to dispatcher ${createdUser.email}:`,
+          emailError,
+        );
+        // Continue with success response even if email fails
+      }
+
+      return savedDispatcher;
     } catch (error) {
       throw new InternalServerErrorException(
         'Failed to create Dispatcher',

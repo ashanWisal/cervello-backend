@@ -12,6 +12,7 @@ import { HrController } from './hr.controller';
 import { HrService } from './hr.service';
 import { Dispatcher } from '../dispatcher/entities/dispatcher.entity';
 import { QuoteManager } from '../quote-manager/entities/quote-manager.entity';
+import { MailerUtil } from '@app/shared/helpers/mailer.util';
 
 @Module({
   imports: [
@@ -25,7 +26,7 @@ import { QuoteManager } from '../quote-manager/entities/quote-manager.entity';
     DriverModule,
   ],
   controllers: [HrController],
-  providers: [HrService],
+  providers: [HrService, MailerUtil],
   exports: [HrService],
 })
 export class HrModule {}

@@ -4,19 +4,16 @@ import {
   Injectable,
   InternalServerErrorException,
   NotFoundException,
-  Inject,
-  forwardRef,
+  Logger,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, SelectQueryBuilder } from 'typeorm';
-import { AuthService } from '../auth/auth.service';
 import { User } from '../user/entities/user.entity';
 import { UserRoleEnum } from '../user/enums/user-roles.enum';
 import { UserService } from '../user/user.service';
 import { CreateHrDto } from './dtos/create-hr.dto';
 import { UpdateHrDto } from './dtos/updare-hr.dto';
 import { HrEntity } from './entities/hr.entity';
-import { EmployeeService } from '../employee/employee.service';
 import { JobService } from '../job/services/job.service';
 import { DriverService } from '../driver/driver.service';
 import { DispatcherService } from '../dispatcher/dispatcher.service';
@@ -25,21 +22,22 @@ import { FindFilteredJobDto } from '../job/dtos/find-filtered-jobs.dto';
 import { FindAllDriverFilterDto } from '../driver/dtos/find.driver.filter.dto';
 import { JobApplicantService } from '../job/services/job-applicant.service';
 import { DashboardQueryDto } from '../admin/dto';
+import { MailerUtil } from '@app/shared/helpers/mailer.util';
 
 @Injectable()
 export class HrService {
+  private readonly logger = new Logger(HrService.name);
+
   constructor(
     @InjectRepository(HrEntity)
     private readonly hrRepository: Repository<HrEntity>,
-    private readonly authService: AuthService,
     private readonly userService: UserService,
-    @Inject(forwardRef(() => EmployeeService))
-    private readonly employeeService: EmployeeService,
     private readonly jobService: JobService,
     private readonly driverService: DriverService,
     private readonly dispatcherService: DispatcherService,
     private readonly quoteManagerService: QuoteManagerService,
     private readonly jobapplicantService: JobApplicantService,
+    private readonly mailerUtil: MailerUtil,
   ) {}
 
   private queryBuilder(): SelectQueryBuilder<HrEntity> {
@@ -99,21 +97,40 @@ export class HrService {
     }
 
     // Use userService.register directly to ensure proper password hashing
-    // and immediate activation for employees
+    // and skip email verification for employees
     const createdUser = await this.userService.register({
       ...dto.user,
-      is_verified: true, // Employees should be immediately verified
+      is_verified: true, // Skip email verification for employees
       is_active: true, // Employees should be immediately active
     });
 
     try {
       dto.created_by = user_id;
-      const dispatcher = this.hrRepository.create({
+      const hr = this.hrRepository.create({
         ...dto,
         user: createdUser,
       });
 
-      return await this.hrRepository.save(dispatcher);
+      const savedHr = await this.hrRepository.save(hr);
+
+      // Send welcome email with login credentials and password reset instructions
+      try {
+        await this.mailerUtil.sendEmployeeWelcomeEmail(
+          createdUser.email,
+          createdUser.full_name,
+          'HR',
+          dto.user.password,
+        );
+        this.logger.log(`Welcome email sent to HR: ${createdUser.email}`);
+      } catch (emailError) {
+        this.logger.warn(
+          `Failed to send welcome email to HR ${createdUser.email}:`,
+          emailError,
+        );
+        // Continue with success response even if email fails
+      }
+
+      return savedHr;
     } catch (error) {
       throw new InternalServerErrorException(
         'Failed to create HR',

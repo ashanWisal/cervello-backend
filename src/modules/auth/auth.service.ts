@@ -298,15 +298,19 @@ export class AuthService {
         throw new UnauthorizedException('User with this email does not exist');
       }
 
-      // const resetToken = this.jwtService.sign(
-      //   { email: user.email, id: user.id },
-      //   { expiresIn: '1h' },
-      // );
+      // Generate OTP for password reset (same as email verification)
+      const otpCode = await this.otpService.generateOtp(
+        user,
+        OtpTypeEnum.PASSWORD_RESET,
+      );
 
-      // Here you would typically send the resetToken via email to the user
-      // For example: await this.emailService.sendPasswordResetEmail(user.email, resetToken);
+      // Send email with reset link containing OTP
+      await this.emailSender.sendPasswordResetMail(
+        user.email,
+        otpCode.otp_code,
+      );
 
-      return { message: 'Password reset token sent to your email' };
+      return { message: 'Password reset link sent to your email' };
     } catch (error) {
       throw new UnauthorizedException(
         error.message || 'Forgot password failed',
@@ -315,26 +319,21 @@ export class AuthService {
   }
 
   async resetPassword(
-    resetToken: string,
-    oldPassword: string,
+    email: string,
+    otpCode: string,
     newPassword: string,
     confirmPassword: string,
   ): Promise<{ message: string }> {
     try {
-      const decoded = this.jwtService.verify(resetToken);
-
-      const user = await this.userService.findByEmail(decoded.email);
-
-      if (!user) {
-        throw new UnauthorizedException('Invalid token or user does not exist');
-      }
-
-      await this.userService.updatePassword(
-        user.id,
-        oldPassword,
-        newPassword,
-        confirmPassword,
+      // Validate OTP first
+      await this.otpService.validateOtp(
+        otpCode,
+        OtpTypeEnum.PASSWORD_RESET,
+        email,
       );
+
+      // Reset password using existing method
+      await this.userService.resetPassword(email, newPassword, confirmPassword);
 
       return { message: 'Password has been successfully reset' };
     } catch (error) {
