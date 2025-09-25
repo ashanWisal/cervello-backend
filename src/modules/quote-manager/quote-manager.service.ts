@@ -6,6 +6,7 @@ import {
   Injectable,
   InternalServerErrorException,
   NotFoundException,
+  Logger,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, SelectQueryBuilder } from 'typeorm';
@@ -26,9 +27,12 @@ import { QuoteManager } from './entities/quote-manager.entity';
 import { ShipmentInvoiceService } from '../shipment/services/shipment-invoice.service';
 import { User } from '../user/entities/user.entity';
 import { DashboardQueryDto } from '../admin/dto';
+import { MailerUtil } from '@app/shared/helpers/mailer.util';
 
 @Injectable()
 export class QuoteManagerService {
+  private readonly logger = new Logger(QuoteManagerService.name);
+
   constructor(
     @InjectRepository(QuoteManager)
     private readonly quoteManagerRepository: Repository<QuoteManager>,
@@ -39,6 +43,7 @@ export class QuoteManagerService {
     @Inject(forwardRef(() => ShipmentOrderService)) // ← Add this
     private readonly shipmentOrderService: ShipmentOrderService,
     private readonly shipmentInvoiceService: ShipmentInvoiceService,
+    private readonly mailerUtil: MailerUtil,
   ) {}
 
   private queryBuilder(): SelectQueryBuilder<QuoteManager> {
@@ -55,10 +60,10 @@ export class QuoteManagerService {
     }
 
     // Use userService.register directly to ensure proper password hashing
-    // and immediate activation for employees
+    // and skip email verification for employees
     const createdUser = await this.userService.register({
       ...dto.user,
-      is_verified: true, // Employees should be immediately verified
+      is_verified: true, // Skip email verification for employees
       is_active: true, // Employees should be immediately active
     });
 
@@ -68,7 +73,29 @@ export class QuoteManagerService {
         user: createdUser,
       });
 
-      return await this.quoteManagerRepository.save(quoteManager);
+      const savedQuoteManager =
+        await this.quoteManagerRepository.save(quoteManager);
+
+      // Send welcome email with login credentials and password reset instructions
+      try {
+        await this.mailerUtil.sendEmployeeWelcomeEmail(
+          createdUser.email,
+          createdUser.full_name,
+          'Quote Manager',
+          dto.user.password,
+        );
+        this.logger.log(
+          `Welcome email sent to quote manager: ${createdUser.email}`,
+        );
+      } catch (emailError) {
+        this.logger.warn(
+          `Failed to send welcome email to quote manager ${createdUser.email}:`,
+          emailError,
+        );
+        // Continue with success response even if email fails
+      }
+
+      return savedQuoteManager;
     } catch (error) {
       throw new InternalServerErrorException(
         'Failed to create Quote Manager',

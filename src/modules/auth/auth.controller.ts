@@ -57,15 +57,15 @@ export class AuthController {
   async resetPassword(
     @Body()
     body: {
-      token: string;
-      oldPassword: string;
+      email: string;
+      otpCode: string;
       newPassword: string;
       confirmPassword: string;
     },
   ) {
     return this.authService.resetPassword(
-      body.token,
-      body.oldPassword,
+      body.email,
+      body.otpCode,
       body.newPassword,
       body.confirmPassword,
     );
