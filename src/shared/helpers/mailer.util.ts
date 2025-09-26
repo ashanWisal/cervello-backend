@@ -169,7 +169,7 @@ export class MailerUtil {
       this.configService.get<string>('FRONTEND_URL') || 'http://localhost:5173';
     // const loginUrl = `${frontendUrl}/reset-password`;
 
-    const resetPasswordUrl = `${frontendUrl}/reset-password`;
+    const loginUrl = `${frontendUrl}`;
 
     const loginCredentials = tempPassword
       ? `
@@ -178,22 +178,17 @@ export class MailerUtil {
         <p style="margin: 10px 0;"><strong>Email:</strong> ${employeeEmail}</p>
         <p style="margin: 10px 0;"><strong>Temporary Password:</strong> ${tempPassword}</p>
         
-        <div style="background-color: #fff3cd; padding: 15px; border-radius: 8px; margin: 15px 0; border-left: 4px solid #ffc107;">
-          <h4 style="color: #856404; margin-top: 0;">🔐 Security Notice</h4>
-          <p style="color: #856404; margin: 0; font-size: 14px;">
-            <strong>Important:</strong> This is a temporary password. You must reset it before accessing your account.
-          </p>
-        </div>
+        
         
         <div style="text-align: center; margin: 20px 0;">
-          <a href="${resetPasswordUrl}" 
+          <a href="${loginUrl}" 
              style="display: inline-block; background-color: #dc3545; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; font-weight: bold; font-size: 16px;">
-            🔑 Reset Your Password
+            Login to your Account
           </a>
         </div>
         
         <p style="font-size: 14px; color: #6c757d; margin-top: 15px; font-style: italic; text-align: center;">
-          Click the button above to set your secure password and access your account.
+          Click the button above to login your account.
         </p>
       </div>
     `
@@ -221,24 +216,7 @@ export class MailerUtil {
 
             ${loginCredentials}
 
-            <div style="background-color: #f8f9fa; padding: 20px; border-radius: 8px; margin: 20px 0;">
-              <h3 style="color: #495057; margin-top: 0;">Next Steps</h3>
-              <ol style="color: #555; line-height: 1.6;">
-                <li><strong>Reset your password</strong> using the temporary password provided above</li>
-                <li><strong>Log in to your account</strong> with your new secure password</li>
-                <li>Complete your profile setup</li>
-                <li>Review your role-specific responsibilities</li>
-                <li>Contact your supervisor if you have any questions</li>
-              </ol>
-              
-              <div style="text-align: center; margin-top: 20px;">
-                <a href="${resetPasswordUrl}" 
-                   style="display: inline-block; background-color: #dc3545; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px; font-weight: bold; margin-right: 10px;">
-                  🔑 Reset Password
-                
-              </div>
-            </div>
-
+            
             <div style="background-color: #fff3cd; padding: 15px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #ffc107;">
               <h4 style="color: #856404; margin-top: 0;">Important Information</h4>
               <p style="color: #856404; margin: 0; font-size: 14px;">
