@@ -63,6 +63,94 @@ export class CreateShipmentDto {
   @IsOptional()
   @IsString()
   @ApiProperty({
+    description: 'The name of the pickup port',
+    required: false,
+  })
+  pickup_port?: string;
+
+  @IsOptional()
+  @IsString()
+  @ApiProperty({
+    description: 'The name of the drop off port',
+    required: false,
+  })
+  drop_off_port?: string;
+
+  @IsOptional()
+  @IsString()
+  @ApiProperty({
+    description: 'The name of the shipper',
+    required: false,
+  })
+  shipper_name?: string;
+
+  @IsOptional()
+  @IsString()
+  @ApiProperty({
+    description: 'The phone of the shipper',
+    required: false,
+  })
+  shipper_phone?: string;
+
+  @IsOptional()
+  @IsString()
+  @ApiProperty({
+    description: 'The email of the shipper',
+    required: false,
+  })
+  shipper_email?: string;
+
+  @IsOptional()
+  @IsString()
+  @ApiProperty({
+    description: 'The name of the shipper',
+    required: false,
+  })
+  receiver_name?: string;
+
+  @IsOptional()
+  @IsString()
+  @ApiProperty({
+    description: 'The phone of the receiver',
+    required: false,
+  })
+  receiver_phone?: string;
+
+  @IsOptional()
+  @IsString()
+  @ApiProperty({
+    description: 'The email of the receiver',
+    required: false,
+  })
+  receiver_email?: string;
+
+  @IsOptional()
+  @IsString()
+  @ApiProperty({
+    description: 'The mode of transit',
+    required: false,
+  })
+  mode_of_transit?: string;
+
+  @IsOptional()
+  @IsString()
+  @ApiProperty({
+    description: 'The shipping container type',
+    required: false,
+  })
+  shipping_container_type?: string;
+
+  @IsOptional()
+  @IsString()
+  @ApiProperty({
+    description: 'Delivery date of shipment',
+    required: false,
+  })
+  delivery_date?: Date;
+
+  @IsOptional()
+  @IsString()
+  @ApiProperty({
     description: 'The name of the drop off company',
     required: false,
   })
