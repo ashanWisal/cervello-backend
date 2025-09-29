@@ -11,25 +11,81 @@ export class CreatePackageDto {
   @ApiProperty({ description: 'The commodity type of the package' })
   commodity: string;
 
+  @IsOptional()
+  @IsString()
+  @ApiProperty({
+    description: 'The description of the package',
+    required: false,
+  })
+  description?: string;
+
+  @IsOptional()
+  @IsString()
+  @ApiProperty({
+    description: 'Temperature control requirements',
+    required: false,
+  })
+  temperature_control_requirements?: string;
+
+  @IsOptional()
+  @IsString()
+  @ApiProperty({
+    description: 'Special handling instructions',
+    required: false,
+  })
+  special_handling_instructions?: string;
+
   @IsNumber()
   @Type(() => Number)
   @ApiProperty({ description: 'The weight of the package in grams' })
   weight: number;
+
+  @IsOptional()
+  @IsString()
+  @ApiProperty({
+    description: 'The unit for the weight measurement',
+    required: false,
+  })
+  weight_unit?: string;
 
   @IsNumber()
   @Type(() => Number)
   @ApiProperty({ description: 'The width of the package in centimeters' })
   length: number;
 
+  @IsOptional()
+  @IsString()
+  @ApiProperty({
+    description: 'The unit for the length measurement',
+    required: false,
+  })
+  length_unit?: string;
+
   @IsNumber()
   @Type(() => Number)
   @ApiProperty({ description: 'The width of the package' })
   width: number;
 
+  @IsOptional()
+  @IsString()
+  @ApiProperty({
+    description: 'The unit for the width measurement',
+    required: false,
+  })
+  width_unit?: string;
+
   @IsNumber()
   @Type(() => Number)
   @ApiProperty({ description: 'The height of the package in centimeters' })
   height: number;
+
+  @IsOptional()
+  @IsString()
+  @ApiProperty({
+    description: 'The unit for the height measurement',
+    required: false,
+  })
+  height_unit?: string;
 
   @IsNumber()
   @Type(() => Number)
