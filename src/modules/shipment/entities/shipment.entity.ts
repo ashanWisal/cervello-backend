@@ -74,6 +74,9 @@ export class Shipment {
   @Column({ type: 'timestamp', nullable: true })
   pickup_date: Date;
 
+  @Column({ type: 'timestamp', nullable: true })
+  delivery_date: Date;
+
   @Column({ type: 'decimal', nullable: true })
   quote_amount: number;
 
@@ -85,6 +88,36 @@ export class Shipment {
 
   @Column({ type: 'decimal', nullable: true })
   tax: number;
+
+  @Column({ nullable: true })
+  pickup_port: string;
+
+  @Column({ nullable: true })
+  dropoff_port: string;
+
+  @Column({ nullable: true })
+  shipper_name: string;
+
+  @Column({ nullable: true })
+  shipper_phone: string;
+
+  @Column({ nullable: true })
+  shipper_email: string;
+
+  @Column({ nullable: true })
+  receiver_name: string;
+
+  @Column({ nullable: true })
+  receiver_phone: string;
+
+  @Column({ nullable: true })
+  receiver_email: string;
+
+  @Column({ nullable: true })
+  mode_of_transit: string;
+
+  @Column({ nullable: true })
+  shipping_container_type: string;
 
   @Column({
     type: 'enum',
