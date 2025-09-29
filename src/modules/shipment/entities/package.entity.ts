@@ -31,20 +31,41 @@ export class Package {
   @Column()
   commodity: string;
 
+  @Column({ nullable: true, type: 'text' })
+  description?: string;
+
+  @Column({ nullable: true, type: 'varchar', length: 100 })
+  temperature_control_requirements?: string;
+
+  @Column({ nullable: true, type: 'varchar' })
+  special_handling_instructions?: string;
+
   @Column('float')
   weight: number;
+
+  @Column({ type: 'varchar', length: 10, default: 'kg' })
+  weight_unit: string;
 
   @Column('float')
   length: number;
 
+  @Column({ type: 'varchar', length: 10, default: 'm' })
+  length_unit: string;
+
   @Column('float')
   height: number;
+
+  @Column({ type: 'varchar', length: 10, default: 'm' })
+  height_unit: string;
 
   @Column('float')
   volume: number;
 
   @Column('float')
   width: number;
+
+  @Column({ type: 'varchar', length: 10, default: 'm' })
+  width_unit: string;
 
   @Column()
   is_dangerous_good: boolean;
