@@ -93,7 +93,7 @@ export class Shipment {
   pickup_port: string;
 
   @Column({ nullable: true })
-  dropoff_port: string;
+  drop_off_port: string;
 
   @Column({ nullable: true })
   shipper_name: string;
