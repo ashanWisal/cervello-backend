@@ -75,14 +75,14 @@ export class Truck {
   @Column({ type: 'decimal', nullable: true })
   exterior_height: number;
 
-  @Column()
-  make: string;
+  @Column({ nullable: true })
+  make?: string;
 
-  @Column()
-  model: string;
+  @Column({ nullable: true })
+  model?: string;
 
-  @Column()
-  year: number;
+  @Column({ nullable: true })
+  year?: number;
 
   @Column({ default: false })
   is_drop_trailer: boolean;

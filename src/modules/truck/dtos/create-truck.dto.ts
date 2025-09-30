@@ -137,19 +137,20 @@ export class CreateTruckDto {
   exterior_height?: number;
 
   @IsString()
-  @IsNotEmpty()
+  @IsOptional()
   @ApiProperty({ description: 'Make (brand) of the truck' })
-  make: string;
+  make?: string;
 
   @IsString()
-  @IsNotEmpty()
+  @IsOptional()
   @ApiProperty({ description: 'Model of the truck' })
-  model: string;
+  model?: string;
 
   @IsNumber()
   @Type(() => Number)
+  @IsOptional()
   @ApiProperty({ description: 'Year the truck was manufactured' })
-  year: number;
+  year?: number;
 
   @IsBoolean()
   @ApiProperty({ description: 'Indicates if the truck has a drop trailer' })
