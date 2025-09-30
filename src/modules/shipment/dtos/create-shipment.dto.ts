@@ -141,7 +141,6 @@ export class CreateShipmentDto {
   shipping_container_type?: string;
 
   @IsOptional()
-  @IsString()
   @ApiProperty({
     description: 'Delivery date of shipment',
     required: false,
