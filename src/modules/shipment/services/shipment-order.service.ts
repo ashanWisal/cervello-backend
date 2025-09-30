@@ -56,6 +56,7 @@ export class ShipmentOrderService {
       const query = this.queryBuilder('shipment_orders')
         .leftJoinAndSelect('shipment_orders.shipment', 'shipment')
         .leftJoinAndSelect('shipment.customer', 'customer')
+        .leftJoinAndSelect('shipment.packages', 'packages')
         .leftJoinAndSelect('customer.user', 'customerUser')
         .leftJoinAndSelect('shipment_orders.dispatcher', 'dispatcher')
         .leftJoinAndSelect('dispatcher.user', 'dispatcherUser')
