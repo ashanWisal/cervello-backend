@@ -71,11 +71,14 @@ export class EmployeeService {
       const isActive =
         query.isActive === 'true' || query.isActive === true ? true : false;
 
-      const userRole = user.role.name as UserRoleEnum;
+      const userRole = user.role as unknown as UserRoleEnum;
+      const isAdminOrHR =
+        userRole === UserRoleEnum.SUPER_ADMIN ||
+        userRole === UserRoleEnum.ADMIN ||
+        userRole === UserRoleEnum.HR;
 
-      // Build base conditions
       const baseConditions = {
-        region_id: user?.region_id,
+        region_id: isAdminOrHR ? undefined : user?.region_id,
         role: userRole,
       };
 
@@ -138,14 +141,14 @@ export class EmployeeService {
     }
   }
 
-  async terminateEmployee(id: number) {
+  async terminateEmployee(id: number, terminated_reason: string) {
     try {
       const targetUser = await this.userService.findOne(id);
       if (!targetUser) {
         throw new NotFoundException(`User not found at ID: ${id}`);
       }
 
-      const res = await this.userService.deactivateUser(id);
+      const res = await this.userService.deactivateUser(id, terminated_reason);
       return { message: 'Employee terminated successfully', data: res };
     } catch (error) {
       throw new InternalServerErrorException(

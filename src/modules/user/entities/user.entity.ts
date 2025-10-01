@@ -63,7 +63,7 @@ export class User {
   @Column()
   full_name?: string;
 
-  @Column()
+  @Column({ nullable: true })
   date_of_birth?: string;
 
   @Column()
@@ -75,6 +75,18 @@ export class User {
   @Column()
   city?: string;
 
+  @Column({ nullable: true, length: 255 })
+  terminate_reason?: string;
+
+  @Column({ nullable: true, length: 20 })
+  zip_code?: string;
+
+  @Column({ nullable: true, length: 255 })
+  street_address?: string;
+
+  @Column({ nullable: true, length: 100 })
+  state?: string;
+
   @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;
 
@@ -83,6 +95,9 @@ export class User {
 
   @DeleteDateColumn({ name: 'deleted_at' })
   deleted_at: Date;
+
+  @Column({ nullable: true })
+  terminated_at?: string;
 
   @Column({ default: false })
   is_verified: boolean;

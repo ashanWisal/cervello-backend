@@ -48,7 +48,13 @@ export class EmployeeController {
 
   @Patch('user/:userId/terminate')
   @AdminAndManagerWithHr()
-  async terminateEmployee(@Param('userId') userId: string) {
-    return await this.employeeService.terminateEmployee(+userId);
+  async terminateEmployee(
+    @Param('userId') userId: string,
+    @Body() terminated_reason: { terminate_reason: string },
+  ) {
+    return await this.employeeService.terminateEmployee(
+      +userId,
+      terminated_reason.terminate_reason,
+    );
   }
 }
