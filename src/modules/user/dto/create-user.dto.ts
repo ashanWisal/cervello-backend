@@ -98,16 +98,42 @@ export class CreateUserDto {
   @IsString()
   ssn: string;
 
-  // @ApiProperty({
-  //   description: 'The country where the user resides.',
-  //   example: 'United States',
-  // })
-  // country: string;
-
   @ApiProperty({
     description: 'The city where the user resides.',
     example: 'New York',
   })
   @IsString()
   city: string;
+
+  @ApiProperty({
+    description: 'The state where the user resides.',
+    example: 'New York',
+  })
+  @IsOptional()
+  @IsString()
+  state?: string;
+
+  @ApiProperty({
+    description: 'The zip code where the user resides.',
+    example: '10001',
+  })
+  @IsOptional()
+  @IsString()
+  zip_code?: string;
+
+  @ApiProperty({
+    description: 'The street address of the user.',
+    example: '123 Main Street, Apt 4B',
+  })
+  @IsOptional()
+  @IsString()
+  street_address?: string;
+
+  @ApiProperty({
+    description: 'The reason of the termination for the user.',
+    example: 'New York',
+  })
+  @IsOptional()
+  @IsString()
+  terminate_reason?: string;
 }

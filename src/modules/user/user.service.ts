@@ -101,7 +101,7 @@ export class UserService {
     }
   }
 
-  async deactivateUser(id: number): Promise<User> {
+  async deactivateUser(id: number, terminate_reason: string): Promise<User> {
     try {
       const user = await this.findOne(id);
       if (!user) {
@@ -109,6 +109,8 @@ export class UserService {
       }
 
       user.is_active = false;
+      user.terminate_reason = terminate_reason;
+      user.terminated_at = new Date().toISOString();
       const res = await this.userRepository.save(user);
       return res;
     } catch (error) {
