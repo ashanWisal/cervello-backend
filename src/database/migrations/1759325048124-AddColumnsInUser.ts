@@ -43,20 +43,20 @@ export class AddColumnsInUser1759325048124 implements MigrationInterface {
       }),
     );
 
-    await queryRunner.addColumn(
+    await queryRunner.changeColumn(
       this.tableName,
+      'date_of_birth',
       new TableColumn({
         name: 'date_of_birth',
-        type: 'varchar',
+        type: 'date',
         isNullable: true,
       }),
     );
-
     await queryRunner.addColumn(
       this.tableName,
       new TableColumn({
         name: 'terminated_at',
-        type: 'varchar',
+        type: 'date',
         isNullable: true,
       }),
     );
