@@ -110,7 +110,10 @@ export class UserService {
 
       user.is_active = false;
       user.terminate_reason = terminate_reason;
-      user.terminated_at = new Date().toISOString();
+      user.terminated_at = new Date()
+        .toISOString()
+        .slice(0, 19)
+        .replace('T', ' ');
       const res = await this.userRepository.save(user);
       return res;
     } catch (error) {
