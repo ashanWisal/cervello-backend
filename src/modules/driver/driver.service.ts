@@ -188,6 +188,22 @@ export class DriverService {
       .getOne();
   }
 
+  //   async findOne(id: number): Promise<Driver | null> {
+  //   return await this.driverRepository.findOne({
+  //     where: { id },
+  //     relations: [
+  //       'user',
+  //       'user.documents',
+  //       'user.licenses',
+  //       'user.role',
+  //       // Add any other relations you need here, e.g.:
+  //       // 'applicant',
+  //       // 'job_applicant',
+  //       // 'driver_truck',
+  //     ],
+  //   });
+  // }
+
   async findDriverByUserId(userId: number): Promise<Driver | null> {
     return await this.driverRepository
       .createQueryBuilder(TableAlias.DRIVER)

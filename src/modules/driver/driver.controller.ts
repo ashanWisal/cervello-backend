@@ -94,6 +94,11 @@ export class DriverController {
     return this.driverServie.getOwnerOperatorStats(user);
   }
 
+  @Get('driver-details/:id')
+  async findOne(@Param('id') id: number) {
+    return this.driverServie.findOne(+id);
+  }
+
   @Get('single-order-details/:id')
   async singleOrderDetails(@Param('id') id: string) {
     return this.driverServie.singleOrderDetails(id);
