@@ -176,7 +176,7 @@ export class MailerUtil {
       <div style="background-color: #f8f9fa; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #4CAF50;">
         <h3 style="color: #495057; margin-top: 0;">Your Login Credentials</h3>
         <p style="margin: 10px 0;"><strong>Email:</strong> ${employeeEmail}</p>
-        <p style="margin: 10px 0;"><strong>Temporary Password:</strong> ${tempPassword}</p>
+        <p style="margin: 10px 0;"><strong>Password:</strong> ${tempPassword}</p>
         
         
         
