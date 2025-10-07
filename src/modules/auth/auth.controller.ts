@@ -1,4 +1,4 @@
-import { Body, Controller, Post } from '@nestjs/common';
+import { Body, Controller, Post, UseGuards } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { CreateUserDto } from '../user/dto/create-user.dto';
 import { AuthService } from './auth.service';
@@ -6,6 +6,10 @@ import { ValidateOtpDto } from '../otp/dtos/validate-otp.dto';
 import { OtpService } from '../otp/otp.service';
 import { OtpTypeEnum } from '@shared/enums/otp-type.enum';
 import { Public } from '@app/shared/decorators/user-access.decorators';
+import { JwtAuthGuard } from './gaurds/auth.gaurd';
+import { GetUser } from '@app/shared/decorators/get-user.decorator';
+import { User } from '../user/entities/user.entity';
+import { ChangePasswordDto } from './dto/change-password.dto';
 
 @ApiTags('auth')
 @Controller('auth')
@@ -75,5 +79,14 @@ export class AuthController {
   @Post('refresh')
   async refresh(@Body() body: { refresh_token: string }) {
     return this.authService.refreshToken(body.refresh_token);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('change-password')
+  async changePassword(
+    @GetUser() user: User,
+    @Body() changePasswordDto: ChangePasswordDto,
+  ) {
+    return this.authService.changePassword(user.id, changePasswordDto);
   }
 }
