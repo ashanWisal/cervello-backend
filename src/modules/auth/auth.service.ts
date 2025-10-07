@@ -2,13 +2,14 @@ import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 import { UserService } from '../user/user.service';
-import { comparePassword } from './helpers/password.helper';
+import { comparePassword, hashPassword } from './helpers/password.helper';
 import { CreateUserDto } from '../user/dto/create-user.dto';
 import { OtpService } from '../otp/otp.service';
 import { OtpTypeEnum } from '@shared/enums/otp-type.enum';
 import { MailerUtil } from '@shared/helpers/mailer.util';
 import { OtpEntity } from '../otp/entities/otp.entity';
 import { UserRoleEnum } from '../user/enums/user-roles.enum';
+import { ChangePasswordDto } from './dto/change-password.dto';
 
 @Injectable()
 export class AuthService {
@@ -338,6 +339,55 @@ export class AuthService {
       return { message: 'Password has been successfully reset' };
     } catch (error) {
       throw new UnauthorizedException(error.message || 'Reset password failed');
+    }
+  }
+
+  async changePassword(
+    userId: number,
+    changePasswordDto: ChangePasswordDto,
+  ): Promise<{ message: string }> {
+    try {
+      const { currentPassword, newPassword, confirmPassword } =
+        changePasswordDto;
+
+      if (newPassword !== confirmPassword) {
+        throw new UnauthorizedException(
+          'New password and confirm password do not match',
+        );
+      }
+
+      const user = await this.userService.findOne(userId);
+      if (!user) {
+        throw new UnauthorizedException('User not found');
+      }
+
+      const isCurrentPasswordValid = await comparePassword(
+        currentPassword,
+        user.password,
+      );
+
+      if (!isCurrentPasswordValid) {
+        throw new UnauthorizedException('Current password is incorrect');
+      }
+
+      const isSamePassword = await comparePassword(newPassword, user.password);
+      if (isSamePassword) {
+        throw new UnauthorizedException(
+          'New password must be different from current password',
+        );
+      }
+
+      const hashedNewPassword = await hashPassword(newPassword);
+
+      await this.userService.update(userId, {
+        password: hashedNewPassword,
+      });
+
+      return { message: 'Password has been successfully changed' };
+    } catch (error) {
+      throw new UnauthorizedException(
+        error.message || 'Change password failed',
+      );
     }
   }
 }
