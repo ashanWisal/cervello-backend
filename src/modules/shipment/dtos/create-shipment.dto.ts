@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { Type, Transform } from 'class-transformer';
+import { Type, Transform, plainToInstance } from 'class-transformer';
 import {
   IsArray,
   IsEnum,
@@ -269,13 +269,14 @@ export class CreateShipmentDto {
     if (typeof value === 'string') {
       try {
         const parsed = JSON.parse(value);
-        // Ensure each package is properly instantiated as CreatePackageDto
+        // Ensure each package is properly instantiated as CreatePackageDto with all transforms applied
         if (Array.isArray(parsed)) {
-          return parsed.map((pkg) => {
-            const dto = new CreatePackageDto();
-            Object.assign(dto, pkg);
-            return dto;
-          });
+          return parsed.map((pkg) =>
+            plainToInstance(CreatePackageDto, pkg, {
+              enableImplicitConversion: true,
+              exposeDefaultValues: true,
+            }),
+          );
         }
         return parsed;
       } catch {

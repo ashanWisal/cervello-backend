@@ -1,4 +1,5 @@
 import { DocumentTypeEnum } from '@app/shared/enums/document-type.enum';
+import * as path from 'path';
 
 export class ShipmentDocumentMetadataHelper {
   private static readonly DOCUMENT_PATTERNS = {
@@ -44,6 +45,7 @@ export class ShipmentDocumentMetadataHelper {
     for (let i = 0; i < files.length; i++) {
       const file = files[i];
       const fieldName = documentFieldNames?.[i];
+      const fileExtension = path.extname(file.originalname).toLowerCase();
       let documentType: DocumentTypeEnum = DocumentTypeEnum.OTHER; // Default type
 
       // If field name is provided, use it directly
@@ -75,7 +77,8 @@ export class ShipmentDocumentMetadataHelper {
       }
 
       metadata.push({
-        type: documentType,
+        type: fileExtension,
+        category: documentType,
         name: fieldName || file.originalname, // Store field name if available, otherwise filename
         description: ShipmentDocumentMetadataHelper.getDocumentDescription(
           documentType,

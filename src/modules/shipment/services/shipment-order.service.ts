@@ -12,6 +12,7 @@ import {
   Injectable,
   InternalServerErrorException,
   NotFoundException,
+  Logger,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, SelectQueryBuilder } from 'typeorm';
@@ -23,10 +24,13 @@ import { AssigneeStatusEnum } from '../enums/assginee-status.enum';
 import { DriverService } from '@app/modules/driver/driver.service';
 import { ShipmentEmailService } from './shipment-email.service';
 import { UserRoleEnum } from '@app/modules/user/enums/user-roles.enum';
+import { DocumentService } from '@app/modules/document/services/document.service';
+import { DocumentableType } from '@app/modules/document/enums/documentable-type.enum';
+import { SHIPMENT_TYPE_IDS } from '@app/shared/constants/shipment.constants';
 
 @Injectable()
 export class ShipmentOrderService {
-  // private readonly logger = new Logger(ShipmentOrderService.name);
+  private readonly logger = new Logger(ShipmentOrderService.name);
 
   constructor(
     @InjectRepository(ShipmentOrder)
@@ -35,6 +39,7 @@ export class ShipmentOrderService {
     private readonly driverService: DriverService,
     @Inject(forwardRef(() => ShipmentEmailService))
     private readonly shipmentEmailService: ShipmentEmailService,
+    private readonly documentService: DocumentService,
   ) {}
 
   private queryBuilder(alias: string): SelectQueryBuilder<ShipmentOrder> {
@@ -118,7 +123,31 @@ export class ShipmentOrderService {
           },
         );
       }
-      return await query.getMany();
+
+      const shipmentOrders = await query.getMany();
+
+      // Fetch documents for Door-to-Door shipments
+      for (const order of shipmentOrders) {
+        if (
+          order.shipment?.shipment_type_id === SHIPMENT_TYPE_IDS.DOOR_TO_DOOR
+        ) {
+          try {
+            const documents = await this.documentService.list(null, {
+              documentable_id: order.shipment.id,
+              documentable_type: DocumentableType.SHIPMENT,
+            });
+            order.shipment['documents'] = documents;
+          } catch (error) {
+            this.logger.error(
+              'Failed to fetch shipment documents:',
+              error.stack,
+            );
+            order.shipment['documents'] = [];
+          }
+        }
+      }
+
+      return shipmentOrders;
     } catch (error) {
       throw error;
     }
@@ -198,6 +227,23 @@ export class ShipmentOrderService {
 
     if (!shipmentOrder) {
       throw new NotFoundException(`Shipment Order with ID ${id} not found`);
+    }
+
+    // Fetch associated documents for door-to-door shipments
+    if (
+      shipmentOrder.shipment?.shipment_type_id ===
+      SHIPMENT_TYPE_IDS.DOOR_TO_DOOR
+    ) {
+      try {
+        const documents = await this.documentService.list(null, {
+          documentable_id: shipmentOrder.shipment.id,
+          documentable_type: DocumentableType.SHIPMENT,
+        });
+        shipmentOrder.shipment['documents'] = documents;
+      } catch (error) {
+        this.logger.error('Failed to fetch shipment documents:', error.stack);
+        shipmentOrder.shipment['documents'] = [];
+      }
     }
 
     return shipmentOrder;

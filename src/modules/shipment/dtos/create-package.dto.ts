@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { Type } from 'class-transformer';
+import { Type, Transform } from 'class-transformer';
 import { IsBoolean, IsNumber, IsOptional, IsString } from 'class-validator';
 
 export class CreatePackageDto {
@@ -37,6 +37,9 @@ export class CreatePackageDto {
 
   @IsNumber()
   @Type(() => Number)
+  @Transform(({ value }) =>
+    typeof value === 'string' ? parseFloat(value) : value,
+  )
   @ApiProperty({ description: 'The weight of the package in grams' })
   weight: number;
 
@@ -50,6 +53,9 @@ export class CreatePackageDto {
 
   @IsNumber()
   @Type(() => Number)
+  @Transform(({ value }) =>
+    typeof value === 'string' ? parseFloat(value) : value,
+  )
   @ApiProperty({ description: 'The width of the package in centimeters' })
   length: number;
 
@@ -63,6 +69,9 @@ export class CreatePackageDto {
 
   @IsNumber()
   @Type(() => Number)
+  @Transform(({ value }) =>
+    typeof value === 'string' ? parseFloat(value) : value,
+  )
   @ApiProperty({ description: 'The width of the package' })
   width: number;
 
@@ -76,6 +85,9 @@ export class CreatePackageDto {
 
   @IsNumber()
   @Type(() => Number)
+  @Transform(({ value }) =>
+    typeof value === 'string' ? parseFloat(value) : value,
+  )
   @ApiProperty({ description: 'The height of the package in centimeters' })
   height: number;
 
@@ -89,6 +101,9 @@ export class CreatePackageDto {
 
   @IsNumber()
   @Type(() => Number)
+  @Transform(({ value }) =>
+    typeof value === 'string' ? parseFloat(value) : value,
+  )
   @ApiProperty({ description: 'The depth of the package in centimeters' })
   volume: number;
 
