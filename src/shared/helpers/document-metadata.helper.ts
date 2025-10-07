@@ -1,5 +1,6 @@
 import { DriverTypeEnum } from '@app/modules/driver/Enums/driver-type.enum';
 import { DocumentTypeEnum } from '@app/shared/enums/document-type.enum';
+import path from 'path';
 
 export class DocumentMetadataHelper {
   /**
@@ -62,7 +63,8 @@ export class DocumentMetadataHelper {
     // Process each file
     for (const file of files) {
       const fileName = file.originalname.toLowerCase();
-      let documentType: DocumentTypeEnum = DocumentTypeEnum.OTHER; // Default type
+      const fileExtension = path.extname(file.originalname).toLowerCase(); // Add this line
+      let documentType: DocumentTypeEnum = DocumentTypeEnum.OTHER;
 
       // Get the mapping for the current driver type
       const typeMapping = documentTypeMap[driverType];
@@ -78,7 +80,8 @@ export class DocumentMetadataHelper {
       }
 
       metadata.push({
-        type: documentType,
+        type: fileExtension,
+        category: documentType,
         name: file.originalname,
         description: `Uploaded for ${driverType} driver`,
       });
