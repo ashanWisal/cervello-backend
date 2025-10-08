@@ -26,11 +26,15 @@ import {
 } from '@shared/decorators/user-access.decorators';
 import { ShipmentOrder } from '../entities/shipment-order.entity';
 import { ShipmentOrderFilterDto } from '../dtos/shipment-order-filter.dto';
+import { ShipmentOrderService } from '../services/shipment-order.service';
 
 @ApiTags('shipments')
 @Controller('shipments')
 export class ShipmentController {
-  constructor(private readonly shipmentService: ShipmentService) {}
+  constructor(
+    private readonly shipmentService: ShipmentService,
+    private readonly shipmentOrderService: ShipmentOrderService,
+  ) {}
 
   @Post()
   @CustomerOnly()
@@ -85,5 +89,22 @@ export class ShipmentController {
   @Delete(':id')
   async remove(@Param('id') id: string): Promise<void> {
     await this.shipmentService.remove(+id);
+  }
+
+  @Put('orders/:id/status')
+  @DriverOnly()
+  @UseInterceptors(FilesInterceptor('files'))
+  async updateDeliveryStatus(
+    @Param('id') id: string,
+    @Query('status') status: string,
+    @UploadedFiles() files: Express.Multer.File[],
+    @GetUser() user: User,
+  ): Promise<ShipmentOrder> {
+    return await this.shipmentOrderService.updateDeliveryStatus(
+      +id,
+      status,
+      files,
+      user,
+    );
   }
 }

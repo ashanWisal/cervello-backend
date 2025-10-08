@@ -26,6 +26,7 @@ import { ShipmentEmailService } from './shipment-email.service';
 import { UserRoleEnum } from '@app/modules/user/enums/user-roles.enum';
 import { DocumentService } from '@app/modules/document/services/document.service';
 import { DocumentableType } from '@app/modules/document/enums/documentable-type.enum';
+import { DocumentTypeEnum } from '@app/shared/enums/document-type.enum';
 import { SHIPMENT_TYPE_IDS } from '@app/shared/constants/shipment.constants';
 
 @Injectable()
@@ -614,5 +615,106 @@ export class ShipmentOrderService {
 
     const result = await query.getRawOne();
     return parseFloat(result?.total_revenue || '0');
+  }
+
+  // for DriverOnly
+  async updateDeliveryStatus(
+    id: number,
+    status: string,
+    files?: Express.Multer.File[],
+    user?: User,
+  ): Promise<ShipmentOrder> {
+    try {
+      const shipmentOrder = await this.findOne(id);
+
+      if (!shipmentOrder) {
+        throw new NotFoundException('Shipment order not found');
+      }
+
+      // Validate the status
+      const validStatuses = Object.values(DeliveryStatusEnum);
+      if (!validStatuses.includes(status as DeliveryStatusEnum)) {
+        throw new Error(
+          `Invalid status: ${status}. Valid statuses are: ${validStatuses.join(', ')}`,
+        );
+      }
+
+      // Handle document uploads if files are provided
+      this.logger.log(`Files received: ${files ? files.length : 0} files`);
+
+      if (files && files.length > 0) {
+        this.logger.log(
+          `Processing ${files.length} files for shipment order ${id}`,
+        );
+
+        try {
+          const documentsMeta = files.map((file) => ({
+            type: DocumentTypeEnum.OTHER, // Use OTHER type for packaging documents
+            name: file.originalname,
+            description: `Packaging document uploaded when marking as ${status}`,
+            uploaded_at: new Date().toISOString(),
+            shipment_order_id: id,
+          }));
+
+          const metaData = JSON.stringify(documentsMeta);
+
+          this.logger.log(
+            `Calling documentService.uploadAndSaveDocuments with shipment ID: ${shipmentOrder.shipment.id}`,
+          );
+
+          await this.documentService.uploadAndSaveDocuments(
+            files,
+            metaData,
+            user, // Use the actual user who is uploading
+            shipmentOrder.shipment.id,
+            DocumentableType.SHIPMENT,
+          );
+
+          this.logger.log(
+            `Successfully uploaded ${files.length} documents for shipment order ${id}`,
+          );
+        } catch (documentError) {
+          this.logger.error(
+            `Failed to upload documents for shipment order ${id}:`,
+            documentError.stack,
+          );
+          this.logger.error(`Document error details: ${documentError.message}`);
+          // Continue with status update even if document upload fails
+        }
+      } else {
+        this.logger.log(`No files provided for shipment order ${id}`);
+      }
+
+      // Update the delivery status
+      shipmentOrder.delivery_status = status as DeliveryStatusEnum;
+
+      // If status is IN_TRANSIT, also update the order status
+      if (status === DeliveryStatusEnum.IN_TRANSIT) {
+        shipmentOrder.order_status = DeliveryStatusEnum.IN_TRANSIT;
+      }
+
+      const updatedOrder =
+        await this.shipmentOrderRepository.save(shipmentOrder);
+
+      this.logger.log(
+        `Shipment order ${id} status updated to ${status}${files ? ` with ${files.length} documents` : ''}`,
+      );
+
+      return updatedOrder;
+    } catch (error) {
+      if (error instanceof NotFoundException) {
+        throw error;
+      }
+
+      this.logger.error(
+        `Failed to update delivery status for shipment order ${id}:`,
+        error.stack,
+      );
+
+      throw new InternalServerErrorException(
+        'Failed to update delivery status',
+        error.message,
+      );
+    }
   }
 }
