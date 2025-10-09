@@ -475,7 +475,7 @@ export class ShipmentService {
     const driver = await this.driverService.getDriverByUserId(user.id);
 
     return await this.shipmentOrderService.findAll({
-      ...driver,
+      driver_id: driver.id,
       shipment_type_id,
     } as ShipmentOrderFilterDto);
   }

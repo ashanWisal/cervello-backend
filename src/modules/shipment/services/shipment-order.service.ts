@@ -81,21 +81,50 @@ export class ShipmentOrderService {
           dispatcher_id,
         });
       }
-      if (driver_id !== undefined || assignee_id !== undefined) {
-        if (
-          (driver_id === null || driver_id === 'null') &&
-          (assignee_id === null || assignee_id === 'null')
-        ) {
-          query.andWhere(
-            'shipment_orders.driver_id IS NULL AND shipment_orders.assignee_id IS NULL',
-          );
-        } else if (
-          (driver_id !== null && driver_id !== 'null') ||
-          (assignee_id !== null && assignee_id !== 'null')
-        ) {
-          query.andWhere(
-            '(shipment_orders.driver_id IS NOT NULL OR shipment_orders.assignee_id IS NOT NULL)',
-          );
+      // Special case: When both driver_id and assignee_id are 'not_null',
+      // it means "show shipments assigned to ANYONE" (driver OR assignee)
+      if (driver_id === 'not_null' && assignee_id === 'not_null') {
+        this.logger.log(
+          '[findAll] Filtering for shipments with either driver OR assignee assigned',
+        );
+        query.andWhere(
+          '(shipment_orders.driver_id IS NOT NULL OR shipment_orders.assignee_id IS NOT NULL)',
+        );
+      } else {
+        // Filter by specific driver_id
+        if (driver_id !== undefined) {
+          if (driver_id === null || driver_id === 'null') {
+            this.logger.log('[findAll] Filtering for NULL driver_id');
+            query.andWhere('shipment_orders.driver_id IS NULL');
+          } else if (driver_id === 'not_null') {
+            this.logger.log('[findAll] Filtering for NOT NULL driver_id');
+            query.andWhere('shipment_orders.driver_id IS NOT NULL');
+          } else {
+            this.logger.log(
+              `[findAll] Filtering for specific driver_id: ${driver_id}`,
+            );
+            query.andWhere('shipment_orders.driver_id = :driver_id', {
+              driver_id,
+            });
+          }
+        }
+
+        // Filter by specific assignee_id
+        if (assignee_id !== undefined) {
+          if (assignee_id === null || assignee_id === 'null') {
+            this.logger.log('[findAll] Filtering for NULL assignee_id');
+            query.andWhere('shipment_orders.assignee_id IS NULL');
+          } else if (assignee_id === 'not_null') {
+            this.logger.log('[findAll] Filtering for NOT NULL assignee_id');
+            query.andWhere('shipment_orders.assignee_id IS NOT NULL');
+          } else {
+            this.logger.log(
+              `[findAll] Filtering for specific assignee_id: ${assignee_id}`,
+            );
+            query.andWhere('shipment_orders.assignee_id = :assignee_id', {
+              assignee_id,
+            });
+          }
         }
       }
 
