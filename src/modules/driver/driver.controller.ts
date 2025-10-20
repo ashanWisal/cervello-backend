@@ -26,7 +26,10 @@ import { OrderAssignedFilters } from './dtos/order-assigned.dto';
 import { CreateOwnerOperatorDriverDto } from './dtos/owner-operator-driver.dto';
 import { AssignDriverTruckDto } from './dtos/assign-driver-truck.dto';
 import { RegisterDriverDto } from './dtos/register-driver.dto';
+import { UpdateDriverDto } from './dtos/update-driver.dto';
+import { ApiTags, ApiOperation, ApiResponse, ApiParam } from '@nestjs/swagger';
 
+@ApiTags('drivers')
 @Controller('drivers')
 export class DriverController {
   constructor(private readonly driverServie: DriverService) {}
@@ -134,8 +137,46 @@ export class DriverController {
   }
 
   @Put(':id')
-  async update(@Param('id') id: string) {
-    return `This action updates driver #${id}`;
+  @ApiOperation({
+    summary: 'Update driver data',
+    description:
+      'Comprehensive endpoint to update driver data including user information, license details, and driver-specific fields. Supports partial updates - only provided fields will be updated.',
+  })
+  @ApiParam({
+    name: 'id',
+    description: 'Driver ID',
+    type: Number,
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Driver data updated successfully',
+  })
+  @ApiResponse({
+    status: 400,
+    description: 'Bad request - Invalid data or driver not found',
+  })
+  @ApiResponse({
+    status: 500,
+    description: 'Internal server error',
+  })
+  async updateDriverData(
+    @Param('id') id: number,
+    @Body() updateDriverDto: UpdateDriverDto,
+  ) {
+    try {
+      const updatedDriver = await this.driverServie.updateDriverData(
+        id,
+        updateDriverDto,
+      );
+
+      return {
+        success: true,
+        message: 'Driver data updated successfully',
+        data: updatedDriver,
+      };
+    } catch (error) {
+      throw error;
+    }
   }
 
   @Delete(':id')

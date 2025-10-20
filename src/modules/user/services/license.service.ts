@@ -37,4 +37,19 @@ export class LicenseService {
       relations: ['user'],
     });
   }
+
+  async update(
+    licenseId: number,
+    updateData: Partial<LicenseEntity>,
+  ): Promise<LicenseEntity> {
+    await this.licenseRepository.update(licenseId, updateData);
+    return await this.findById(licenseId);
+  }
+
+  async findOneByUserId(userId: number): Promise<LicenseEntity | null> {
+    return await this.licenseRepository.findOne({
+      where: { user_id: userId },
+      relations: ['user'],
+    });
+  }
 }

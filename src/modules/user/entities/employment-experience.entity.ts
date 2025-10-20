@@ -44,6 +44,9 @@ export class EmploymentExperience {
   @Column({ type: 'boolean' })
   is_present: boolean;
 
+  @Column({ type: 'varchar', nullable: true })
+  reason_for_leaving?: string;
+
   @CreateDateColumn({ name: 'created_at' })
   created_at: Date;
 

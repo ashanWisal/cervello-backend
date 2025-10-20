@@ -34,6 +34,8 @@ import { OwnerOperatorStatsDto } from './dtos/owner-operator-stats.dto';
 import { RegisterDriverDto } from './dtos/register-driver.dto';
 import { AssigneeStatusEnum } from '../shipment/enums/assginee-status.enum';
 import { DeliveryStatusEnum } from '@app/shared/enums/delivery-status.enum';
+import { UpdateDriverDto } from './dtos/update-driver.dto';
+import { UserService } from '../user/user.service';
 
 @Injectable()
 export class DriverService {
@@ -49,6 +51,8 @@ export class DriverService {
     private readonly orderService: ShipmentOrderService,
     private readonly documentService: DocumentService,
     private readonly licenseService: LicenseService,
+    @Inject(forwardRef(() => UserService))
+    private readonly userService: UserService,
   ) {}
 
   private queryBuilder(): SelectQueryBuilder<Driver> {
@@ -548,6 +552,150 @@ export class DriverService {
   async updateDriver(id: number, data: Partial<Driver>): Promise<Driver> {
     await this.driverRepository.update(id, data);
     return this.findOne(id);
+  }
+
+  /**
+   * Comprehensive method to update driver data including user and license information
+   * Handles partial updates efficiently and maintains data integrity
+   *
+   * @param driverId - The ID of the driver to update
+   * @param updateDriverDto - DTO containing driver, user, and license data to update
+   * @returns Updated driver with relations
+   */
+  async updateDriverData(
+    driverId: number,
+    updateDriverDto: UpdateDriverDto,
+  ): Promise<Driver> {
+    // Validate driver exists
+    const existingDriver = await this.driverRepository.findOne({
+      where: { id: driverId },
+      relations: ['user', 'user.licenses'],
+    });
+
+    if (!existingDriver) {
+      throw new BadRequestException(`Driver with ID ${driverId} not found`);
+    }
+
+    if (!existingDriver.user) {
+      throw new InternalServerErrorException(
+        'Driver user relationship not found',
+      );
+    }
+
+    try {
+      // Extract nested DTOs
+      const {
+        user: userUpdate,
+        license: licenseUpdate,
+        ...driverUpdate
+      } = updateDriverDto;
+
+      // Update user data if provided
+      if (userUpdate && Object.keys(userUpdate).length > 0) {
+        await this.userService.update(existingDriver.user.id, userUpdate);
+      }
+
+      // Update or create license data if provided
+      if (licenseUpdate && Object.keys(licenseUpdate).length > 0) {
+        const { license_id, ...licenseData } = licenseUpdate;
+
+        // Convert license_expiry_date string to Date if provided
+        const processedLicenseData: any = { ...licenseData };
+        if (licenseData.license_expiry_date) {
+          processedLicenseData.license_expiry_date = new Date(
+            licenseData.license_expiry_date,
+          );
+        }
+
+        if (license_id) {
+          // Update existing license
+          const existingLicense =
+            await this.licenseService.findById(license_id);
+
+          if (!existingLicense) {
+            throw new BadRequestException(
+              `License with ID ${license_id} not found`,
+            );
+          }
+
+          if (existingLicense.user_id !== existingDriver.user.id) {
+            throw new BadRequestException(
+              'License does not belong to this driver',
+            );
+          }
+
+          await this.licenseService.update(license_id, processedLicenseData);
+        } else {
+          // Check if driver already has a license
+          const existingLicense = await this.licenseService.findOneByUserId(
+            existingDriver.user.id,
+          );
+
+          if (existingLicense) {
+            // Update the existing license
+            await this.licenseService.update(
+              existingLicense.id,
+              processedLicenseData,
+            );
+          } else {
+            // Create new license if none exists
+            const licensePayload = {
+              ...processedLicenseData,
+              user_role: UserRoleEnum.DRIVER,
+              license_type:
+                processedLicenseData.license_type || LicenseTypeEnum.CDL,
+              license_country: processedLicenseData.license_country || 'USA',
+              license_number: processedLicenseData.license_number || '',
+              license_expiry_date:
+                processedLicenseData.license_expiry_date || new Date(),
+            };
+
+            await this.licenseService.create(
+              licensePayload as any,
+              existingDriver.user,
+            );
+          }
+        }
+      }
+
+      // Update driver data if provided
+      if (Object.keys(driverUpdate).length > 0) {
+        await this.driverRepository.update(driverId, driverUpdate);
+      }
+
+      // Fetch and return updated driver with all relations
+      const updatedDriver = await this.driverRepository.findOne({
+        where: { id: driverId },
+        relations: ['user', 'user.licenses', 'user.documents'],
+      });
+
+      if (!updatedDriver) {
+        throw new InternalServerErrorException(
+          'Failed to retrieve updated driver data',
+        );
+      }
+
+      // Transform document paths to full S3 URLs if documents exist
+      if (updatedDriver?.user?.documents) {
+        await this.documentService.transformDocumentPaths(
+          updatedDriver.user.documents,
+        );
+      }
+
+      return updatedDriver;
+    } catch (error) {
+      if (
+        error instanceof BadRequestException ||
+        error instanceof InternalServerErrorException
+      ) {
+        throw error;
+      }
+
+      throw new InternalServerErrorException(
+        'Failed to update driver data',
+        error.message,
+      );
+    }
   }
 
   async getOwnerOperatorStats(user: User): Promise<OwnerOperatorStatsDto> {

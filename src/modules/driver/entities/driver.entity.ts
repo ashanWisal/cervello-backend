@@ -173,6 +173,27 @@ export class Driver {
   @Column({ type: 'varchar', nullable: true })
   payrollForm: string;
 
+  @Column({ type: 'tinyint', nullable: true })
+  mvr_check?: number;
+
+  @Column({ type: 'varchar', nullable: true })
+  mvr_doc?: string;
+
+  @Column({ type: 'tinyint', nullable: true })
+  drug_concent_check?: number;
+
+  @Column({ type: 'varchar', nullable: true })
+  drug_concent_doc?: string;
+
+  @Column({ type: 'varchar', nullable: true })
+  medical_card?: string;
+
+  @Column({ type: 'date', nullable: true })
+  medical_card_expiry?: Date;
+
+  @Column({ type: 'text', nullable: true })
+  equipment_experience?: string;
+
   @CreateDateColumn({ name: 'created_at' })
   created_at: Date;
 

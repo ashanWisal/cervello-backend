@@ -852,4 +852,70 @@ export class CreateDriverDto {
   @IsOptional()
   @IsString()
   payrollForm?: string;
+
+  @ApiProperty({
+    description: 'MVR check status (0 or 1)',
+    required: false,
+    example: 1,
+  })
+  @IsOptional()
+  @Transform(({ value }) => (value ? parseInt(value) : value))
+  @IsInt()
+  mvr_check?: number;
+
+  @ApiProperty({
+    description: 'MVR document URL or path',
+    required: false,
+    example: 'uploads/mvr/document_12345.pdf',
+  })
+  @IsOptional()
+  @IsString()
+  mvr_doc?: string;
+
+  @ApiProperty({
+    description: 'Drug consent check status (0 or 1)',
+    required: false,
+    example: 1,
+  })
+  @IsOptional()
+  @Transform(({ value }) => (value ? parseInt(value) : value))
+  @IsInt()
+  drug_concent_check?: number;
+
+  @ApiProperty({
+    description: 'Drug consent document URL or path',
+    required: false,
+    example: 'uploads/drug_consent/document_12345.pdf',
+  })
+  @IsOptional()
+  @IsString()
+  drug_concent_doc?: string;
+
+  @ApiProperty({
+    description: 'Medical card document URL or path',
+    required: false,
+    example: 'uploads/medical/card_12345.pdf',
+  })
+  @IsOptional()
+  @IsString()
+  medical_card?: string;
+
+  @ApiProperty({
+    description: 'Medical card expiry date',
+    required: false,
+    example: '2025-12-31',
+  })
+  @IsOptional()
+  @IsString()
+  medical_card_expiry?: string;
+
+  @ApiProperty({
+    description: 'Equipment experience description',
+    required: false,
+    example:
+      '5 years of experience with flatbed trailers and refrigerated trucks',
+  })
+  @IsOptional()
+  @IsString()
+  equipment_experience?: string;
 }
