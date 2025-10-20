@@ -28,6 +28,11 @@ import { ShipmentInvoiceService } from '../shipment/services/shipment-invoice.se
 import { User } from '../user/entities/user.entity';
 import { DashboardQueryDto } from '../admin/dto';
 import { MailerUtil } from '@app/shared/helpers/mailer.util';
+import { NotificationService } from '../notification/notification.service';
+import {
+  NotificationType,
+  NotificationPriority,
+} from '../notification/entities/notification.entity';
 
 @Injectable()
 export class QuoteManagerService {
@@ -44,6 +49,7 @@ export class QuoteManagerService {
     private readonly shipmentOrderService: ShipmentOrderService,
     private readonly shipmentInvoiceService: ShipmentInvoiceService,
     private readonly mailerUtil: MailerUtil,
+    private readonly notificationService: NotificationService,
   ) {}
 
   private queryBuilder(): SelectQueryBuilder<QuoteManager> {
@@ -122,11 +128,29 @@ export class QuoteManagerService {
       );
     }
 
-    return await this.shipmentService.updateQuoteDetails(
+    const updatedShipment = await this.shipmentService.updateQuoteDetails(
       shipmentId,
       quote_amount,
       quoteManager?.id,
     );
+
+    // Send notification to customer about quote
+    try {
+      if (updatedShipment.customer_id) {
+        await this.notificationService.createNotification({
+          type: NotificationType.QUOTE_STATUS_UPDATED,
+          message: `Quote updated for shipment #${updatedShipment.reference_number}: $${quote_amount}`,
+          recipient_id: updatedShipment.customer_id,
+          priority: NotificationPriority.HIGH,
+          metadata: { shipmentId, quote_amount },
+          action_url: `/customer/shipments/${shipmentId}`,
+        });
+      }
+    } catch (error) {
+      this.logger.warn(`Failed to send quote notification: ${error.message}`);
+    }
+
+    return updatedShipment;
   }
 
   /**

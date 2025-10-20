@@ -12,6 +12,8 @@ import { ApplicationStatusEnum } from '../enums/application-status.enum';
 import { ApplicantService } from './applicant.service';
 import { JobService } from './job.service';
 import { JobApplicantStatisticsDto } from '../dtos/job-applicant-statistics.dto';
+import { NotificationService } from '../../notification/notification.service';
+import { NotificationType } from '../../notification/entities/notification.entity';
 
 export class JobApplicantService {
   constructor(
@@ -22,6 +24,7 @@ export class JobApplicantService {
     private readonly userService: UserService,
     @Inject(forwardRef(() => DriverService))
     private readonly driverService: DriverService,
+    private readonly notificationService: NotificationService,
   ) {}
 
   private queryBuilder(): SelectQueryBuilder<JobApplicant> {
@@ -38,7 +41,28 @@ export class JobApplicantService {
       job,
       applicant,
     });
-    return await this.jobApplicantRepository.save(jobApplicant);
+
+    const savedJobApplicant =
+      await this.jobApplicantRepository.save(jobApplicant);
+
+    // Create notification for new job application
+    try {
+      await this.notificationService.createRoleBasedNotification(['hr'], {
+        type: NotificationType.JOB_APPLICATION_RECEIVED,
+        message: `New job application received from ${applicant.user?.full_name || 'Unknown'} for ${job.title}`,
+        metadata: {
+          applicantName: applicant.user?.full_name || 'Unknown',
+          jobTitle: job.title,
+          applicationId: savedJobApplicant.id,
+        },
+      });
+    } catch (notificationError) {
+      console.warn(
+        `Failed to create notification for new job application: ${notificationError.message}`,
+      );
+    }
+
+    return savedJobApplicant;
   }
 
   async findByJobIdAndApplicantId(
@@ -110,7 +134,28 @@ export class JobApplicantService {
     // If rejection, just update status and return
     if (application_status === ApplicationStatusEnum.REJECTED) {
       jobApplication.application_status = ApplicationStatusEnum.REJECTED;
-      return await this.jobApplicantRepository.save(jobApplication);
+      const savedJobApplication =
+        await this.jobApplicantRepository.save(jobApplication);
+
+      // Get applicant details for notification
+      const applicant = await this.applicantService.findOne(applicant_id);
+
+      // Create notification for applicant rejection
+      try {
+        if (applicant?.user_id) {
+          await this.notificationService.createNotification({
+            type: NotificationType.APPLICANT_REJECTED,
+            message: `Thank you for your application. We have decided to move forward with other candidates`,
+            recipient_id: applicant.user_id,
+          });
+        }
+      } catch (notificationError) {
+        console.warn(
+          `Failed to create notification for applicant rejection: ${notificationError.message}`,
+        );
+      }
+
+      return savedJobApplication;
     }
 
     // For hiring, we need to update multiple entities
@@ -145,6 +190,23 @@ export class JobApplicantService {
     // Update job application status to hired
     jobApplication.application_status = ApplicationStatusEnum.HIRED;
     await this.jobApplicantRepository.save(jobApplication);
+
+    // Create notification for successful hiring
+    try {
+      const job = await this.jobService.findOne(jobId);
+      await this.notificationService.createNotification({
+        type: NotificationType.APPLICANT_HIRED,
+        message: `Congratulations! You have been hired as ${job?.title || 'Driver'}`,
+        recipient_id: applicant.user.id,
+        metadata: {
+          position: job?.title || 'Driver',
+        },
+      });
+    } catch (notificationError) {
+      console.warn(
+        `Failed to create notification for applicant hiring: ${notificationError.message}`,
+      );
+    }
 
     return applicant;
   }
