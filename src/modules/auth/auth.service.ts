@@ -10,6 +10,7 @@ import { MailerUtil } from '@shared/helpers/mailer.util';
 import { OtpEntity } from '../otp/entities/otp.entity';
 import { UserRoleEnum } from '../user/enums/user-roles.enum';
 import { ChangePasswordDto } from './dto/change-password.dto';
+import { DriverTypeEnum } from '../driver/Enums/driver-type.enum';
 
 @Injectable()
 export class AuthService {
@@ -150,6 +151,8 @@ export class AuthService {
       // Build user payload with extra relations
       const payload = await this.buildUserPayload(user);
 
+      console.log('payload', payload);
+
       const accessToken = this.jwtService.sign(payload);
       const refreshToken = this.jwtService.sign(payload, {
         secret: this.configService.get<string>('JWT_REFRESH_SECRET'),
@@ -158,6 +161,15 @@ export class AuthService {
           '7d',
         ),
       });
+
+      // If the logged in user is driver, then add an extra key to main object, to handle driver dashboard for completing profile
+      if (
+        Object.values(DriverTypeEnum).includes(payload?.role as DriverTypeEnum)
+      ) {
+        payload.showDriverDashboard = true;
+      } else {
+        payload.showDriverDashboard = false;
+      }
 
       return {
         user: payload,
