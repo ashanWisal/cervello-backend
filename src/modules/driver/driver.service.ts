@@ -25,14 +25,13 @@ import { Driver } from './entities/driver.entity';
 import { DriverAvailabiityEnum } from './Enums/driver-availability';
 import { DriverEntityTypeEnum } from './Enums/driver-entity-type.enum';
 import { DriverTypeEnum } from './Enums/driver-type.enum';
-// import { DriverMapperHelper } from './helpers/driver-mapper.helper';
-// import { DocumentMetadataHelper } from './helpers/document-metadata.helper';
 import { DocumentMetadataHelper } from '@app/shared/helpers/document-metadata.helper';
 import { DriverMapperHelper } from '@app/shared/helpers/driver-mapper.helper';
 import { ApplicationStatusEnum } from '../job/enums/application-status.enum';
 import { LicenseService } from '../user/services/license.service';
 import { AssignDriverTruckDto } from './dtos/assign-driver-truck.dto';
 import { OwnerOperatorStatsDto } from './dtos/owner-operator-stats.dto';
+import { RegisterDriverDto } from './dtos/register-driver.dto';
 import { AssigneeStatusEnum } from '../shipment/enums/assginee-status.enum';
 import { DeliveryStatusEnum } from '@app/shared/enums/delivery-status.enum';
 
@@ -440,6 +439,107 @@ export class DriverService {
     } catch (error) {
       throw new InternalServerErrorException(
         'Failed to retrieve final driver data',
+        error.message,
+      );
+    }
+  }
+
+  // Driver registration
+  async registerDriver(registerDriverDto: RegisterDriverDto): Promise<Driver> {
+    const { user, driver_type, additional_data } = registerDriverDto;
+
+    if (!user) {
+      throw new BadRequestException(
+        'User data is required for driver registration',
+      );
+    }
+
+    let createdUser: User;
+    let createdDriver: Driver;
+
+    const userPayload = { ...user, is_verified: true };
+
+    try {
+      // Create user account (this handles user creation)
+      createdUser = await this.authService.register(userPayload);
+
+      if (!createdUser) {
+        throw new InternalServerErrorException('Failed to create user account');
+      }
+
+      // Create driver record linked to the existing user
+      const driverData: Partial<Driver> = {
+        user_id: createdUser.id,
+        driver_type,
+        is_active: true,
+        is_approved: false,
+        is_partner: false,
+        is_company_employee: driver_type === DriverTypeEnum.W2,
+        availability_status: DriverAvailabiityEnum.AVAILABLE,
+        entity_type: DriverEntityTypeEnum.INDIVIDUAL,
+        is_partner_with_cervello: false,
+        created_by_id: createdUser.id,
+
+        // Set default values for required fields
+        highest_level_of_education:
+          additional_data?.highest_level_of_education || 'Not specified',
+        type_of_max_motor_vehicle_record:
+          additional_data?.type_of_max_motor_vehicle_record || 'Clean',
+        no_of_years_max_motor_vehicle_record:
+          additional_data?.no_of_years_max_motor_vehicle_record || 0,
+        is_released_or_failed_drug_test:
+          additional_data?.is_released_or_failed_drug_test || false,
+        is_able_to_Work_in_USA: additional_data?.is_able_to_Work_in_USA || true,
+        is_able_to_Work_abroad:
+          additional_data?.is_able_to_Work_abroad || false,
+
+        // Set default endorsement capabilities
+        can_handle_endorsement_hazardous_material:
+          additional_data?.can_handle_endorsement_hazardous_material || false,
+        can_handle_endorsement_tank_vehicles:
+          additional_data?.can_handle_endorsement_tank_vehicles || false,
+        can_handle_endorsement_passengers_vehicle:
+          additional_data?.can_handle_endorsement_passengers_vehicle || false,
+        can_handle_endorsement_school_bus:
+          additional_data?.can_handle_endorsement_school_bus || false,
+        can_handle_endorsement_double_type_trailers:
+          additional_data?.can_handle_endorsement_double_type_trailers || false,
+        can_handle_endorsement_tank_and_hazardous:
+          additional_data?.can_handle_endorsement_tank_and_hazardous || false,
+        can_handle_endorsement_mammal:
+          additional_data?.can_handle_endorsement_mammal || false,
+        can_handle_endorsement_automatic:
+          additional_data?.can_handle_endorsement_automatic || false,
+      };
+
+      // Add driver type specific fields if provided
+      if (driver_type === DriverTypeEnum.OWNER_OPERATOR) {
+        driverData.dot_number = additional_data?.dot_number || '';
+        driverData.ddb_number = additional_data?.ddb_number || '';
+        driverData.mc_authority_number =
+          additional_data?.mc_authority_number || '';
+        driverData.scae = additional_data?.scae || '';
+        driverData.fedral_id = additional_data?.federal_id || '';
+        driverData.surety_company = additional_data?.surety_company || '';
+        driverData.police_number = additional_data?.police_number || '';
+        driverData.entity_type =
+          additional_data?.entity_type || DriverEntityTypeEnum.INDIVIDUAL;
+      } else if (driver_type === DriverTypeEnum.W2) {
+        driverData.mc_number = additional_data?.mc_number || '';
+        driverData.emergency_contact_number =
+          additional_data?.emergency_contact_number || '';
+        driverData.emergency_contact_relation =
+          additional_data?.emergency_contact_relation || '';
+        driverData.is_company_employee =
+          additional_data?.is_company_employee || true;
+      }
+
+      createdDriver = await this.driverRepository.save(driverData as Driver);
+
+      return createdDriver;
+    } catch (error) {
+      throw new InternalServerErrorException(
+        'Failed to register driver',
         error.message,
       );
     }

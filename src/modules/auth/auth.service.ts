@@ -217,7 +217,7 @@ export class AuthService {
       if (existingUser) {
         throw new UnauthorizedException('User already exists');
       }
-      console.log('existingUser', existingUser);
+
       const newUser = await this.userService.register(createUserDto);
 
       // Check if the user role requires email verification
@@ -228,21 +228,19 @@ export class AuthService {
         UserRoleEnum.W2,
       ];
 
-      console.log('newUser', newUser);
-
       const shouldSendVerificationEmail =
         newUser.role.name && !skipVerificationRoles.includes(newUser.role.name);
-      console.log('shouldSendVerificationEmail', shouldSendVerificationEmail);
       if (shouldSendVerificationEmail) {
         const otpCode = await this.otpService.generateOtp(
           newUser,
           OtpTypeEnum.EMAIL_VERIFICATION,
         );
+
         await this.emailSender.sendMail(newUser.email, otpCode.otp_code);
       }
 
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
       const { password: _, ...result } = newUser;
-      console.log(_);
 
       return result;
     } catch (error) {

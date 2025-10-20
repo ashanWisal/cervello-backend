@@ -21,28 +21,43 @@ import { FilesInterceptor } from '@nestjs/platform-express';
 import { User } from '../user/entities/user.entity';
 import { DriverService } from './driver.service';
 import { AcceptRejectInviteDto } from './dtos/accept-reject-invite.dto';
-import { CreateDriverDto } from './dtos/create.driver.dto';
 import { FindAllDriverFilterDto } from './dtos/find.driver.filter.dto';
 import { OrderAssignedFilters } from './dtos/order-assigned.dto';
 import { CreateOwnerOperatorDriverDto } from './dtos/owner-operator-driver.dto';
 import { AssignDriverTruckDto } from './dtos/assign-driver-truck.dto';
+import { RegisterDriverDto } from './dtos/register-driver.dto';
 
 @Controller('drivers')
 export class DriverController {
   constructor(private readonly driverServie: DriverService) {}
 
   // Only for drivers who will register themseleves from outside of the portal
-
-  @Post('add-driver')
+  @Post('add-driver-prev')
   @Public()
   @UseInterceptors(FilesInterceptor('files'))
   async addDriver(
-    @Body() body: CreateDriverDto,
+    @Body() body: any,
     @UploadedFiles() files: Express.Multer.File[],
   ) {
     try {
       const result = await this.driverServie.createDriver(body, files);
       return result;
+    } catch (error) {
+      throw error;
+    }
+  }
+
+  // Streamlined driver registration endpoint
+  @Post('add-driver')
+  @Public()
+  async registerDriver(@Body() registerDriverDto: RegisterDriverDto) {
+    try {
+      const result = await this.driverServie.registerDriver(registerDriverDto);
+      return {
+        success: true,
+        message: 'Driver registered successfully',
+        data: result,
+      };
     } catch (error) {
       throw error;
     }
