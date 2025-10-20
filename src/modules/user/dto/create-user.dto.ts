@@ -136,4 +136,22 @@ export class CreateUserDto {
   @IsOptional()
   @IsString()
   terminate_reason?: string;
+
+  @ApiProperty({
+    description: 'The country of citizenship for the user.',
+    example: 'United States',
+    required: false,
+  })
+  @IsOptional()
+  @IsString()
+  citizenship_country?: string;
+
+  @ApiProperty({
+    description: 'The country of residence for the user.',
+    example: 'Canada',
+    required: false,
+  })
+  @IsOptional()
+  @IsString()
+  residence_country?: string;
 }

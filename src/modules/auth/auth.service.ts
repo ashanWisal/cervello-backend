@@ -151,8 +151,6 @@ export class AuthService {
       // Build user payload with extra relations
       const payload = await this.buildUserPayload(user);
 
-      console.log('payload', payload);
-
       const accessToken = this.jwtService.sign(payload);
       const refreshToken = this.jwtService.sign(payload, {
         secret: this.configService.get<string>('JWT_REFRESH_SECRET'),

@@ -84,6 +84,9 @@ export class Driver {
   police_number: string;
 
   @Column({ type: 'varchar', nullable: true })
+  emergency_contact_name: string;
+
+  @Column({ type: 'varchar', nullable: true })
   emergency_contact_number: string;
 
   @Column({ type: 'varchar', nullable: true })
@@ -142,6 +145,33 @@ export class Driver {
 
   @Column({ type: 'boolean', default: false })
   can_handle_endorsement_automatic: boolean;
+
+  @Column({ type: 'varchar', nullable: true })
+  businessRegistrationNumber: string;
+
+  @Column({ type: 'varchar', nullable: true })
+  operatingAuthorityNumber: string;
+
+  @Column({ type: 'varchar', nullable: true })
+  insuranceProof: string;
+
+  @Column({ type: 'varchar', nullable: true })
+  vehicleRegistration: string;
+
+  @Column({ type: 'varchar', nullable: true })
+  maintenanceLogs: string;
+
+  @Column({ type: 'varchar', nullable: true })
+  leaseAgreement: string;
+
+  @Column({ type: 'varchar', nullable: true })
+  companyName: string;
+
+  @Column({ type: 'varchar', nullable: true })
+  employmentEligibilityForm: string;
+
+  @Column({ type: 'varchar', nullable: true })
+  payrollForm: string;
 
   @CreateDateColumn({ name: 'created_at' })
   created_at: Date;

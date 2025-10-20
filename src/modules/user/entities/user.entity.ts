@@ -87,6 +87,12 @@ export class User {
   @Column({ nullable: true, length: 100 })
   state?: string;
 
+  @Column({ nullable: true, length: 255 })
+  citizenship_country?: string;
+
+  @Column({ nullable: true, length: 255 })
+  residence_country?: string;
+
   @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;
 
