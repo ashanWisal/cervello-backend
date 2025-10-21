@@ -1,11 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import {
-  IsBoolean,
-  IsDateString,
-  IsInt,
-  IsOptional,
-  IsString,
-} from 'class-validator';
+import { IsBoolean, IsInt, IsOptional, IsString } from 'class-validator';
 
 export class UpdateEmploymentExperienceDto {
   @ApiProperty({
@@ -59,7 +53,6 @@ export class UpdateEmploymentExperienceDto {
     required: false,
   })
   @IsOptional()
-  @IsDateString()
   start_date?: Date;
 
   @ApiProperty({
@@ -68,7 +61,6 @@ export class UpdateEmploymentExperienceDto {
     required: false,
   })
   @IsOptional()
-  @IsDateString()
   end_date?: Date;
 
   @ApiProperty({

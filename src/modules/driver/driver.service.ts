@@ -666,10 +666,18 @@ export class DriverService {
         name: 'Medical Card',
       },
       cdl_front_image: {
+        type: 'cdl_front_image',
+        name: 'CDL Front Image',
+      },
+      cdl_back_image: {
+        type: 'cdl_back_image',
+        name: 'CDL Back Image',
+      },
+      cdl_license_front_image: {
         type: 'cdl_license_front',
         name: 'CDL License Front',
       },
-      cdl_back_image: {
+      cdl_license_back_image: {
         type: 'cdl_license_back',
         name: 'CDL License Back',
       },
@@ -684,14 +692,17 @@ export class DriverService {
     };
 
     files.forEach((file) => {
+      console.log(file);
+
       const fieldName = file.fieldname;
       const mapping = fileFieldMap[fieldName];
 
       if (mapping) {
         documentMetadata.push({
-          type: mapping.type,
-          name: mapping.name,
+          type: file?.mimetype,
+          name: file?.originalname,
           description: `${mapping.name} document`,
+          field: fieldName,
         });
       }
     });
@@ -727,6 +738,28 @@ export class DriverService {
         ...driverUpdate
       } = updateDriverDto;
 
+      console.log(updateDriverDto);
+
+      if (files?.length) {
+        try {
+          // Create document metadata for uploaded files
+          const documentsMeta = this.createUpdateDocumentMetadata(files);
+
+          // Upload and save documents
+          await this.documentService.uploadAndSaveDocuments(
+            files,
+            JSON.stringify(documentsMeta),
+            existingDriver.user,
+            driverId,
+            'Driver',
+          );
+        } catch (error) {
+          console.error('Failed to upload documents during update:', error);
+          // Don't fail the entire update if document upload fails
+          // But log it for debugging
+        }
+      }
+
       if (userUpdate && Object.keys(userUpdate).length > 0) {
         await this.userService.update(existingDriver.user.id, userUpdate);
       }
@@ -735,10 +768,20 @@ export class DriverService {
         const { license_id, ...licenseData } = licenseUpdate;
 
         const processedLicenseData: any = { ...licenseData };
-        if (licenseData.license_expiry_date) {
+
+        // Only process license_expiry_date if it has a valid value
+        if (
+          licenseData?.license_expiry_date &&
+          licenseData.license_expiry_date !== 'null' &&
+          licenseData.license_expiry_date !== 'undefined' &&
+          licenseData.license_expiry_date !== ''
+        ) {
           processedLicenseData.license_expiry_date = new Date(
             licenseData.license_expiry_date,
           );
+        } else {
+          // Remove the field if it's invalid to prevent database issues
+          delete processedLicenseData.license_expiry_date;
         }
 
         if (license_id) {
@@ -805,26 +848,6 @@ export class DriverService {
 
       if (Object.keys(driverUpdate).length > 0) {
         await this.driverRepository.update(driverId, driverUpdate);
-      }
-
-      if (files?.length) {
-        try {
-          // Create document metadata for uploaded files
-          const documentsMeta = this.createUpdateDocumentMetadata(files);
-
-          // Upload and save documents
-          await this.documentService.uploadAndSaveDocuments(
-            files,
-            JSON.stringify(documentsMeta),
-            existingDriver.user,
-            driverId,
-            'Driver',
-          );
-        } catch (error) {
-          console.error('Failed to upload documents during update:', error);
-          // Don't fail the entire update if document upload fails
-          // But log it for debugging
-        }
       }
 
       const updatedDriver = await this.driverRepository.findOne({

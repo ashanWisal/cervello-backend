@@ -6,6 +6,7 @@ import {
   IsArray,
   IsEnum,
 } from 'class-validator';
+import { Transform } from 'class-transformer';
 import { LicenseTypeEnum } from '@app/shared/enums/license-type.enum';
 
 export class UpdateDriverLicenseDto {
@@ -77,26 +78,21 @@ export class UpdateDriverLicenseDto {
     required: false,
   })
   @IsOptional()
+  @Transform(({ value }) => {
+    // Filter out string representations of null/undefined and empty strings
+    if (
+      !value ||
+      value === 'null' ||
+      value === 'undefined' ||
+      value === '' ||
+      value === 'Invalid Date'
+    ) {
+      return undefined;
+    }
+    return value;
+  })
   @IsDateString()
   license_expiry_date?: string;
-
-  @ApiProperty({
-    description: 'License front image URL or path',
-    example: 'uploads/licenses/front_12345.jpg',
-    required: false,
-  })
-  @IsOptional()
-  @IsString()
-  license_front_image?: string;
-
-  @ApiProperty({
-    description: 'License back image URL or path',
-    example: 'uploads/licenses/back_12345.jpg',
-    required: false,
-  })
-  @IsOptional()
-  @IsString()
-  license_back_image?: string;
 
   @ApiProperty({
     description: 'Array of CDL endorsements',
@@ -105,42 +101,28 @@ export class UpdateDriverLicenseDto {
     required: false,
   })
   @IsOptional()
+  @Transform(({ value }) => {
+    // Handle string JSON array
+    if (typeof value === 'string') {
+      try {
+        const parsed = JSON.parse(value);
+        return Array.isArray(parsed) ? parsed : [value];
+      } catch {
+        // If parsing fails, treat as comma-separated string
+        return value.split(',').map((v) => v.trim());
+      }
+    }
+    // Handle already parsed array
+    if (Array.isArray(value)) {
+      return value;
+    }
+    // Handle single value
+    return [value];
+  })
   @IsArray()
   endorsements?: string[];
 
-  @ApiProperty({
-    description: 'CDL front image URL or path',
-    example: 'uploads/cdl/front_12345.jpg',
-    required: false,
-  })
-  @IsOptional()
-  @IsString()
-  cdl_front_image?: string;
-
-  @ApiProperty({
-    description: 'CDL back image URL or path',
-    example: 'uploads/cdl/back_12345.jpg',
-    required: false,
-  })
-  @IsOptional()
-  @IsString()
-  cdl_back_image?: string;
-
-  @ApiProperty({
-    description: 'CDL license front image URL or path',
-    example: 'uploads/licenses/cdl_front_12345.jpg',
-    required: false,
-  })
-  @IsOptional()
-  @IsString()
-  cdl_license_front_image?: string;
-
-  @ApiProperty({
-    description: 'CDL license back image URL or path',
-    example: 'uploads/licenses/cdl_back_12345.jpg',
-    required: false,
-  })
-  @IsOptional()
-  @IsString()
-  cdl_license_back_image?: string;
+  // Note: File uploads (license_front_image, license_back_image, cdl_front_image,
+  // cdl_back_image, cdl_license_front_image, cdl_license_back_image) are handled
+  // at the root level of the request, not within the nested license object
 }

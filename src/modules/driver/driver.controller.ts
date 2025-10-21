@@ -17,7 +17,10 @@ import {
   UploadedFiles,
   UseInterceptors,
 } from '@nestjs/common';
-import { FilesInterceptor } from '@nestjs/platform-express';
+import {
+  FilesInterceptor,
+  AnyFilesInterceptor,
+} from '@nestjs/platform-express';
 import { User } from '../user/entities/user.entity';
 import { DriverService } from './driver.service';
 import { AcceptRejectInviteDto } from './dtos/accept-reject-invite.dto';
@@ -296,7 +299,7 @@ export class DriverController {
   }
 
   @Put(':id')
-  @UseInterceptors(FilesInterceptor('files'))
+  @UseInterceptors(AnyFilesInterceptor())
   @ApiConsumes('multipart/form-data')
   @ApiOperation({
     summary: 'Update driver data with file uploads',
@@ -483,15 +486,25 @@ export class DriverController {
           format: 'binary',
           description: 'CDL back image file upload',
         },
+        cdl_license_front_image: {
+          type: 'string',
+          format: 'binary',
+          description: 'CDL license front image file upload',
+        },
+        cdl_license_back_image: {
+          type: 'string',
+          format: 'binary',
+          description: 'CDL license back image file upload',
+        },
         license_front_image: {
           type: 'string',
           format: 'binary',
-          description: 'License front image file upload',
+          description: 'License front image file upload (regular license)',
         },
         license_back_image: {
           type: 'string',
           format: 'binary',
-          description: 'License back image file upload',
+          description: 'License back image file upload (regular license)',
         },
       },
     },

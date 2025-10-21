@@ -8,7 +8,7 @@ import {
   ValidateNested,
   IsArray,
 } from 'class-validator';
-import { Type } from 'class-transformer';
+import { Type, Transform, plainToInstance } from 'class-transformer';
 import { DriverTypeEnum } from '../Enums/driver-type.enum';
 import { DriverAvailabiityEnum } from '../Enums/driver-availability';
 import { DriverEntityTypeEnum } from '../Enums/driver-entity-type.enum';
@@ -23,6 +23,16 @@ export class UpdateDriverDto {
     required: false,
   })
   @IsOptional()
+  @Transform(({ value }) => {
+    if (typeof value === 'string') {
+      try {
+        return JSON.parse(value);
+      } catch {
+        return value;
+      }
+    }
+    return value;
+  })
   @ValidateNested()
   @Type(() => UpdateDriverUserDto)
   user?: UpdateDriverUserDto;
@@ -33,6 +43,16 @@ export class UpdateDriverDto {
     required: false,
   })
   @IsOptional()
+  @Transform(({ value }) => {
+    if (typeof value === 'string') {
+      try {
+        return JSON.parse(value);
+      } catch {
+        return value;
+      }
+    }
+    return value;
+  })
   @ValidateNested()
   @Type(() => UpdateDriverLicenseDto)
   license?: UpdateDriverLicenseDto;
@@ -43,9 +63,82 @@ export class UpdateDriverDto {
     required: false,
   })
   @IsOptional()
-  @IsArray()
-  @ValidateNested({ each: true })
   @Type(() => UpdateEmploymentExperienceDto)
+  @ValidateNested({ each: true })
+  @Transform(({ value }) => {
+    // Handle explicit null, undefined, empty string - return undefined to skip validation
+    if (
+      value === null ||
+      value === undefined ||
+      value === '' ||
+      value === 'null' ||
+      value === 'undefined'
+    ) {
+      return undefined;
+    }
+
+    // Handle string JSON
+    if (typeof value === 'string') {
+      // Detect common mistake: "[object Object]" string
+      if (value.includes('[object Object]')) {
+        throw new Error(
+          'employment_experiences must be sent as a JSON string. Use JSON.stringify() before appending to FormData.',
+        );
+      }
+
+      try {
+        const parsed = JSON.parse(value);
+
+        // If it's an array, transform each item to DTO instance
+        if (Array.isArray(parsed)) {
+          return parsed.map((item) =>
+            plainToInstance(UpdateEmploymentExperienceDto, item, {
+              enableImplicitConversion: true,
+              exposeDefaultValues: true,
+            }),
+          );
+        }
+
+        // If it's an object, wrap it in an array and transform
+        if (typeof parsed === 'object' && parsed !== null) {
+          return [
+            plainToInstance(UpdateEmploymentExperienceDto, parsed, {
+              enableImplicitConversion: true,
+              exposeDefaultValues: true,
+            }),
+          ];
+        }
+
+        return undefined;
+      } catch (error) {
+        console.log(error);
+        return undefined;
+      }
+    }
+
+    // Handle already parsed array - transform each item
+    if (Array.isArray(value)) {
+      return value.map((item) =>
+        plainToInstance(UpdateEmploymentExperienceDto, item, {
+          enableImplicitConversion: true,
+          exposeDefaultValues: true,
+        }),
+      );
+    }
+
+    // Handle single object - wrap in array and transform
+    if (typeof value === 'object' && value !== null) {
+      return [
+        plainToInstance(UpdateEmploymentExperienceDto, value, {
+          enableImplicitConversion: true,
+          exposeDefaultValues: true,
+        }),
+      ];
+    }
+
+    return undefined;
+  })
+  @IsArray()
   employment_experiences?: UpdateEmploymentExperienceDto[];
 
   // Driver-specific fields

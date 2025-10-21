@@ -1,7 +1,30 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsOptional, IsString, IsDateString } from 'class-validator';
+import { IsOptional, IsString, IsDateString, IsEmail } from 'class-validator';
 
+/**
+ * DTO for updating user data associated with a driver
+ * All fields are optional for incremental updates
+ */
 export class UpdateDriverUserDto {
+  // Basic Information
+  @ApiProperty({
+    description: 'First name of the user',
+    example: 'John',
+    required: false,
+  })
+  @IsOptional()
+  @IsString()
+  first_name?: string;
+
+  @ApiProperty({
+    description: 'Last name of the user',
+    example: 'Doe',
+    required: false,
+  })
+  @IsOptional()
+  @IsString()
+  last_name?: string;
+
   @ApiProperty({
     description: 'Full name of the user',
     example: 'John Doe',
@@ -12,7 +35,25 @@ export class UpdateDriverUserDto {
   full_name?: string;
 
   @ApiProperty({
+    description: 'Email address',
+    example: 'john.doe@example.com',
+    required: false,
+  })
+  @IsOptional()
+  @IsEmail()
+  email?: string;
+
+  @ApiProperty({
     description: 'Phone number',
+    example: '+1234567890',
+    required: false,
+  })
+  @IsOptional()
+  @IsString()
+  phone_number?: string;
+
+  @ApiProperty({
+    description: 'Phone (legacy field)',
     example: '+1234567890',
     required: false,
   })
@@ -21,7 +62,17 @@ export class UpdateDriverUserDto {
   phone?: string;
 
   @ApiProperty({
-    description: 'Date of birth',
+    description: 'Job title',
+    example: 'Senior Truck Driver',
+    required: false,
+  })
+  @IsOptional()
+  @IsString()
+  job_title?: string;
+
+  // Personal Information
+  @ApiProperty({
+    description: 'Date of birth (YYYY-MM-DD)',
     example: '1990-01-01',
     required: false,
   })
@@ -46,6 +97,16 @@ export class UpdateDriverUserDto {
   @IsOptional()
   @IsString()
   ssn?: string;
+
+  // Address Information
+  @ApiProperty({
+    description: 'Street address',
+    example: '123 Main St, Apt 4B',
+    required: false,
+  })
+  @IsOptional()
+  @IsString()
+  street_address?: string;
 
   @ApiProperty({
     description: 'City',
@@ -74,15 +135,7 @@ export class UpdateDriverUserDto {
   @IsString()
   zip_code?: string;
 
-  @ApiProperty({
-    description: 'Street address',
-    example: '123 Main St, Apt 4B',
-    required: false,
-  })
-  @IsOptional()
-  @IsString()
-  street_address?: string;
-
+  // Citizenship & Residence
   @ApiProperty({
     description: 'Country of citizenship',
     example: 'United States',
@@ -100,4 +153,23 @@ export class UpdateDriverUserDto {
   @IsOptional()
   @IsString()
   residence_country?: string;
+
+  // Status Fields
+  @ApiProperty({
+    description: 'Security level',
+    example: 'standard',
+    required: false,
+  })
+  @IsOptional()
+  @IsString()
+  security_level?: string;
+
+  @ApiProperty({
+    description: 'Termination reason (if applicable)',
+    example: 'Voluntary resignation',
+    required: false,
+  })
+  @IsOptional()
+  @IsString()
+  terminate_reason?: string;
 }
