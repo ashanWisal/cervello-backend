@@ -692,8 +692,6 @@ export class DriverService {
     };
 
     files.forEach((file) => {
-      console.log(file);
-
       const fieldName = file.fieldname;
       const mapping = fileFieldMap[fieldName];
 
@@ -738,8 +736,6 @@ export class DriverService {
         ...driverUpdate
       } = updateDriverDto;
 
-      console.log(updateDriverDto);
-
       if (files?.length) {
         try {
           // Create document metadata for uploaded files
@@ -751,7 +747,7 @@ export class DriverService {
             JSON.stringify(documentsMeta),
             existingDriver.user,
             driverId,
-            'Driver',
+            'DriverFiles',
           );
         } catch (error) {
           console.error('Failed to upload documents during update:', error);
@@ -850,29 +846,29 @@ export class DriverService {
         await this.driverRepository.update(driverId, driverUpdate);
       }
 
-      const updatedDriver = await this.driverRepository.findOne({
-        where: { id: driverId },
-        relations: [
-          'user',
-          'user.licenses',
-          'user.documents',
-          'user.employment_experiences',
-        ],
-      });
+      // const updatedDriver = await this.driverRepository.findOne({
+      //   where: { id: driverId },
+      //   relations: [
+      //     'user',
+      //     'user.licenses',
+      //     'user.documents',
+      //     'user.employment_experiences',
+      //   ],
+      // });
 
-      if (!updatedDriver) {
-        throw new InternalServerErrorException(
-          'Failed to retrieve updated driver data',
-        );
-      }
+      // if (!updatedDriver) {
+      //   throw new InternalServerErrorException(
+      //     'Failed to retrieve updated driver data',
+      //   );
+      // }
 
-      if (updatedDriver?.user?.documents) {
-        await this.documentService.transformDocumentPaths(
-          updatedDriver.user.documents,
-        );
-      }
+      // if (updatedDriver?.user?.documents) {
+      //   await this.documentService.transformDocumentPaths(
+      //     updatedDriver.user.documents,
+      //   );
+      // }
 
-      return updatedDriver;
+      return;
     } catch (error) {
       if (
         error instanceof BadRequestException ||
@@ -886,6 +882,18 @@ export class DriverService {
         error.message,
       );
     }
+  }
+
+  async getDriverById(id: number): Promise<Driver | null> {
+    return await this.driverRepository.findOne({
+      where: { id },
+      relations: [
+        'user',
+        'user.licenses',
+        'user.documents',
+        'user.employment_experiences',
+      ],
+    });
   }
 
   async getOwnerOperatorStats(user: User): Promise<OwnerOperatorStatsDto> {

@@ -42,7 +42,7 @@ import {
 @ApiTags('drivers')
 @Controller('drivers')
 export class DriverController {
-  constructor(private readonly driverServie: DriverService) {}
+  constructor(private readonly driverService: DriverService) {}
 
   // Only for drivers who will register themseleves from outside of the portal
   @Post('add-driver-prev')
@@ -53,7 +53,7 @@ export class DriverController {
     @UploadedFiles() files: Express.Multer.File[],
   ) {
     try {
-      const result = await this.driverServie.createDriver(body, files);
+      const result = await this.driverService.createDriver(body, files);
       return result;
     } catch (error) {
       throw error;
@@ -217,7 +217,7 @@ export class DriverController {
   })
   async registerDriver(@Body() registerDriverDto: RegisterDriverDto) {
     try {
-      const result = await this.driverServie.registerDriver(registerDriverDto);
+      const result = await this.driverService.registerDriver(registerDriverDto);
       return {
         success: true,
         message: 'Driver registered successfully',
@@ -235,14 +235,14 @@ export class DriverController {
     @GetUser() user: User,
     @Body() body: CreateOwnerOperatorDriverDto,
   ) {
-    return this.driverServie.createOwnerOperatorDriver(user, body);
+    return this.driverService.createOwnerOperatorDriver(user, body);
   }
 
   // @Post('create-truck')
   // @CervelloPartners()
   // @AdminAndManagerWithHr()
   // async createTruck(@Body() body: CreateDriverDto) {
-  //   return this.driverServie.createDriver(body);
+  //   return this.driverService.createDriver(body);
   // }
 
   @Patch('accept-reject-invite/:shipment_order_id')
@@ -252,7 +252,7 @@ export class DriverController {
     @Param('shipment_order_id') shipment_order_id: number,
     @Body() body: AcceptRejectInviteDto,
   ) {
-    return this.driverServie.acceptRejectOrder(shipment_order_id, body);
+    return this.driverService.acceptRejectOrder(shipment_order_id, body);
   }
 
   @Get()
@@ -260,18 +260,18 @@ export class DriverController {
     @Query() filterDto: FindAllDriverFilterDto,
     @GetUser() user: User,
   ) {
-    return this.driverServie.findAll(filterDto, user);
+    return this.driverService.findAll(filterDto, user);
   }
 
   @Get('shipments')
   async findAllShipments(@Query() filterDto: OrderAssignedFilters) {
-    return this.driverServie.findAllShipments(filterDto);
+    return this.driverService.findAllShipments(filterDto);
   }
 
   @Get('stats')
   @CervelloPartners()
   async getOwnerOperatorStats(@GetUser() user: User) {
-    return this.driverServie.getOwnerOperatorStats(user);
+    return this.driverService.getOwnerOperatorStats(user);
   }
 
   @Get('driver-details/:id')
@@ -281,12 +281,12 @@ export class DriverController {
 
   @Get('single-order-details/:id')
   async singleOrderDetails(@Param('id') id: string) {
-    return this.driverServie.singleOrderDetails(id);
+    return this.driverService.singleOrderDetails(id);
   }
 
   @Get(':id/shipment-orders')
   async getDriverShipmentOrders(@Param('id') id: number) {
-    return this.driverServie.getDriverShipmentOrders(id);
+    return this.driverService.getDriverShipmentOrders(id);
   }
 
   @Patch('assign-driver-truck/:id')
@@ -295,7 +295,7 @@ export class DriverController {
     @Param('id') id: number,
     @Body() dto: AssignDriverTruckDto,
   ) {
-    return this.driverServie.assignDriverandTruck(user, id, dto);
+    return this.driverService.assignDriverandTruck(user, id, dto);
   }
 
   @Put(':id')
@@ -592,7 +592,7 @@ export class DriverController {
     @UploadedFiles() files?: Express.Multer.File[],
   ) {
     try {
-      const updatedDriver = await this.driverServie.updateDriverData(
+      const updatedDriver = await this.driverService.updateDriverData(
         id,
         updateDriverDto,
         files,
@@ -606,6 +606,200 @@ export class DriverController {
     } catch (error) {
       throw error;
     }
+  }
+
+  @Get(':id')
+  @ApiOperation({
+    summary: 'Get driver by ID',
+    description:
+      'Retrieves detailed information about a specific driver by their unique ID. Returns the driver data along with their associated user information. Only returns active, verified, and non-deleted drivers.',
+  })
+  @ApiParam({
+    name: 'id',
+    description: 'Unique identifier of the driver to retrieve',
+    type: Number,
+    example: 1,
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Driver retrieved successfully',
+    schema: {
+      type: 'object',
+      properties: {
+        id: {
+          type: 'number',
+          example: 1,
+          description: 'Driver unique identifier',
+        },
+        user_id: {
+          type: 'number',
+          example: 5,
+          description: 'Associated user ID',
+        },
+        driver_type: {
+          type: 'string',
+          enum: ['w2', 'owner-operator', 'lease-own'],
+          example: 'w2',
+          description: 'Type of driver employment',
+        },
+        availability_status: {
+          type: 'string',
+          enum: ['available', 'unavailable', 'on-trip'],
+          example: 'available',
+          description: 'Current availability status of the driver',
+        },
+        entity_type: {
+          type: 'string',
+          enum: ['individual', 'llc', 'corporation'],
+          example: 'individual',
+          description: 'Business entity type (applicable for owner-operators)',
+        },
+        is_active: {
+          type: 'boolean',
+          example: true,
+          description: 'Whether the driver is currently active',
+        },
+        is_approved: {
+          type: 'boolean',
+          example: true,
+          description: 'Whether the driver has been approved by admin',
+        },
+        is_company_employee: {
+          type: 'boolean',
+          example: false,
+          description: 'Whether the driver is a company employee',
+        },
+        dot_number: {
+          type: 'string',
+          example: 'DOT123456',
+          description: 'Department of Transportation number',
+        },
+        mc_number: {
+          type: 'string',
+          example: 'MC654321',
+          description: 'Motor Carrier number',
+        },
+        emergency_contact_name: {
+          type: 'string',
+          example: 'Jane Doe',
+          description: 'Emergency contact name',
+        },
+        emergency_contact_number: {
+          type: 'string',
+          example: '+1234567890',
+          description: 'Emergency contact phone number',
+        },
+        emergency_contact_relation: {
+          type: 'string',
+          example: 'Spouse',
+          description: 'Relationship to emergency contact',
+        },
+        highest_level_of_education: {
+          type: 'string',
+          example: 'High School',
+          description: 'Highest level of education completed',
+        },
+        medical_card_expiry: {
+          type: 'string',
+          format: 'date',
+          example: '2025-12-31',
+          description: 'Medical card expiration date',
+        },
+        can_handle_endorsement_hazardous_material: {
+          type: 'boolean',
+          example: false,
+          description: 'Has hazardous materials endorsement',
+        },
+        can_handle_endorsement_tank_vehicles: {
+          type: 'boolean',
+          example: false,
+          description: 'Has tank vehicles endorsement',
+        },
+        can_handle_endorsement_double_type_trailers: {
+          type: 'boolean',
+          example: false,
+          description: 'Has double/triple trailers endorsement',
+        },
+        created_at: {
+          type: 'string',
+          format: 'date-time',
+          example: '2024-01-15T10:30:00Z',
+          description: 'Driver creation timestamp',
+        },
+        updated_at: {
+          type: 'string',
+          format: 'date-time',
+          example: '2024-03-20T14:45:00Z',
+          description: 'Last update timestamp',
+        },
+        user: {
+          type: 'object',
+          description: 'Associated user information',
+          properties: {
+            id: { type: 'number', example: 5 },
+            first_name: { type: 'string', example: 'John' },
+            last_name: { type: 'string', example: 'Doe' },
+            email: { type: 'string', example: 'john.doe@example.com' },
+            phone_number: { type: 'string', example: '+1234567890' },
+            is_active: { type: 'boolean', example: true },
+            is_verified: { type: 'boolean', example: true },
+            role_id: { type: 'number', example: 5 },
+            region_id: { type: 'number', example: 1 },
+            created_at: { type: 'string', format: 'date-time' },
+            updated_at: { type: 'string', format: 'date-time' },
+          },
+        },
+      },
+    },
+  })
+  @ApiResponse({
+    status: 404,
+    description:
+      'Driver not found - Either the driver ID does not exist, or the driver is inactive, unverified, or deleted',
+    schema: {
+      type: 'object',
+      properties: {
+        statusCode: { type: 'number', example: 404 },
+        message: {
+          type: 'string',
+          example: 'Driver not found',
+        },
+        error: { type: 'string', example: 'Not Found' },
+      },
+    },
+  })
+  @ApiResponse({
+    status: 400,
+    description: 'Bad request - Invalid driver ID format',
+    schema: {
+      type: 'object',
+      properties: {
+        statusCode: { type: 'number', example: 400 },
+        message: {
+          type: 'string',
+          example: 'Validation failed (numeric string is expected)',
+        },
+        error: { type: 'string', example: 'Bad Request' },
+      },
+    },
+  })
+  @ApiResponse({
+    status: 500,
+    description: 'Internal server error',
+    schema: {
+      type: 'object',
+      properties: {
+        statusCode: { type: 'number', example: 500 },
+        message: {
+          type: 'string',
+          example: 'Failed to retrieve driver data',
+        },
+        error: { type: 'string', example: 'Internal Server Error' },
+      },
+    },
+  })
+  async getDriver(@Param('id') id: number) {
+    return this.driverService.getDriverById(id);
   }
 
   @Delete(':id')

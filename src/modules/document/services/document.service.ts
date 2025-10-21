@@ -101,7 +101,8 @@ export class DocumentService {
         description: meta?.description,
         user,
         documentable_id: documentableId,
-        documentable_type: documentableType,
+        documentable_type:
+          documentableType === 'DriverFiles' ? meta.field : documentableType,
         path: s3Path,
       });
 
