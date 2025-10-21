@@ -125,4 +125,22 @@ export class UpdateDriverLicenseDto {
   @IsOptional()
   @IsString()
   cdl_back_image?: string;
+
+  @ApiProperty({
+    description: 'CDL license front image URL or path',
+    example: 'uploads/licenses/cdl_front_12345.jpg',
+    required: false,
+  })
+  @IsOptional()
+  @IsString()
+  cdl_license_front_image?: string;
+
+  @ApiProperty({
+    description: 'CDL license back image URL or path',
+    example: 'uploads/licenses/cdl_back_12345.jpg',
+    required: false,
+  })
+  @IsOptional()
+  @IsString()
+  cdl_license_back_image?: string;
 }

@@ -27,7 +27,14 @@ import { CreateOwnerOperatorDriverDto } from './dtos/owner-operator-driver.dto';
 import { AssignDriverTruckDto } from './dtos/assign-driver-truck.dto';
 import { RegisterDriverDto } from './dtos/register-driver.dto';
 import { UpdateDriverDto } from './dtos/update-driver.dto';
-import { ApiTags, ApiOperation, ApiResponse, ApiParam } from '@nestjs/swagger';
+import {
+  ApiTags,
+  ApiOperation,
+  ApiResponse,
+  ApiParam,
+  ApiBody,
+  ApiConsumes,
+} from '@nestjs/swagger';
 
 @ApiTags('drivers')
 @Controller('drivers')
@@ -53,6 +60,158 @@ export class DriverController {
   // Streamlined driver registration endpoint
   @Post('add-driver')
   @Public()
+  @ApiOperation({
+    summary: 'Register a new driver',
+    description:
+      'Public endpoint for streamlined driver registration. Allows drivers to self-register from outside the portal. Creates both a user account and driver profile in a single request. Supports W2 employees, Owner Operators, and Lease Own drivers. No authentication required.',
+  })
+  @ApiBody({
+    type: RegisterDriverDto,
+    description:
+      'Driver registration data including user information and driver-specific details',
+    examples: {
+      w2Driver: {
+        summary: 'W2 Driver Registration',
+        description: 'Example for registering a W2 company employee driver',
+        value: {
+          user: {
+            first_name: 'John',
+            last_name: 'Doe',
+            email: 'john.doe@example.com',
+            password: 'SecurePass123!',
+            phone_number: '+1234567890',
+            region_id: 1,
+            role_id: 5,
+          },
+          driver_type: 'w2',
+          additional_data: {
+            highest_level_of_education: 'High School',
+            mc_number: 'MC123456',
+            emergency_contact_number: '+1987654321',
+            emergency_contact_relation: 'Spouse',
+            is_company_employee: true,
+            can_handle_endorsement_hazardous_material: true,
+            can_handle_endorsement_tank_vehicles: false,
+          },
+        },
+      },
+      ownerOperator: {
+        summary: 'Owner Operator Registration',
+        description: 'Example for registering an owner operator driver',
+        value: {
+          user: {
+            first_name: 'Jane',
+            last_name: 'Smith',
+            email: 'jane.smith@example.com',
+            password: 'SecurePass123!',
+            phone_number: '+1234567890',
+            region_id: 1,
+            role_id: 6,
+          },
+          driver_type: 'owner-operator',
+          additional_data: {
+            highest_level_of_education: 'Bachelor',
+            dot_number: 'DOT123456',
+            mc_authority_number: 'MC789012',
+            federal_id: 'FED123456',
+            entity_type: 'individual',
+            can_handle_endorsement_hazardous_material: true,
+            can_handle_endorsement_tank_vehicles: true,
+          },
+        },
+      },
+      leaseOwnDriver: {
+        summary: 'Lease Own Driver Registration',
+        description:
+          'Example for registering a lease-own driver (leases vehicle from company)',
+        value: {
+          user: {
+            first_name: 'Michael',
+            last_name: 'Johnson',
+            email: 'michael.johnson@example.com',
+            password: 'SecurePass123!',
+            phone_number: '+1234567890',
+            region_id: 1,
+            role_id: 7,
+          },
+          driver_type: 'lease-own',
+          additional_data: {
+            highest_level_of_education: 'Associate Degree',
+            type_of_max_motor_vehicle_record: 'Clean',
+            no_of_years_max_motor_vehicle_record: 5,
+            is_released_or_failed_drug_test: false,
+            is_able_to_Work_in_USA: true,
+            is_able_to_Work_abroad: true,
+            can_handle_endorsement_hazardous_material: true,
+            can_handle_endorsement_tank_vehicles: true,
+            can_handle_endorsement_double_type_trailers: true,
+          },
+        },
+      },
+    },
+  })
+  @ApiResponse({
+    status: 201,
+    description: 'Driver registered successfully',
+    schema: {
+      type: 'object',
+      properties: {
+        success: {
+          type: 'boolean',
+          example: true,
+        },
+        message: {
+          type: 'string',
+          example: 'Driver registered successfully',
+        },
+        data: {
+          type: 'object',
+          description: 'Created driver object with user relationship',
+          properties: {
+            id: { type: 'number', example: 1 },
+            user_id: { type: 'number', example: 1 },
+            driver_type: { type: 'string', example: 'w2' },
+            is_active: { type: 'boolean', example: true },
+            is_approved: { type: 'boolean', example: false },
+            availability_status: { type: 'string', example: 'available' },
+            created_at: { type: 'string', format: 'date-time' },
+            updated_at: { type: 'string', format: 'date-time' },
+          },
+        },
+      },
+    },
+  })
+  @ApiResponse({
+    status: 400,
+    description: 'Bad request - Invalid data or missing required fields',
+    schema: {
+      type: 'object',
+      properties: {
+        statusCode: { type: 'number', example: 400 },
+        message: {
+          type: 'string',
+          example: 'User data is required for driver registration',
+        },
+        error: { type: 'string', example: 'Bad Request' },
+      },
+    },
+  })
+  @ApiResponse({
+    status: 500,
+    description:
+      'Internal server error - Failed to create user or driver record',
+    schema: {
+      type: 'object',
+      properties: {
+        statusCode: { type: 'number', example: 500 },
+        message: {
+          type: 'string',
+          example: 'Failed to register driver',
+        },
+        error: { type: 'string', example: 'Internal Server Error' },
+      },
+    },
+  })
   async registerDriver(@Body() registerDriverDto: RegisterDriverDto) {
     try {
       const result = await this.driverServie.registerDriver(registerDriverDto);
@@ -137,36 +296,293 @@ export class DriverController {
   }
 
   @Put(':id')
+  @UseInterceptors(FilesInterceptor('files'))
+  @ApiConsumes('multipart/form-data')
   @ApiOperation({
-    summary: 'Update driver data',
+    summary: 'Update driver data with file uploads',
     description:
-      'Comprehensive endpoint to update driver data including user information, license details, and driver-specific fields. Supports partial updates - only provided fields will be updated.',
+      'Comprehensive endpoint to update driver data including user information, license details, employment experiences, document uploads, and driver-specific fields. Supports partial updates - only provided fields will be updated. Accepts multipart/form-data for file uploads. Employment experiences can be created, updated, or deleted (experiences not included in the payload will be removed).',
   })
   @ApiParam({
     name: 'id',
     description: 'Driver ID',
     type: Number,
+    example: 1,
+  })
+  @ApiBody({
+    description:
+      'Update driver data with optional file uploads. All fields are optional. Send as multipart/form-data when uploading files. For nested objects (user, license, employment_experiences), send as JSON strings. For file uploads, use the individual file fields (medical_card, cdl_front_image, mvr_doc, etc.) - each field accepts one file.',
+    schema: {
+      type: 'object',
+      properties: {
+        // Nested JSON objects
+        user: {
+          type: 'string',
+          description:
+            'User data as JSON string (e.g., {"first_name": "John", "last_name": "Doe"})',
+          example: '{"first_name": "John", "last_name": "Doe"}',
+        },
+        license: {
+          type: 'string',
+          description:
+            'License data as JSON string (e.g., {"license_number": "DL123456", "license_expiry_date": "2025-12-31"})',
+          example:
+            '{"license_number": "DL123456", "license_expiry_date": "2025-12-31"}',
+        },
+        employment_experiences: {
+          type: 'string',
+          description:
+            'Employment experiences array as JSON string. Experiences not included will be removed.',
+          example:
+            '[{"id": 1, "company_name": "ABC Transport", "position": "Truck Driver"}]',
+        },
+
+        // Driver enum fields
+        driver_type: {
+          type: 'string',
+          enum: ['w2', 'owner-operator', 'lease-own'],
+          example: 'w2',
+        },
+        availability_status: {
+          type: 'string',
+          enum: ['available', 'unavailable', 'on-trip'],
+          example: 'available',
+        },
+        entity_type: {
+          type: 'string',
+          enum: ['individual', 'llc', 'corporation'],
+          example: 'individual',
+        },
+
+        // String fields - Identification & Registration
+        dot_number: { type: 'string', example: 'DOT123456' },
+        mc_number: { type: 'string', example: 'MC654321' },
+        ddb_number: { type: 'string', example: 'DDB123456' },
+        mc_authority_number: { type: 'string', example: 'MCA987654' },
+        scae: { type: 'string', example: 'SCAC' },
+        fedral_id: { type: 'string', example: '12-3456789' },
+        surety_company: { type: 'string', example: 'ABC Surety Co.' },
+        police_number: { type: 'string', example: 'POL123456' },
+        businessRegistrationNumber: { type: 'string', example: 'BRN123456789' },
+        operatingAuthorityNumber: { type: 'string', example: 'OAN987654321' },
+        companyName: { type: 'string', example: 'ABC Trucking Inc.' },
+
+        // String fields - Personal Information
+        emergency_contact_name: { type: 'string', example: 'Jane Doe' },
+        emergency_contact_number: { type: 'string', example: '+1234567890' },
+        emergency_contact_relation: { type: 'string', example: 'Spouse' },
+        highest_level_of_education: { type: 'string', example: 'High School' },
+        type_of_max_motor_vehicle_record: { type: 'string', example: 'Clean' },
+        equipment_experience: {
+          type: 'string',
+          example:
+            '5 years of experience with flatbed trailers and refrigerated trucks',
+        },
+
+        // Date field
+        medical_card_expiry: { type: 'string', example: '2025-12-31' },
+
+        // Number fields
+        no_of_years_max_motor_vehicle_record: { type: 'number', example: 5 },
+        mvr_check: { type: 'number', example: 1, description: '0 or 1' },
+        drug_concent_check: {
+          type: 'number',
+          example: 1,
+          description: '0 or 1',
+        },
+
+        // Boolean flags - Status
+        is_partner: { type: 'boolean', example: false },
+        having_sayrate_business: { type: 'boolean', example: false },
+        is_released_or_failed_drug_test: { type: 'boolean', example: false },
+        is_partner_with_cervello: { type: 'boolean', example: false },
+        is_approved: { type: 'boolean', example: true },
+        is_company_employee: { type: 'boolean', example: false },
+        is_active: { type: 'boolean', example: true },
+        is_able_to_Work_in_USA: { type: 'boolean', example: true },
+        is_able_to_Work_abroad: { type: 'boolean', example: false },
+
+        // Boolean flags - Endorsement Capabilities
+        can_handle_endorsement_hazardous_material: {
+          type: 'boolean',
+          example: false,
+        },
+        can_handle_endorsement_tank_vehicles: {
+          type: 'boolean',
+          example: false,
+        },
+        can_handle_endorsement_passengers_vehicle: {
+          type: 'boolean',
+          example: false,
+        },
+        can_handle_endorsement_school_bus: { type: 'boolean', example: false },
+        can_handle_endorsement_double_type_trailers: {
+          type: 'boolean',
+          example: false,
+        },
+        can_handle_endorsement_tank_and_hazardous: {
+          type: 'boolean',
+          example: false,
+        },
+        can_handle_endorsement_mammal: { type: 'boolean', example: false },
+        can_handle_endorsement_automatic: { type: 'boolean', example: false },
+
+        // File upload fields - Upload actual files here (not paths)
+        insuranceProof: {
+          type: 'string',
+          format: 'binary',
+          description: 'Insurance proof document file upload',
+        },
+        vehicleRegistration: {
+          type: 'string',
+          format: 'binary',
+          description: 'Vehicle registration document file upload',
+        },
+        maintenanceLogs: {
+          type: 'string',
+          format: 'binary',
+          description: 'Maintenance logs document file upload',
+        },
+        leaseAgreement: {
+          type: 'string',
+          format: 'binary',
+          description: 'Lease agreement document file upload',
+        },
+        employmentEligibilityForm: {
+          type: 'string',
+          format: 'binary',
+          description: 'Employment eligibility form (I-9) file upload',
+        },
+        payrollForm: {
+          type: 'string',
+          format: 'binary',
+          description: 'Payroll form (W-4) file upload',
+        },
+        mvr_doc: {
+          type: 'string',
+          format: 'binary',
+          description: 'Motor Vehicle Record (MVR) document file upload',
+        },
+        drug_concent_doc: {
+          type: 'string',
+          format: 'binary',
+          description: 'Drug consent document file upload',
+        },
+        medical_card: {
+          type: 'string',
+          format: 'binary',
+          description: 'Medical card document file upload',
+        },
+        cdl_front_image: {
+          type: 'string',
+          format: 'binary',
+          description: 'CDL front image file upload',
+        },
+        cdl_back_image: {
+          type: 'string',
+          format: 'binary',
+          description: 'CDL back image file upload',
+        },
+        license_front_image: {
+          type: 'string',
+          format: 'binary',
+          description: 'License front image file upload',
+        },
+        license_back_image: {
+          type: 'string',
+          format: 'binary',
+          description: 'License back image file upload',
+        },
+      },
+    },
+    examples: {
+      updateWithFiles: {
+        summary: 'Update driver with document uploads',
+        description:
+          'Example showing how to update driver data with file uploads. In Swagger UI, you can upload actual files using the individual file fields (medical_card, cdl_front_image, etc.). Each file field has a "Choose File" button.',
+        value: {
+          user: '{"first_name": "John", "last_name": "Doe", "phone_number": "+1234567890"}',
+          license:
+            '{"license_number": "CDL123456", "license_expiry_date": "2026-12-31", "cdl_class_type": "Class A"}',
+          highest_level_of_education: 'Bachelor',
+          is_approved: true,
+          can_handle_endorsement_hazardous_material: true,
+          // Note: Upload files using the file fields below (medical_card, mvr_doc, etc.)
+        },
+      },
+      updateWithoutFiles: {
+        summary: 'Update driver without files',
+        description: 'Example updating only text fields without file uploads',
+        value: {
+          driver_type: 'w2',
+          availability_status: 'available',
+          emergency_contact_number: '+1987654321',
+          emergency_contact_relation: 'Spouse',
+          is_approved: true,
+          is_active: true,
+        },
+      },
+    },
   })
   @ApiResponse({
     status: 200,
     description: 'Driver data updated successfully',
+    schema: {
+      type: 'object',
+      properties: {
+        success: { type: 'boolean', example: true },
+        message: {
+          type: 'string',
+          example: 'Driver data updated successfully',
+        },
+        data: {
+          type: 'object',
+          description:
+            'Updated driver object with relations (user, licenses, documents, employment_experiences)',
+        },
+      },
+    },
   })
   @ApiResponse({
     status: 400,
     description: 'Bad request - Invalid data or driver not found',
+    schema: {
+      type: 'object',
+      properties: {
+        statusCode: { type: 'number', example: 400 },
+        message: {
+          type: 'string',
+          example: 'Driver with ID 123 not found',
+        },
+        error: { type: 'string', example: 'Bad Request' },
+      },
+    },
   })
   @ApiResponse({
     status: 500,
     description: 'Internal server error',
+    schema: {
+      type: 'object',
+      properties: {
+        statusCode: { type: 'number', example: 500 },
+        message: {
+          type: 'string',
+          example: 'Failed to update driver data',
+        },
+        error: { type: 'string', example: 'Internal Server Error' },
+      },
+    },
   })
   async updateDriverData(
     @Param('id') id: number,
     @Body() updateDriverDto: UpdateDriverDto,
+    @UploadedFiles() files?: Express.Multer.File[],
   ) {
     try {
       const updatedDriver = await this.driverServie.updateDriverData(
         id,
         updateDriverDto,
+        files,
       );
 
       return {

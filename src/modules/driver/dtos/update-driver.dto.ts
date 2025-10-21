@@ -6,6 +6,7 @@ import {
   IsEnum,
   IsInt,
   ValidateNested,
+  IsArray,
 } from 'class-validator';
 import { Type } from 'class-transformer';
 import { DriverTypeEnum } from '../Enums/driver-type.enum';
@@ -13,6 +14,7 @@ import { DriverAvailabiityEnum } from '../Enums/driver-availability';
 import { DriverEntityTypeEnum } from '../Enums/driver-entity-type.enum';
 import { UpdateDriverUserDto } from './update-driver-user.dto';
 import { UpdateDriverLicenseDto } from './update-driver-license.dto';
+import { UpdateEmploymentExperienceDto } from '@modules/user/dto/update-employment-experience.dto';
 
 export class UpdateDriverDto {
   @ApiProperty({
@@ -34,6 +36,17 @@ export class UpdateDriverDto {
   @ValidateNested()
   @Type(() => UpdateDriverLicenseDto)
   license?: UpdateDriverLicenseDto;
+
+  @ApiProperty({
+    description: 'Employment experiences data to create/update',
+    type: [UpdateEmploymentExperienceDto],
+    required: false,
+  })
+  @IsOptional()
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => UpdateEmploymentExperienceDto)
+  employment_experiences?: UpdateEmploymentExperienceDto[];
 
   // Driver-specific fields
   @ApiProperty({

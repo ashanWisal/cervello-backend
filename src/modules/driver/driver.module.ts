@@ -15,10 +15,18 @@ import { DocumentModule } from '../document/document.module';
 import { LicenseEntity } from '../user/entities/license.entity';
 import { LicenseService } from '../user/services/license.service';
 import { NotificationModule } from '../notification/notification.module';
+import { EmploymentExperience } from '../user/entities/employment-experience.entity';
+import { EmploymentExperienceService } from '../user/services/employment-experience.service';
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([Driver, Applicant, JobApplicant, LicenseEntity]),
+    TypeOrmModule.forFeature([
+      Driver,
+      Applicant,
+      JobApplicant,
+      LicenseEntity,
+      EmploymentExperience,
+    ]),
     UserModule,
     AuthModule,
     forwardRef(() => JobModule),
@@ -31,6 +39,7 @@ import { NotificationModule } from '../notification/notification.module';
     ApplicantService,
     JobApplicantService,
     LicenseService,
+    EmploymentExperienceService,
   ],
   controllers: [DriverController],
   exports: [DriverService],

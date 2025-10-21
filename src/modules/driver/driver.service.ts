@@ -29,6 +29,7 @@ import { DocumentMetadataHelper } from '@app/shared/helpers/document-metadata.he
 import { DriverMapperHelper } from '@app/shared/helpers/driver-mapper.helper';
 import { ApplicationStatusEnum } from '../job/enums/application-status.enum';
 import { LicenseService } from '../user/services/license.service';
+import { EmploymentExperienceService } from '../user/services/employment-experience.service';
 import { AssignDriverTruckDto } from './dtos/assign-driver-truck.dto';
 import { OwnerOperatorStatsDto } from './dtos/owner-operator-stats.dto';
 import { RegisterDriverDto } from './dtos/register-driver.dto';
@@ -51,6 +52,7 @@ export class DriverService {
     private readonly orderService: ShipmentOrderService,
     private readonly documentService: DocumentService,
     private readonly licenseService: LicenseService,
+    private readonly employmentExperienceService: EmploymentExperienceService,
     @Inject(forwardRef(() => UserService))
     private readonly userService: UserService,
   ) {}
@@ -458,90 +460,28 @@ export class DriverService {
       );
     }
 
-    let createdUser: User;
-    let createdDriver: Driver;
-
-    const userPayload = { ...user, is_verified: true };
-
     try {
-      // Create user account (this handles user creation)
-      createdUser = await this.authService.register(userPayload);
+      const createdUser = await this.createUserForDriver(user);
 
-      if (!createdUser) {
-        throw new InternalServerErrorException('Failed to create user account');
-      }
-
-      // Create driver record linked to the existing user
-      const driverData: Partial<Driver> = {
-        user_id: createdUser.id,
+      const driverData = this.buildDriverData(
+        createdUser.id,
         driver_type,
-        is_active: true,
-        is_approved: false,
-        is_partner: false,
-        is_company_employee: driver_type === DriverTypeEnum.W2,
-        availability_status: DriverAvailabiityEnum.AVAILABLE,
-        entity_type: DriverEntityTypeEnum.INDIVIDUAL,
-        is_partner_with_cervello: false,
-        created_by_id: createdUser.id,
+        additional_data,
+      );
 
-        // Set default values for required fields
-        highest_level_of_education:
-          additional_data?.highest_level_of_education || 'Not specified',
-        type_of_max_motor_vehicle_record:
-          additional_data?.type_of_max_motor_vehicle_record || 'Clean',
-        no_of_years_max_motor_vehicle_record:
-          additional_data?.no_of_years_max_motor_vehicle_record || 0,
-        is_released_or_failed_drug_test:
-          additional_data?.is_released_or_failed_drug_test || false,
-        is_able_to_Work_in_USA: additional_data?.is_able_to_Work_in_USA || true,
-        is_able_to_Work_abroad:
-          additional_data?.is_able_to_Work_abroad || false,
-
-        // Set default endorsement capabilities
-        can_handle_endorsement_hazardous_material:
-          additional_data?.can_handle_endorsement_hazardous_material || false,
-        can_handle_endorsement_tank_vehicles:
-          additional_data?.can_handle_endorsement_tank_vehicles || false,
-        can_handle_endorsement_passengers_vehicle:
-          additional_data?.can_handle_endorsement_passengers_vehicle || false,
-        can_handle_endorsement_school_bus:
-          additional_data?.can_handle_endorsement_school_bus || false,
-        can_handle_endorsement_double_type_trailers:
-          additional_data?.can_handle_endorsement_double_type_trailers || false,
-        can_handle_endorsement_tank_and_hazardous:
-          additional_data?.can_handle_endorsement_tank_and_hazardous || false,
-        can_handle_endorsement_mammal:
-          additional_data?.can_handle_endorsement_mammal || false,
-        can_handle_endorsement_automatic:
-          additional_data?.can_handle_endorsement_automatic || false,
-      };
-
-      // Add driver type specific fields if provided
-      if (driver_type === DriverTypeEnum.OWNER_OPERATOR) {
-        driverData.dot_number = additional_data?.dot_number || '';
-        driverData.ddb_number = additional_data?.ddb_number || '';
-        driverData.mc_authority_number =
-          additional_data?.mc_authority_number || '';
-        driverData.scae = additional_data?.scae || '';
-        driverData.fedral_id = additional_data?.federal_id || '';
-        driverData.surety_company = additional_data?.surety_company || '';
-        driverData.police_number = additional_data?.police_number || '';
-        driverData.entity_type =
-          additional_data?.entity_type || DriverEntityTypeEnum.INDIVIDUAL;
-      } else if (driver_type === DriverTypeEnum.W2) {
-        driverData.mc_number = additional_data?.mc_number || '';
-        driverData.emergency_contact_number =
-          additional_data?.emergency_contact_number || '';
-        driverData.emergency_contact_relation =
-          additional_data?.emergency_contact_relation || '';
-        driverData.is_company_employee =
-          additional_data?.is_company_employee || true;
-      }
-
-      createdDriver = await this.driverRepository.save(driverData as Driver);
+      const createdDriver = await this.driverRepository.save(
+        driverData as Driver,
+      );
 
       return createdDriver;
     } catch (error) {
+      if (
+        error instanceof BadRequestException ||
+        error instanceof InternalServerErrorException
+      ) {
+        throw error;
+      }
+
       throw new InternalServerErrorException(
         'Failed to register driver',
         error.message,
@@ -549,27 +489,224 @@ export class DriverService {
     }
   }
 
+  private async createUserForDriver(userData: any): Promise<User> {
+    try {
+      const userPayload = { ...userData, is_verified: true };
+      const createdUser = await this.authService.register(userPayload);
+
+      if (!createdUser) {
+        throw new InternalServerErrorException('Failed to create user account');
+      }
+
+      return createdUser;
+    } catch (error) {
+      throw new InternalServerErrorException(
+        'User account creation failed',
+        error.message,
+      );
+    }
+  }
+
+  private buildDriverData(
+    userId: number,
+    driverType: DriverTypeEnum,
+    additionalData?: any,
+  ): Partial<Driver> {
+    const baseData = this.buildBaseDriverData(userId, driverType);
+    const educationData = this.buildEducationAndRecordData(additionalData);
+    const endorsementData = this.buildEndorsementData(additionalData);
+    const typeSpecificData = this.buildDriverTypeSpecificData(
+      driverType,
+      additionalData,
+    );
+
+    return {
+      ...baseData,
+      ...educationData,
+      ...endorsementData,
+      ...typeSpecificData,
+    };
+  }
+
+  private buildBaseDriverData(
+    userId: number,
+    driverType: DriverTypeEnum,
+  ): Partial<Driver> {
+    return {
+      user_id: userId,
+      driver_type: driverType,
+      is_active: true,
+      is_approved: false,
+      is_partner: false,
+      is_company_employee: driverType === DriverTypeEnum.W2,
+      availability_status: DriverAvailabiityEnum.AVAILABLE,
+      entity_type: DriverEntityTypeEnum.INDIVIDUAL,
+      is_partner_with_cervello: false,
+      created_by_id: userId,
+    };
+  }
+
+  private buildEducationAndRecordData(additionalData?: any): Partial<Driver> {
+    return {
+      highest_level_of_education:
+        additionalData?.highest_level_of_education || 'Not specified',
+      type_of_max_motor_vehicle_record:
+        additionalData?.type_of_max_motor_vehicle_record || 'Clean',
+      no_of_years_max_motor_vehicle_record:
+        additionalData?.no_of_years_max_motor_vehicle_record || 0,
+      is_released_or_failed_drug_test:
+        additionalData?.is_released_or_failed_drug_test || false,
+      is_able_to_Work_in_USA: additionalData?.is_able_to_Work_in_USA ?? true,
+      is_able_to_Work_abroad: additionalData?.is_able_to_Work_abroad ?? false,
+    };
+  }
+
+  private buildEndorsementData(additionalData?: any): Partial<Driver> {
+    return {
+      can_handle_endorsement_hazardous_material:
+        additionalData?.can_handle_endorsement_hazardous_material ?? false,
+      can_handle_endorsement_tank_vehicles:
+        additionalData?.can_handle_endorsement_tank_vehicles ?? false,
+      can_handle_endorsement_passengers_vehicle:
+        additionalData?.can_handle_endorsement_passengers_vehicle ?? false,
+      can_handle_endorsement_school_bus:
+        additionalData?.can_handle_endorsement_school_bus ?? false,
+      can_handle_endorsement_double_type_trailers:
+        additionalData?.can_handle_endorsement_double_type_trailers ?? false,
+      can_handle_endorsement_tank_and_hazardous:
+        additionalData?.can_handle_endorsement_tank_and_hazardous ?? false,
+      can_handle_endorsement_mammal:
+        additionalData?.can_handle_endorsement_mammal ?? false,
+      can_handle_endorsement_automatic:
+        additionalData?.can_handle_endorsement_automatic ?? false,
+    };
+  }
+
+  private buildDriverTypeSpecificData(
+    driverType: DriverTypeEnum,
+    additionalData?: any,
+  ): Partial<Driver> {
+    if (driverType === DriverTypeEnum.OWNER_OPERATOR) {
+      return this.buildOwnerOperatorFields(additionalData);
+    }
+
+    if (driverType === DriverTypeEnum.W2) {
+      return this.buildW2DriverFields(additionalData);
+    }
+
+    return {};
+  }
+
+  private buildOwnerOperatorFields(additionalData?: any): Partial<Driver> {
+    return {
+      dot_number: additionalData?.dot_number || '',
+      ddb_number: additionalData?.ddb_number || '',
+      mc_authority_number: additionalData?.mc_authority_number || '',
+      scae: additionalData?.scae || '',
+      fedral_id: additionalData?.federal_id || '',
+      surety_company: additionalData?.surety_company || '',
+      police_number: additionalData?.police_number || '',
+      entity_type:
+        additionalData?.entity_type || DriverEntityTypeEnum.INDIVIDUAL,
+    };
+  }
+
+  private buildW2DriverFields(additionalData?: any): Partial<Driver> {
+    return {
+      mc_number: additionalData?.mc_number || '',
+      emergency_contact_number: additionalData?.emergency_contact_number || '',
+      emergency_contact_relation:
+        additionalData?.emergency_contact_relation || '',
+      is_company_employee: additionalData?.is_company_employee ?? true,
+    };
+  }
+
   async updateDriver(id: number, data: Partial<Driver>): Promise<Driver> {
     await this.driverRepository.update(id, data);
     return this.findOne(id);
   }
 
-  /**
-   * Comprehensive method to update driver data including user and license information
-   * Handles partial updates efficiently and maintains data integrity
-   *
-   * @param driverId - The ID of the driver to update
-   * @param updateDriverDto - DTO containing driver, user, and license data to update
-   * @returns Updated driver with relations
-   */
+  private createUpdateDocumentMetadata(files: Express.Multer.File[]): any[] {
+    const documentMetadata: any[] = [];
+    const fileFieldMap: Record<string, { type: string; name: string }> = {
+      insuranceProof: {
+        type: 'insurance_proof',
+        name: 'Insurance Proof',
+      },
+      vehicleRegistration: {
+        type: 'vehicle_registration',
+        name: 'Vehicle Registration',
+      },
+      maintenanceLogs: {
+        type: 'maintenance_logs',
+        name: 'Maintenance Logs',
+      },
+      leaseAgreement: {
+        type: 'lease_agreement',
+        name: 'Lease Agreement',
+      },
+      employmentEligibilityForm: {
+        type: 'employment_eligibility_form',
+        name: 'Employment Eligibility Form',
+      },
+      payrollForm: {
+        type: 'payroll_form',
+        name: 'Payroll Form',
+      },
+      mvr_doc: {
+        type: 'mvr_document',
+        name: 'MVR Document',
+      },
+      drug_concent_doc: {
+        type: 'drug_consent_document',
+        name: 'Drug Consent Document',
+      },
+      medical_card: {
+        type: 'medical_card',
+        name: 'Medical Card',
+      },
+      cdl_front_image: {
+        type: 'cdl_license_front',
+        name: 'CDL License Front',
+      },
+      cdl_back_image: {
+        type: 'cdl_license_back',
+        name: 'CDL License Back',
+      },
+      license_front_image: {
+        type: 'license_front',
+        name: 'License Front',
+      },
+      license_back_image: {
+        type: 'license_back',
+        name: 'License Back',
+      },
+    };
+
+    files.forEach((file) => {
+      const fieldName = file.fieldname;
+      const mapping = fileFieldMap[fieldName];
+
+      if (mapping) {
+        documentMetadata.push({
+          type: mapping.type,
+          name: mapping.name,
+          description: `${mapping.name} document`,
+        });
+      }
+    });
+
+    return documentMetadata;
+  }
+
   async updateDriverData(
     driverId: number,
     updateDriverDto: UpdateDriverDto,
+    files?: Express.Multer.File[],
   ): Promise<Driver> {
-    // Validate driver exists
     const existingDriver = await this.driverRepository.findOne({
       where: { id: driverId },
-      relations: ['user', 'user.licenses'],
+      relations: ['user', 'user.licenses', 'user.employment_experiences'],
     });
 
     if (!existingDriver) {
@@ -583,23 +720,20 @@ export class DriverService {
     }
 
     try {
-      // Extract nested DTOs
       const {
         user: userUpdate,
         license: licenseUpdate,
+        employment_experiences: employmentExperiencesUpdate,
         ...driverUpdate
       } = updateDriverDto;
 
-      // Update user data if provided
       if (userUpdate && Object.keys(userUpdate).length > 0) {
         await this.userService.update(existingDriver.user.id, userUpdate);
       }
 
-      // Update or create license data if provided
       if (licenseUpdate && Object.keys(licenseUpdate).length > 0) {
         const { license_id, ...licenseData } = licenseUpdate;
 
-        // Convert license_expiry_date string to Date if provided
         const processedLicenseData: any = { ...licenseData };
         if (licenseData.license_expiry_date) {
           processedLicenseData.license_expiry_date = new Date(
@@ -658,15 +792,49 @@ export class DriverService {
         }
       }
 
-      // Update driver data if provided
+      if (
+        employmentExperiencesUpdate &&
+        Array.isArray(employmentExperiencesUpdate) &&
+        employmentExperiencesUpdate.length > 0
+      ) {
+        await this.employmentExperienceService.syncUserExperiences(
+          existingDriver.user.id,
+          employmentExperiencesUpdate,
+        );
+      }
+
       if (Object.keys(driverUpdate).length > 0) {
         await this.driverRepository.update(driverId, driverUpdate);
       }
 
-      // Fetch and return updated driver with all relations
+      if (files?.length) {
+        try {
+          // Create document metadata for uploaded files
+          const documentsMeta = this.createUpdateDocumentMetadata(files);
+
+          // Upload and save documents
+          await this.documentService.uploadAndSaveDocuments(
+            files,
+            JSON.stringify(documentsMeta),
+            existingDriver.user,
+            driverId,
+            'Driver',
+          );
+        } catch (error) {
+          console.error('Failed to upload documents during update:', error);
+          // Don't fail the entire update if document upload fails
+          // But log it for debugging
+        }
+      }
+
       const updatedDriver = await this.driverRepository.findOne({
         where: { id: driverId },
-        relations: ['user', 'user.licenses', 'user.documents'],
+        relations: [
+          'user',
+          'user.licenses',
+          'user.documents',
+          'user.employment_experiences',
+        ],
       });
 
       if (!updatedDriver) {
@@ -675,7 +843,6 @@ export class DriverService {
         );
       }
 
-      // Transform document paths to full S3 URLs if documents exist
       if (updatedDriver?.user?.documents) {
         await this.documentService.transformDocumentPaths(
           updatedDriver.user.documents,
