@@ -11,12 +11,12 @@ import { LicenseTypeEnum } from '@app/shared/enums/license-type.enum';
 
 export class UpdateDriverLicenseDto {
   @ApiProperty({
-    description: 'License ID (if updating existing license)',
+    description: 'License ID (for update operations)',
     example: 1,
     required: false,
   })
   @IsOptional()
-  license_id?: number;
+  id?: number;
 
   @ApiProperty({
     description: 'License type',

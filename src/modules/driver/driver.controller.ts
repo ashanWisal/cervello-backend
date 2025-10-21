@@ -314,7 +314,7 @@ export class DriverController {
   })
   @ApiBody({
     description:
-      'Update driver data with optional file uploads. All fields are optional. Send as multipart/form-data when uploading files. For nested objects (user, license, employment_experiences), send as JSON strings. For file uploads, use the individual file fields (medical_card, cdl_front_image, mvr_doc, etc.) - each field accepts one file.',
+      'Update driver data with optional file uploads. All fields are optional. Send as multipart/form-data when uploading files. For nested objects (user, licenses, employment_experiences), send as JSON strings. For file uploads, use the individual file fields (medical_card, cdl_front_image, mvr_doc, etc.) - each field accepts one file.',
     schema: {
       type: 'object',
       properties: {
@@ -325,12 +325,12 @@ export class DriverController {
             'User data as JSON string (e.g., {"first_name": "John", "last_name": "Doe"})',
           example: '{"first_name": "John", "last_name": "Doe"}',
         },
-        license: {
+        licenses: {
           type: 'string',
           description:
-            'License data as JSON string (e.g., {"license_number": "DL123456", "license_expiry_date": "2025-12-31"})',
+            'Licenses array as JSON string. Can include multiple licenses. Licenses not included will be removed. Each license can have an optional "id" field for updates.',
           example:
-            '{"license_number": "DL123456", "license_expiry_date": "2025-12-31"}',
+            '[{"id": 1, "license_number": "CDL123456", "license_expiry_date": "2026-12-31", "cdl_class_type": "Class A"}, {"license_number": "DL789012", "license_expiry_date": "2027-06-30"}]',
         },
         employment_experiences: {
           type: 'string',
@@ -518,12 +518,23 @@ export class DriverController {
           'Example showing how to update driver data with file uploads. In Swagger UI, you can upload actual files using the individual file fields (medical_card, cdl_front_image, etc.). Each file field has a "Choose File" button.',
         value: {
           user: '{"first_name": "John", "last_name": "Doe", "phone_number": "+1234567890"}',
-          license:
-            '{"license_number": "CDL123456", "license_expiry_date": "2026-12-31", "cdl_class_type": "Class A"}',
+          licenses:
+            '[{"id": 1, "license_number": "CDL123456", "license_expiry_date": "2026-12-31", "cdl_class_type": "Class A"}, {"license_number": "DL789012", "license_expiry_date": "2027-06-30"}]',
           highest_level_of_education: 'Bachelor',
           is_approved: true,
           can_handle_endorsement_hazardous_material: true,
           // Note: Upload files using the file fields below (medical_card, mvr_doc, etc.)
+        },
+      },
+      updateWithMultipleLicenses: {
+        summary: 'Update driver with multiple licenses',
+        description:
+          'Example showing how to update/create multiple licenses for a driver. Include "id" field to update existing licenses, omit to create new ones.',
+        value: {
+          licenses:
+            '[{"id": 1, "license_number": "CDL123456", "license_expiry_date": "2026-12-31", "cdl_class_type": "Class A", "license_state": "CA"}, {"license_number": "DL789012", "license_expiry_date": "2027-06-30", "license_state": "TX"}]',
+          employment_experiences:
+            '[{"id": 2, "employer": "ABC Transport", "position": "Truck Driver", "start_date": "2020-01-01", "end_date": "2023-12-31"}]',
         },
       },
       updateWithoutFiles: {
@@ -737,7 +748,7 @@ export class DriverController {
         },
         user: {
           type: 'object',
-          description: 'Associated user information',
+          description: 'Associated user information with related data',
           properties: {
             id: { type: 'number', example: 5 },
             first_name: { type: 'string', example: 'John' },
@@ -750,6 +761,82 @@ export class DriverController {
             region_id: { type: 'number', example: 1 },
             created_at: { type: 'string', format: 'date-time' },
             updated_at: { type: 'string', format: 'date-time' },
+            licenses: {
+              type: 'array',
+              description: 'Array of driver licenses',
+              items: {
+                type: 'object',
+                properties: {
+                  id: { type: 'number', example: 1 },
+                  license_type: { type: 'string', example: 'CDL' },
+                  license_number: { type: 'string', example: 'CDL123456' },
+                  license_state: { type: 'string', example: 'CA' },
+                  license_country: { type: 'string', example: 'USA' },
+                  license_expiry_date: {
+                    type: 'string',
+                    format: 'date-time',
+                    example: '2026-12-31T00:00:00Z',
+                  },
+                  cdl_class_type: { type: 'string', example: 'Class A' },
+                  cdl_experience: { type: 'string', example: '5 years' },
+                  endorsements: {
+                    type: 'array',
+                    items: { type: 'string' },
+                    example: ['H', 'N', 'T'],
+                  },
+                  created_at: { type: 'string', format: 'date-time' },
+                  updated_at: { type: 'string', format: 'date-time' },
+                },
+              },
+            },
+            documents: {
+              type: 'array',
+              description: 'Array of uploaded documents',
+              items: {
+                type: 'object',
+                properties: {
+                  id: { type: 'number', example: 1 },
+                  document_type: {
+                    type: 'string',
+                    example: 'medical_card',
+                  },
+                  document_name: { type: 'string', example: 'Medical Card' },
+                  document_path: {
+                    type: 'string',
+                    example: 'uploads/documents/medical_card_123.pdf',
+                  },
+                  created_at: { type: 'string', format: 'date-time' },
+                  updated_at: { type: 'string', format: 'date-time' },
+                },
+              },
+            },
+            employment_experiences: {
+              type: 'array',
+              description: 'Array of employment history',
+              items: {
+                type: 'object',
+                properties: {
+                  id: { type: 'number', example: 1 },
+                  employer: { type: 'string', example: 'ABC Transport' },
+                  position: { type: 'string', example: 'Truck Driver' },
+                  start_date: {
+                    type: 'string',
+                    format: 'date-time',
+                    example: '2020-01-01T00:00:00Z',
+                  },
+                  end_date: {
+                    type: 'string',
+                    format: 'date-time',
+                    example: '2023-12-31T00:00:00Z',
+                  },
+                  is_present: { type: 'boolean', example: false },
+                  country: { type: 'string', example: 'USA' },
+                  city: { type: 'string', example: 'Los Angeles' },
+                  created_at: { type: 'string', format: 'date-time' },
+                  updated_at: { type: 'string', format: 'date-time' },
+                },
+              },
+            },
           },
         },
       },

@@ -38,24 +38,88 @@ export class UpdateDriverDto {
   user?: UpdateDriverUserDto;
 
   @ApiProperty({
-    description: 'License data to update',
-    type: UpdateDriverLicenseDto,
+    description: 'Licenses data to create/update',
+    type: [UpdateDriverLicenseDto],
     required: false,
   })
   @IsOptional()
+  @Type(() => UpdateDriverLicenseDto)
+  @ValidateNested({ each: true })
   @Transform(({ value }) => {
+    // Handle explicit null, undefined, empty string - return undefined to skip validation
+    if (
+      value === null ||
+      value === undefined ||
+      value === '' ||
+      value === 'null' ||
+      value === 'undefined'
+    ) {
+      return undefined;
+    }
+
+    // Handle string JSON
     if (typeof value === 'string') {
+      // Detect common mistake: "[object Object]" string
+      if (value.includes('[object Object]')) {
+        throw new Error(
+          'licenses must be sent as a JSON string. Use JSON.stringify() before appending to FormData.',
+        );
+      }
+
       try {
-        return JSON.parse(value);
-      } catch {
-        return value;
+        const parsed = JSON.parse(value);
+
+        // If it's an array, transform each item to DTO instance
+        if (Array.isArray(parsed)) {
+          return parsed.map((item) =>
+            plainToInstance(UpdateDriverLicenseDto, item, {
+              enableImplicitConversion: true,
+              exposeDefaultValues: true,
+            }),
+          );
+        }
+
+        // If it's an object, wrap it in an array and transform
+        if (typeof parsed === 'object' && parsed !== null) {
+          return [
+            plainToInstance(UpdateDriverLicenseDto, parsed, {
+              enableImplicitConversion: true,
+              exposeDefaultValues: true,
+            }),
+          ];
+        }
+
+        return undefined;
+      } catch (error) {
+        console.log(error);
+        return undefined;
       }
     }
-    return value;
+
+    // Handle already parsed array - transform each item
+    if (Array.isArray(value)) {
+      return value.map((item) =>
+        plainToInstance(UpdateDriverLicenseDto, item, {
+          enableImplicitConversion: true,
+          exposeDefaultValues: true,
+        }),
+      );
+    }
+
+    // Handle single object - wrap in array and transform
+    if (typeof value === 'object' && value !== null) {
+      return [
+        plainToInstance(UpdateDriverLicenseDto, value, {
+          enableImplicitConversion: true,
+          exposeDefaultValues: true,
+        }),
+      ];
+    }
+
+    return undefined;
   })
-  @ValidateNested()
-  @Type(() => UpdateDriverLicenseDto)
-  license?: UpdateDriverLicenseDto;
+  @IsArray()
+  licenses?: UpdateDriverLicenseDto[];
 
   @ApiProperty({
     description: 'Employment experiences data to create/update',

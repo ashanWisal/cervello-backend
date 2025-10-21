@@ -731,7 +731,7 @@ export class DriverService {
     try {
       const {
         user: userUpdate,
-        license: licenseUpdate,
+        licenses: licensesUpdate,
         employment_experiences: employmentExperiencesUpdate,
         ...driverUpdate
       } = updateDriverDto;
@@ -760,75 +760,15 @@ export class DriverService {
         await this.userService.update(existingDriver.user.id, userUpdate);
       }
 
-      if (licenseUpdate && Object.keys(licenseUpdate).length > 0) {
-        const { license_id, ...licenseData } = licenseUpdate;
-
-        const processedLicenseData: any = { ...licenseData };
-
-        // Only process license_expiry_date if it has a valid value
-        if (
-          licenseData?.license_expiry_date &&
-          licenseData.license_expiry_date !== 'null' &&
-          licenseData.license_expiry_date !== 'undefined' &&
-          licenseData.license_expiry_date !== ''
-        ) {
-          processedLicenseData.license_expiry_date = new Date(
-            licenseData.license_expiry_date,
-          );
-        } else {
-          // Remove the field if it's invalid to prevent database issues
-          delete processedLicenseData.license_expiry_date;
-        }
-
-        if (license_id) {
-          // Update existing license
-          const existingLicense =
-            await this.licenseService.findById(license_id);
-
-          if (!existingLicense) {
-            throw new BadRequestException(
-              `License with ID ${license_id} not found`,
-            );
-          }
-
-          if (existingLicense.user_id !== existingDriver.user.id) {
-            throw new BadRequestException(
-              'License does not belong to this driver',
-            );
-          }
-
-          await this.licenseService.update(license_id, processedLicenseData);
-        } else {
-          // Check if driver already has a license
-          const existingLicense = await this.licenseService.findOneByUserId(
-            existingDriver.user.id,
-          );
-
-          if (existingLicense) {
-            // Update the existing license
-            await this.licenseService.update(
-              existingLicense.id,
-              processedLicenseData,
-            );
-          } else {
-            // Create new license if none exists
-            const licensePayload = {
-              ...processedLicenseData,
-              user_role: UserRoleEnum.DRIVER,
-              license_type:
-                processedLicenseData.license_type || LicenseTypeEnum.CDL,
-              license_country: processedLicenseData.license_country || 'USA',
-              license_number: processedLicenseData.license_number || '',
-              license_expiry_date:
-                processedLicenseData.license_expiry_date || new Date(),
-            };
-
-            await this.licenseService.create(
-              licensePayload as any,
-              existingDriver.user,
-            );
-          }
-        }
+      if (
+        licensesUpdate &&
+        Array.isArray(licensesUpdate) &&
+        licensesUpdate.length > 0
+      ) {
+        await this.licenseService.syncUserLicenses(
+          existingDriver.user.id,
+          licensesUpdate,
+        );
       }
 
       if (
