@@ -19,7 +19,7 @@ export class AddColumnsToDriverTable1760972478226
     await queryRunner.addColumn(
       this.tableName,
       new TableColumn({
-        name: 'businessRegistrationNumber',
+        name: 'business_registration_number',
         type: 'varchar',
         length: '255',
         isNullable: true,
@@ -29,7 +29,7 @@ export class AddColumnsToDriverTable1760972478226
     await queryRunner.addColumn(
       this.tableName,
       new TableColumn({
-        name: 'operatingAuthorityNumber',
+        name: 'operating_authority_number',
         type: 'varchar',
         length: '255',
         isNullable: true,
@@ -39,7 +39,7 @@ export class AddColumnsToDriverTable1760972478226
     await queryRunner.addColumn(
       this.tableName,
       new TableColumn({
-        name: 'insuranceProof',
+        name: 'insurance_proof',
         type: 'varchar',
         length: '255',
         isNullable: true,
@@ -49,7 +49,7 @@ export class AddColumnsToDriverTable1760972478226
     await queryRunner.addColumn(
       this.tableName,
       new TableColumn({
-        name: 'vehicleRegistration',
+        name: 'vehicle_registration',
         type: 'varchar',
         length: '255',
         isNullable: true,
@@ -59,7 +59,7 @@ export class AddColumnsToDriverTable1760972478226
     await queryRunner.addColumn(
       this.tableName,
       new TableColumn({
-        name: 'maintenanceLogs',
+        name: 'maintenance_logs',
         type: 'varchar',
         length: '255',
         isNullable: true,
@@ -69,7 +69,7 @@ export class AddColumnsToDriverTable1760972478226
     await queryRunner.addColumn(
       this.tableName,
       new TableColumn({
-        name: 'leaseAgreement',
+        name: 'lease_agreement',
         type: 'varchar',
         length: '255',
         isNullable: true,
@@ -79,7 +79,7 @@ export class AddColumnsToDriverTable1760972478226
     await queryRunner.addColumn(
       this.tableName,
       new TableColumn({
-        name: 'companyName',
+        name: 'company_name',
         type: 'varchar',
         length: '255',
         isNullable: true,
@@ -89,7 +89,7 @@ export class AddColumnsToDriverTable1760972478226
     await queryRunner.addColumn(
       this.tableName,
       new TableColumn({
-        name: 'employmentEligibilityForm',
+        name: 'employment_eligibility_form',
         type: 'varchar',
         length: '255',
         isNullable: true,
@@ -99,7 +99,7 @@ export class AddColumnsToDriverTable1760972478226
     await queryRunner.addColumn(
       this.tableName,
       new TableColumn({
-        name: 'payrollForm',
+        name: 'payroll_form',
         type: 'varchar',
         length: '255',
         isNullable: true,
@@ -172,15 +172,18 @@ export class AddColumnsToDriverTable1760972478226
 
   public async down(queryRunner: QueryRunner): Promise<void> {
     await queryRunner.dropColumn(this.tableName, 'emergency_contact_name');
-    await queryRunner.dropColumn(this.tableName, 'businessRegistrationNumber');
-    await queryRunner.dropColumn(this.tableName, 'operatingAuthorityNumber');
-    await queryRunner.dropColumn(this.tableName, 'insuranceProof');
-    await queryRunner.dropColumn(this.tableName, 'vehicleRegistration');
-    await queryRunner.dropColumn(this.tableName, 'maintenanceLogs');
-    await queryRunner.dropColumn(this.tableName, 'leaseAgreement');
-    await queryRunner.dropColumn(this.tableName, 'companyName');
-    await queryRunner.dropColumn(this.tableName, 'employmentEligibilityForm');
-    await queryRunner.dropColumn(this.tableName, 'payrollForm');
+    await queryRunner.dropColumn(
+      this.tableName,
+      'business_registration_number',
+    );
+    await queryRunner.dropColumn(this.tableName, 'operating_authority_number');
+    await queryRunner.dropColumn(this.tableName, 'insurance_proof');
+    await queryRunner.dropColumn(this.tableName, 'vehicle_registration');
+    await queryRunner.dropColumn(this.tableName, 'maintenance_logs');
+    await queryRunner.dropColumn(this.tableName, 'lease_agreement');
+    await queryRunner.dropColumn(this.tableName, 'company_name');
+    await queryRunner.dropColumn(this.tableName, 'employment_eligibility_form');
+    await queryRunner.dropColumn(this.tableName, 'payroll_form');
     await queryRunner.dropColumn(this.tableName, 'equipment_experience');
     await queryRunner.dropColumn(this.tableName, 'medical_card_expiry');
     await queryRunner.dropColumn(this.tableName, 'medical_card');

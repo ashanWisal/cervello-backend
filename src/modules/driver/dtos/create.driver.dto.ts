@@ -570,13 +570,13 @@ export class CreateDriverDto {
   @IsOptional()
   proof_of_vehicle_insurance?: Express.Multer.File;
 
-  @ApiProperty({
-    description: 'Maintenance Logs - Optional for Owner Operators',
-    required: false,
-  })
-  @ValidateIf((o) => o.driver_type === DriverTypeEnum.OWNER_OPERATOR)
-  @IsOptional()
-  maintenance_logs?: Express.Multer.File;
+  // @ApiProperty({
+  //   description: 'Maintenance Logs - Optional for Owner Operators',
+  //   required: false,
+  // })
+  // @ValidateIf((o) => o.driver_type === DriverTypeEnum.OWNER_OPERATOR)
+  // @IsOptional()
+  // maintenance_logs?: Express.Multer.File;
 
   @ApiProperty({
     description: 'IFTA Registration - Optional for Owner Operators',
@@ -673,7 +673,7 @@ export class CreateDriverDto {
     description: 'Lease Maintenance Logs - Required for Lease Own drivers',
     required: false,
   })
-  @ValidateIf((o) => o.driver_type === DriverTypeEnum.LEASE_OWN)
+  // @ValidateIf((o) => o.driver_type === DriverTypeEnum.LEASE_OWN)
   @IsOptional()
   lease_maintenance_logs?: Express.Multer.File;
 
@@ -779,7 +779,7 @@ export class CreateDriverDto {
   })
   @IsOptional()
   @IsString()
-  businessRegistrationNumber?: string;
+  business_registration_number?: string;
 
   @ApiProperty({
     description: 'Operating authority number',
@@ -788,7 +788,7 @@ export class CreateDriverDto {
   })
   @IsOptional()
   @IsString()
-  operatingAuthorityNumber?: string;
+  operating_authority_number?: string;
 
   @ApiProperty({
     description: 'Insurance proof document URL or path',
@@ -797,34 +797,34 @@ export class CreateDriverDto {
   })
   @IsOptional()
   @IsString()
-  insuranceProof?: string;
+  insurance_proof?: string;
 
-  @ApiProperty({
-    description: 'Vehicle registration document URL or path',
-    required: false,
-    example: 'uploads/vehicle/registration_12345.pdf',
-  })
-  @IsOptional()
-  @IsString()
-  vehicleRegistration?: string;
+  // @ApiProperty({
+  //   description: 'Vehicle registration document URL or path',
+  //   required: false,
+  //   example: 'uploads/vehicle/registration_12345.pdf',
+  // })
+  // @IsOptional()
+  // @IsString()
+  // vehicle_registration?: string;
 
-  @ApiProperty({
-    description: 'Maintenance logs document URL or path',
-    required: false,
-    example: 'uploads/maintenance/logs_12345.pdf',
-  })
-  @IsOptional()
-  @IsString()
-  maintenanceLogs?: string;
+  // @ApiProperty({
+  //   description: 'Maintenance logs document URL or path',
+  //   required: false,
+  //   example: 'uploads/maintenance/logs_12345.pdf',
+  // })
+  // @IsOptional()
+  // @IsString()
+  // maintenance_logs?: string;
 
-  @ApiProperty({
-    description: 'Lease agreement document URL or path',
-    required: false,
-    example: 'uploads/lease/agreement_12345.pdf',
-  })
-  @IsOptional()
-  @IsString()
-  leaseAgreement?: string;
+  // @ApiProperty({
+  //   description: 'Lease agreement document URL or path',
+  //   required: false,
+  //   example: 'uploads/lease/agreement_12345.pdf',
+  // })
+  // @IsOptional()
+  // @IsString()
+  // lease_agreement?: string;
 
   @ApiProperty({
     description: 'Company name',
@@ -833,7 +833,7 @@ export class CreateDriverDto {
   })
   @IsOptional()
   @IsString()
-  companyName?: string;
+  company_name?: string;
 
   @ApiProperty({
     description: 'Employment eligibility form document URL or path',
@@ -842,7 +842,7 @@ export class CreateDriverDto {
   })
   @IsOptional()
   @IsString()
-  employmentEligibilityForm?: string;
+  employment_eligibility_form?: string;
 
   @ApiProperty({
     description: 'Payroll form document URL or path',
@@ -851,7 +851,7 @@ export class CreateDriverDto {
   })
   @IsOptional()
   @IsString()
-  payrollForm?: string;
+  payroll_form?: string;
 
   @ApiProperty({
     description: 'MVR check status (0 or 1)',

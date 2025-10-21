@@ -147,31 +147,31 @@ export class Driver {
   can_handle_endorsement_automatic: boolean;
 
   @Column({ type: 'varchar', nullable: true })
-  businessRegistrationNumber: string;
+  business_registration_number: string;
 
   @Column({ type: 'varchar', nullable: true })
-  operatingAuthorityNumber: string;
+  operating_authority_number: string;
 
   @Column({ type: 'varchar', nullable: true })
-  insuranceProof: string;
+  insurance_proof: string;
 
   @Column({ type: 'varchar', nullable: true })
-  vehicleRegistration: string;
+  vehicle_registration: string;
 
   @Column({ type: 'varchar', nullable: true })
-  maintenanceLogs: string;
+  maintenance_logs: string;
 
   @Column({ type: 'varchar', nullable: true })
-  leaseAgreement: string;
+  lease_agreement: string;
 
   @Column({ type: 'varchar', nullable: true })
-  companyName: string;
+  company_name: string;
 
   @Column({ type: 'varchar', nullable: true })
-  employmentEligibilityForm: string;
+  employment_eligibility_form: string;
 
   @Column({ type: 'varchar', nullable: true })
-  payrollForm: string;
+  payroll_form: string;
 
   @Column({ type: 'tinyint', nullable: true })
   mvr_check?: number;

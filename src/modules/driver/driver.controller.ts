@@ -366,9 +366,12 @@ export class DriverController {
         fedral_id: { type: 'string', example: '12-3456789' },
         surety_company: { type: 'string', example: 'ABC Surety Co.' },
         police_number: { type: 'string', example: 'POL123456' },
-        businessRegistrationNumber: { type: 'string', example: 'BRN123456789' },
-        operatingAuthorityNumber: { type: 'string', example: 'OAN987654321' },
-        companyName: { type: 'string', example: 'ABC Trucking Inc.' },
+        business_registration_number: {
+          type: 'string',
+          example: 'BRN123456789',
+        },
+        operating_authority_number: { type: 'string', example: 'OAN987654321' },
+        company_name: { type: 'string', example: 'ABC Trucking Inc.' },
 
         // String fields - Personal Information
         emergency_contact_name: { type: 'string', example: 'Jane Doe' },
@@ -431,32 +434,32 @@ export class DriverController {
         can_handle_endorsement_automatic: { type: 'boolean', example: false },
 
         // File upload fields - Upload actual files here (not paths)
-        insuranceProof: {
+        insurance_proof: {
           type: 'string',
           format: 'binary',
           description: 'Insurance proof document file upload',
         },
-        vehicleRegistration: {
+        vehicle_registration: {
           type: 'string',
           format: 'binary',
           description: 'Vehicle registration document file upload',
         },
-        maintenanceLogs: {
+        maintenance_logs: {
           type: 'string',
           format: 'binary',
           description: 'Maintenance logs document file upload',
         },
-        leaseAgreement: {
+        lease_agreement: {
           type: 'string',
           format: 'binary',
           description: 'Lease agreement document file upload',
         },
-        employmentEligibilityForm: {
+        employment_eligibility_form: {
           type: 'string',
           format: 'binary',
           description: 'Employment eligibility form (I-9) file upload',
         },
-        payrollForm: {
+        payroll_form: {
           type: 'string',
           format: 'binary',
           description: 'Payroll form (W-4) file upload',

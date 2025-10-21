@@ -629,27 +629,27 @@ export class DriverService {
   private createUpdateDocumentMetadata(files: Express.Multer.File[]): any[] {
     const documentMetadata: any[] = [];
     const fileFieldMap: Record<string, { type: string; name: string }> = {
-      insuranceProof: {
+      insurance_proof: {
         type: 'insurance_proof',
         name: 'Insurance Proof',
       },
-      vehicleRegistration: {
+      vehicle_registration: {
         type: 'vehicle_registration',
         name: 'Vehicle Registration',
       },
-      maintenanceLogs: {
+      maintenance_logs: {
         type: 'maintenance_logs',
         name: 'Maintenance Logs',
       },
-      leaseAgreement: {
+      lease_agreement: {
         type: 'lease_agreement',
         name: 'Lease Agreement',
       },
-      employmentEligibilityForm: {
+      employment_eligibility_form: {
         type: 'employment_eligibility_form',
         name: 'Employment Eligibility Form',
       },
-      payrollForm: {
+      payroll_form: {
         type: 'payroll_form',
         name: 'Payroll Form',
       },

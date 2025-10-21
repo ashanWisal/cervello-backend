@@ -302,7 +302,7 @@ export class UpdateDriverDto {
   })
   @IsOptional()
   @IsString()
-  businessRegistrationNumber?: string;
+  business_registration_number?: string;
 
   @ApiProperty({
     description: 'Operating authority number',
@@ -311,7 +311,7 @@ export class UpdateDriverDto {
   })
   @IsOptional()
   @IsString()
-  operatingAuthorityNumber?: string;
+  operating_authority_number?: string;
 
   @ApiProperty({
     description: 'Insurance proof document URL or path',
@@ -320,7 +320,7 @@ export class UpdateDriverDto {
   })
   @IsOptional()
   @IsString()
-  insuranceProof?: string;
+  insurance_proof?: string;
 
   @ApiProperty({
     description: 'Vehicle registration document URL or path',
@@ -329,7 +329,7 @@ export class UpdateDriverDto {
   })
   @IsOptional()
   @IsString()
-  vehicleRegistration?: string;
+  vehicle_registration?: string;
 
   @ApiProperty({
     description: 'Maintenance logs document URL or path',
@@ -338,7 +338,7 @@ export class UpdateDriverDto {
   })
   @IsOptional()
   @IsString()
-  maintenanceLogs?: string;
+  maintenance_logs?: string;
 
   @ApiProperty({
     description: 'Lease agreement document URL or path',
@@ -347,7 +347,7 @@ export class UpdateDriverDto {
   })
   @IsOptional()
   @IsString()
-  leaseAgreement?: string;
+  lease_agreement?: string;
 
   @ApiProperty({
     description: 'Company name',
@@ -356,7 +356,7 @@ export class UpdateDriverDto {
   })
   @IsOptional()
   @IsString()
-  companyName?: string;
+  company_name?: string;
 
   @ApiProperty({
     description: 'Employment eligibility form document URL or path',
@@ -365,7 +365,7 @@ export class UpdateDriverDto {
   })
   @IsOptional()
   @IsString()
-  employmentEligibilityForm?: string;
+  employment_eligibility_form?: string;
 
   @ApiProperty({
     description: 'Payroll form document URL or path',
@@ -374,7 +374,7 @@ export class UpdateDriverDto {
   })
   @IsOptional()
   @IsString()
-  payrollForm?: string;
+  payroll_form?: string;
 
   @ApiProperty({
     description: 'MVR check status (0 or 1)',
