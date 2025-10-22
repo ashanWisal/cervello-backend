@@ -9,6 +9,7 @@ import { HrModule } from '../hr/hr.module';
 import { HrEntity } from '../hr/entities/hr.entity';
 import { Dispatcher } from '../dispatcher/entities/dispatcher.entity';
 import { QuoteManager } from '../quote-manager/entities/quote-manager.entity';
+import { NotificationModule } from '../notification/notification.module';
 
 @Module({
   imports: [
@@ -17,6 +18,7 @@ import { QuoteManager } from '../quote-manager/entities/quote-manager.entity';
     DispatcherModule,
     QuoteManagerModule,
     forwardRef(() => HrModule),
+    NotificationModule,
   ],
   controllers: [EmployeeController],
   providers: [EmployeeService],

@@ -82,7 +82,6 @@ export class CreatePackageDto {
     required: false,
   })
   width_unit?: string;
-
   @IsNumber()
   @Type(() => Number)
   @Transform(({ value }) =>
@@ -90,6 +89,12 @@ export class CreatePackageDto {
   )
   @ApiProperty({ description: 'The height of the package in centimeters' })
   height: number;
+
+  @IsNumber()
+  @Type(() => Number)
+  @Transform(({ value }) =>
+    typeof value === 'string' ? parseFloat(value) : value,
+  )
 
   @IsOptional()
   @IsString()

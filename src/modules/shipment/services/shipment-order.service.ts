@@ -28,6 +28,11 @@ import { DocumentService } from '@app/modules/document/services/document.service
 import { DocumentableType } from '@app/modules/document/enums/documentable-type.enum';
 import { DocumentTypeEnum } from '@app/shared/enums/document-type.enum';
 import { SHIPMENT_TYPE_IDS } from '@app/shared/constants/shipment.constants';
+import { NotificationService } from '@app/modules/notification/notification.service';
+import {
+  NotificationType,
+  NotificationPriority,
+} from '@app/modules/notification/entities/notification.entity';
 
 @Injectable()
 export class ShipmentOrderService {
@@ -41,6 +46,7 @@ export class ShipmentOrderService {
     @Inject(forwardRef(() => ShipmentEmailService))
     private readonly shipmentEmailService: ShipmentEmailService,
     private readonly documentService: DocumentService,
+    private readonly notificationService: NotificationService,
   ) {}
 
   private queryBuilder(alias: string): SelectQueryBuilder<ShipmentOrder> {
@@ -196,6 +202,9 @@ export class ShipmentOrderService {
   ): Promise<ShipmentOrder> {
     const shipmentOrder = await this.findOne(id);
 
+    // Store previous status before updating
+    const previousStatus = shipmentOrder.delivery_status;
+
     // Update the fields
     shipmentOrder.dispatcher_id = dispatcher_id;
     shipmentOrder.delivery_status = DeliveryStatusEnum.DISPATCHED;
@@ -211,6 +220,13 @@ export class ShipmentOrderService {
       );
     }
 
+    // Send status change notifications (customer notification about dispatch preparation)
+    await this.createStatusChangeNotifications(
+      updatedOrder,
+      previousStatus, // previous status
+      DeliveryStatusEnum.DISPATCHED, // new status
+    );
+
     // Send email notification to dispatcher and customer
     try {
       await this.shipmentEmailService.notifyDispatcherAndCustomerOnAssignment(
@@ -221,6 +237,72 @@ export class ShipmentOrderService {
         ` Error sending email notification for shipment order ${id}:`,
         error,
       );
+    }
+
+    // Send in-app notifications to dispatcher and customer
+    try {
+      // Get full order with all relations needed for notifications
+      const fullOrder = await this.shipmentOrderRepository.findOne({
+        where: { id: updatedOrder.id },
+        relations: [
+          'dispatcher',
+          'dispatcher.user',
+          'shipment',
+          'shipment.customer',
+          'shipment.customer.user',
+        ],
+      });
+
+      if (fullOrder?.dispatcher?.user_id) {
+        const dispatcherUserId = fullOrder.dispatcher.user_id;
+
+        // Notify dispatcher about assignment
+        await this.notificationService.createNotification({
+          type: NotificationType.DISPATCHER_QUOTE_ASSIGNMENT,
+          message: `New shipment assignment #${updatedOrder.shipment?.reference_number || updatedOrder.id} (${updatedOrder.shipment?.pickup_location || 'Unknown'} → ${updatedOrder.shipment?.drop_off_location || 'Unknown'}) - Find driver and truck`,
+          recipient_id: dispatcherUserId,
+          priority: NotificationPriority.HIGH,
+          metadata: {
+            shipmentOrderId: updatedOrder.id,
+            shipmentId: updatedOrder.shipment_id,
+            pickupLocation: updatedOrder.shipment?.pickup_location,
+            dropoffLocation: updatedOrder.shipment?.drop_off_location,
+            referenceNumber: updatedOrder.shipment?.reference_number,
+            deliveryStatus: updatedOrder.delivery_status,
+          },
+          action_url: `/dispatcher/dispatch-request`,
+        });
+
+        // Notify customer about dispatcher assignment
+        const customerId = fullOrder.shipment?.customer?.user?.id;
+        if (customerId) {
+          await this.notificationService.createNotification({
+            type: NotificationType.QUOTE_ASSIGNED_TO_DISPATCHER,
+            message: `Your shipment #${updatedOrder.shipment?.reference_number || updatedOrder.id} has been assigned to a dispatcher. Driver and truck assignment will follow soon.`,
+            recipient_id: customerId,
+            priority: NotificationPriority.HIGH,
+            metadata: {
+              shipmentOrderId: updatedOrder.id,
+              shipmentId: updatedOrder.shipment_id,
+              pickupLocation: updatedOrder.shipment?.pickup_location,
+              dropoffLocation: updatedOrder.shipment?.drop_off_location,
+              referenceNumber: updatedOrder.shipment?.reference_number,
+              dispatcherId: dispatcher_id,
+            },
+            action_url: `/customer/shipments/${updatedOrder.id}`,
+          });
+          console.log(
+            '✅ Customer notification sent for dispatcher assignment:',
+            customerId,
+          );
+        }
+      }
+    } catch (error) {
+      this.logger.error(
+        'Failed to create notifications for dispatcher assignment:',
+        error.stack,
+      );
+      // Don't fail the assignment if notification fails
     }
 
     return updatedOrder;
@@ -289,15 +371,28 @@ export class ShipmentOrderService {
       if (!shipmentOrder) {
         throw new NotFoundException('Shipment order not found');
       }
+
+      // Store previous status for comparison
+      const previousDeliveryStatus = shipmentOrder.delivery_status;
+
       const isW2DriverAssignment =
         dto.driver_id && dto.assigned_driver_type === DriverTypeEnum.W2;
 
       const updated = Object.assign(shipmentOrder, dto);
 
       const updatedDriver = await this.shipmentOrderRepository.save(updated);
+
       if (isW2DriverAssignment) {
         await this.shipmentEmailService.notifyW2DriverOnAssignment(id);
       }
+
+      // Create notifications for status changes
+      await this.createStatusChangeNotifications(
+        updatedDriver,
+        previousDeliveryStatus,
+        dto.delivery_status,
+      );
+
       return updatedDriver;
     } catch (error) {
       if (error instanceof NotFoundException) {
@@ -362,7 +457,13 @@ export class ShipmentOrderService {
       shipmentOrder.assignee_id = user.id;
       shipmentOrder.delivery_status = DeliveryStatusEnum.IN_TRANSIT;
 
-      return await this.shipmentOrderRepository.save(shipmentOrder);
+      const updatedOrder =
+        await this.shipmentOrderRepository.save(shipmentOrder);
+
+      // Create notifications for driver assignment
+      await this.createDriverAssignmentNotifications(updatedOrder, user, dto);
+
+      return updatedOrder;
     } catch (error) {
       if (error instanceof NotFoundException) {
         throw error;
@@ -370,6 +471,237 @@ export class ShipmentOrderService {
       throw new InternalServerErrorException(
         'Failed to assign driver and truck',
         error.message,
+      );
+    }
+  }
+
+  // Helper method to create notifications when driver is assigned
+  private async createDriverAssignmentNotifications(
+    shipmentOrder: ShipmentOrder,
+    assignedByUser: User,
+    dto: AssignDriverTruckDto,
+  ) {
+    try {
+      // Get driver details to notify them
+      if (dto.driver_id) {
+        const driver = await this.driverService.findOne(dto.driver_id);
+        const driverUserId = driver?.user_id;
+
+        if (driverUserId) {
+          // Notify driver about assignment
+          await this.notificationService.createNotification({
+            type: NotificationType.DRIVER_ASSIGNMENT_RECEIVED,
+            message: `You have been assigned to shipment #${shipmentOrder.shipment?.reference_number || shipmentOrder.id} (${shipmentOrder.shipment?.pickup_location || 'Unknown'} → ${shipmentOrder.shipment?.drop_off_location || 'Unknown'})`,
+            recipient_id: driverUserId,
+            sender_id: assignedByUser.id,
+            priority: NotificationPriority.HIGH,
+            metadata: {
+              shipmentOrderId: shipmentOrder.id,
+              shipmentId: shipmentOrder.shipment_id,
+              pickupLocation: shipmentOrder.shipment?.pickup_location,
+              dropoffLocation: shipmentOrder.shipment?.drop_off_location,
+              referenceNumber: shipmentOrder.shipment?.reference_number,
+              truckId: dto.truck_id,
+              assignedBy: assignedByUser.full_name,
+            },
+            action_url: `/driver/assignments/${shipmentOrder.id}`,
+          });
+        }
+      }
+
+      // Notify dispatcher about driver assignment (confirmation notification)
+      const dispatcherUserId = assignedByUser.id; // The user who assigned is typically the dispatcher
+      if (assignedByUser.role?.name === 'dispatcher') {
+        await this.notificationService.createNotification({
+          type: NotificationType.DRIVER_ASSIGNED_TO_LOAD,
+          message: `Driver ${dto.driver_id ? 'assigned' : 'updated'} for shipment #${shipmentOrder.shipment?.reference_number || shipmentOrder.id}`,
+          recipient_id: dispatcherUserId,
+          priority: NotificationPriority.MEDIUM,
+          metadata: {
+            shipmentOrderId: shipmentOrder.id,
+            shipmentId: shipmentOrder.shipment_id,
+            driverId: dto.driver_id,
+            truckId: dto.truck_id,
+            referenceNumber: shipmentOrder.shipment?.reference_number,
+          },
+          action_url: `/dispatcher/dispatch-request`,
+        });
+      }
+
+      // Notify customer about driver assignment
+      const customerId = shipmentOrder.shipment?.customer?.user?.id;
+      if (customerId) {
+        await this.notificationService.createNotification({
+          type: NotificationType.DRIVER_ASSIGNED_TO_SHIPMENT,
+          message: `A driver has been assigned to your shipment #${shipmentOrder.shipment?.reference_number || shipmentOrder.id} (${shipmentOrder.shipment?.pickup_location || 'Unknown'} → ${shipmentOrder.shipment?.drop_off_location || 'Unknown'})`,
+          recipient_id: customerId,
+          priority: NotificationPriority.HIGH,
+          metadata: {
+            shipmentOrderId: shipmentOrder.id,
+            shipmentId: shipmentOrder.shipment_id,
+            pickupLocation: shipmentOrder.shipment?.pickup_location,
+            dropoffLocation: shipmentOrder.shipment?.drop_off_location,
+            referenceNumber: shipmentOrder.shipment?.reference_number,
+            driverId: dto.driver_id,
+            truckId: dto.truck_id,
+          },
+          action_url: `/customer/shipments`,
+        });
+      }
+    } catch (error) {
+      this.logger.error(
+        'Failed to create driver assignment notifications:',
+        error.stack,
+      );
+    }
+  }
+
+  // Helper method to create notifications when delivery status changes
+  private async createStatusChangeNotifications(
+    shipmentOrder: ShipmentOrder,
+    previousStatus: DeliveryStatusEnum,
+    newStatus: DeliveryStatusEnum,
+  ) {
+    try {
+      if (!newStatus || previousStatus === newStatus) {
+        return; // No status change
+      }
+
+      // Get dispatcher user ID for notifications
+      let dispatcherUserId: number | null = null;
+      if (shipmentOrder.dispatcher?.user_id) {
+        dispatcherUserId = shipmentOrder.dispatcher.user_id;
+      } else if (shipmentOrder.dispatcher_id) {
+        // Load dispatcher if not included
+        const fullOrder = await this.shipmentOrderRepository.findOne({
+          where: { id: shipmentOrder.id },
+          relations: ['dispatcher', 'dispatcher.user'],
+        });
+        dispatcherUserId = fullOrder?.dispatcher?.user_id || null;
+      }
+
+      // Handle Dispatched notification (when dispatcher starts working on shipment)
+      if (
+        newStatus === DeliveryStatusEnum.DISPATCHED &&
+        previousStatus !== DeliveryStatusEnum.DISPATCHED
+      ) {
+        // Notify customer that shipment is being prepared for dispatch
+        const customerId = shipmentOrder.shipment?.customer?.user?.id;
+        if (customerId) {
+          await this.notificationService.createNotification({
+            type: NotificationType.QUOTE_STATUS_UPDATED, // Using existing type as this is a status update
+            message: `Your shipment #${shipmentOrder.shipment?.reference_number || shipmentOrder.id} is being prepared for dispatch. Driver assignment is in progress.`,
+            recipient_id: customerId,
+            priority: NotificationPriority.HIGH,
+            metadata: {
+              shipmentOrderId: shipmentOrder.id,
+              shipmentId: shipmentOrder.shipment_id,
+              referenceNumber: shipmentOrder.shipment?.reference_number,
+              pickupLocation: shipmentOrder.shipment?.pickup_location,
+              dropoffLocation: shipmentOrder.shipment?.drop_off_location,
+              previousStatus,
+              newStatus,
+              stage: 'dispatch_preparation',
+            },
+            action_url: `/customer/shipments`,
+          });
+        }
+      }
+
+      // Handle Cargo Picked Up notification
+      if (
+        newStatus === DeliveryStatusEnum.IN_TRANSIT &&
+        previousStatus !== DeliveryStatusEnum.IN_TRANSIT
+      ) {
+        if (dispatcherUserId) {
+          await this.notificationService.createNotification({
+            type: NotificationType.CARGO_PICKED_UP,
+            message: `Cargo picked up for shipment #${shipmentOrder.shipment?.reference_number || shipmentOrder.id} - Monitor delivery progress`,
+            recipient_id: dispatcherUserId,
+            priority: NotificationPriority.HIGH,
+            metadata: {
+              shipmentOrderId: shipmentOrder.id,
+              shipmentId: shipmentOrder.shipment_id,
+              referenceNumber: shipmentOrder.shipment?.reference_number,
+              pickupLocation: shipmentOrder.shipment?.pickup_location,
+              dropoffLocation: shipmentOrder.shipment?.drop_off_location,
+              previousStatus,
+              newStatus,
+            },
+            action_url: `/dispatcher/dispatch-request`,
+          });
+        }
+
+        // Also notify customer about shipment in transit
+        const customerId = shipmentOrder.shipment?.customer?.user?.id;
+        if (customerId) {
+          await this.notificationService.createNotification({
+            type: NotificationType.SHIPMENT_IN_TRANSIT,
+            message: `Your shipment #${shipmentOrder.shipment?.reference_number || shipmentOrder.id} is now in transit`,
+            recipient_id: customerId,
+            priority: NotificationPriority.HIGH,
+            metadata: {
+              shipmentOrderId: shipmentOrder.id,
+              shipmentId: shipmentOrder.shipment_id,
+              referenceNumber: shipmentOrder.shipment?.reference_number,
+              pickupLocation: shipmentOrder.shipment?.pickup_location,
+              dropoffLocation: shipmentOrder.shipment?.drop_off_location,
+              previousStatus,
+              newStatus,
+            },
+            action_url: `/customer/shipments`,
+          });
+        }
+      }
+
+      // Handle Delivery Completed notification
+      if (
+        newStatus === DeliveryStatusEnum.DELIVERED &&
+        previousStatus !== DeliveryStatusEnum.DELIVERED
+      ) {
+        if (dispatcherUserId) {
+          await this.notificationService.createNotification({
+            type: NotificationType.DELIVERY_COMPLETED,
+            message: `Shipment #${shipmentOrder.shipment?.reference_number || shipmentOrder.id} delivered successfully - Update records`,
+            recipient_id: dispatcherUserId,
+            priority: NotificationPriority.HIGH,
+            metadata: {
+              shipmentOrderId: shipmentOrder.id,
+              shipmentId: shipmentOrder.shipment_id,
+              referenceNumber: shipmentOrder.shipment?.reference_number,
+              pickupLocation: shipmentOrder.shipment?.pickup_location,
+              dropoffLocation: shipmentOrder.shipment?.drop_off_location,
+              previousStatus,
+              newStatus,
+            },
+            action_url: `/dispatcher/dispatch-request`,
+          });
+        }
+
+        // Also notify customer about delivery completion
+        const customerId = shipmentOrder.shipment?.customer?.user?.id;
+        if (customerId) {
+          await this.notificationService.createNotification({
+            type: NotificationType.DELIVERY_COMPLETED,
+            message: `Your shipment #${shipmentOrder.shipment?.reference_number || shipmentOrder.id} has been delivered successfully`,
+            recipient_id: customerId,
+            priority: NotificationPriority.HIGH,
+            metadata: {
+              shipmentOrderId: shipmentOrder.id,
+              shipmentId: shipmentOrder.shipment_id,
+              referenceNumber: shipmentOrder.shipment?.reference_number,
+              pickupLocation: shipmentOrder.shipment?.pickup_location,
+              dropoffLocation: shipmentOrder.shipment?.drop_off_location,
+            },
+            action_url: `/customer/shipments`,
+          });
+        }
+      }
+    } catch (error) {
+      console.error('❌ Failed to create status change notifications:', error);
+      this.logger.error(
+        'Failed to create status change notifications:',
+        error.stack,
       );
     }
   }

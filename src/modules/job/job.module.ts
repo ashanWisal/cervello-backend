@@ -10,6 +10,7 @@ import { JobApplicantService } from './services/job-applicant.service';
 import { JobService } from './services/job.service';
 import { DriverModule } from '../driver/driver.module';
 import { UserModule } from '../user/user.module';
+import { NotificationModule } from '../notification/notification.module';
 
 @Module({
   imports: [
@@ -17,6 +18,7 @@ import { UserModule } from '../user/user.module';
     AuthModule,
     forwardRef(() => DriverModule),
     UserModule,
+    NotificationModule,
   ],
   providers: [JobService, ApplicantService, JobApplicantService],
   controllers: [JobController],
