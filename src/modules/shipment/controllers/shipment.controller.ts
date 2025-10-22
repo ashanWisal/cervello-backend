@@ -78,6 +78,13 @@ export class ShipmentController {
     return await this.shipmentService.findOne(+id);
   }
 
+  @Get('tracking/:tracking_id')
+  async getTrackingInfo(
+    @Param('tracking_id') trackingId: string,
+  ): Promise<ShipmentOrder> {
+    return this.shipmentOrderService.getTrackingInfo(trackingId);
+  }
+
   @Put(':id')
   async update(
     @Param('id') id: string,

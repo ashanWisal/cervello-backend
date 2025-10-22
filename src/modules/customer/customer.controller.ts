@@ -16,9 +16,8 @@ import {
 import { ShipmentOrderFilterDto } from '../shipment/dtos/shipment-order-filter.dto';
 import { CustomerService } from './customer.service';
 import { QuoteAcceptReject } from './dto/quote-accept-reject.dto';
-import { Customer } from './entities/customer.entity';
 import { UpdateCustomerDto } from './dto/update.customer.dto';
-import { ShipmentOrder } from '../shipment/entities/shipment-order.entity';
+import { Customer } from './entities/customer.entity';
 
 @Controller('customers')
 export class CustomerController {
@@ -42,13 +41,6 @@ export class CustomerController {
   @Get(':id')
   async findOne(@Param('id') id: number): Promise<Customer> {
     return this.customerService.findOne(+id);
-  }
-
-  @Get('shipment-tracking/:tracking_id')
-  async getTrackingInfo(
-    @Param('tracking_id') trackingId: string,
-  ): Promise<ShipmentOrder> {
-    return this.customerService.getTrackingInfo(trackingId);
   }
 
   @Put(':id')
