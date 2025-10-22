@@ -12,6 +12,9 @@ import { ShipmentModule } from '../shipment/shipment.module';
 import { Quotation } from './entities/quotation.entity';
 import { QuotationService } from './services/quotation.service';
 import { QuoteManagerModule } from '../quote-manager/quote-manager.module';
+import { DocumentUploadController } from './controllers/document-upload.controller';
+import { DocumentModule } from '../document/document.module';
+import { DocumentUploadService } from './services/document-upload.service';
 
 @Module({
   imports: [
@@ -23,11 +26,17 @@ import { QuoteManagerModule } from '../quote-manager/quote-manager.module';
     ]),
     UserModule,
     JwtModule,
+    DocumentModule,
     forwardRef(() => ShipmentModule),
     forwardRef(() => QuoteManagerModule),
   ],
-  controllers: [ChatController],
-  providers: [ChatService, ChatGateway, QuotationService],
+  controllers: [ChatController, DocumentUploadController],
+  providers: [
+    ChatService,
+    ChatGateway,
+    QuotationService,
+    DocumentUploadService,
+  ],
   exports: [QuotationService], // Export for use in other modules
 })
 export class ChatModule {}

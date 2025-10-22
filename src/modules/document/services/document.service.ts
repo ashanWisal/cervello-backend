@@ -173,4 +173,27 @@ export class DocumentService {
     }
     return path;
   }
+
+  // Create a document entity for chat uploads
+  async createDocumentEntity(
+    type: DocumentTypeEnum,
+    name: string,
+    path: string,
+    documentableId: number,
+    documentableType: string,
+    userId: number,
+    description?: string,
+  ): Promise<DocumentEntity> {
+    const document = this.documentRepository.create({
+      type,
+      name,
+      path,
+      documentable_id: documentableId,
+      documentable_type: documentableType,
+      user_id: userId,
+      description,
+    });
+
+    return await this.documentRepository.save(document);
+  }
 }

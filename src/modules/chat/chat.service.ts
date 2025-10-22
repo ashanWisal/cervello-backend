@@ -33,6 +33,14 @@ export class ChatService {
     private readonly quoteManagerService: QuoteManagerService,
   ) {}
 
+  // Get chat room by ID
+  async getChatRoom(roomId: number): Promise<ChatRoom | null> {
+    return await this.chatRoomRepo.findOne({
+      where: { id: roomId },
+      relations: ['shipment'],
+    });
+  }
+
   // chat.service.ts
   async findOrCreateDirectRoom(
     user1Id: number,
@@ -164,6 +172,7 @@ export class ChatService {
     quotation_amount?: number;
     document_url?: string;
   }): Promise<any> {
+    console.log('💾 Processing message in chat service:', dto);
     try {
       // If this is a quotation message, validate first
       if (dto.type === ChatMessageTypeEnum.QUOTATION) {
@@ -265,8 +274,10 @@ export class ChatService {
         messageWithRelations.quotation = completeQuotation;
       }
 
+      console.log('✅ Message saved successfully:', messageWithRelations);
       return messageWithRelations;
     } catch (error) {
+      console.error('❌ Error saving message:', error);
       throw error;
     }
   }

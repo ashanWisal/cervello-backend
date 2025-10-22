@@ -29,6 +29,6 @@ import { DocumentEntity } from './entities/document.entity';
     S3Service,
   ],
   controllers: [DocumentController],
-  exports: [DocumentService],
+  exports: [DocumentService, S3Service],
 })
 export class DocumentModule {}

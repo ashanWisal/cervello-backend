@@ -212,20 +212,19 @@ export class ShipmentService {
     const shipments = await query.getMany();
 
     for (const shipment of shipments) {
-      if (shipment.shipment_type_id === SHIPMENT_TYPE_IDS.DOOR_TO_DOOR) {
-        try {
-          const documents = await this.documentService.list(null, {
-            documentable_id: shipment.id,
-            documentable_type: DocumentableType.SHIPMENT,
-          });
-          shipment['documents'] = documents;
-        } catch (error) {
-          this.logger.error(
-            `Failed to fetch documents for shipment ${shipment.id}:`,
-            error.stack,
-          );
-          shipment['documents'] = [];
-        }
+      // Fetch documents for all shipments (including chat-uploaded documents)
+      try {
+        const documents = await this.documentService.list(null, {
+          documentable_id: shipment.id,
+          documentable_type: DocumentableType.SHIPMENT,
+        });
+        shipment['documents'] = documents;
+      } catch (error) {
+        this.logger.error(
+          `Failed to fetch documents for shipment ${shipment.id}:`,
+          error.stack,
+        );
+        shipment['documents'] = [];
       }
     }
 
@@ -249,18 +248,16 @@ export class ShipmentService {
       throw new NotFoundException('Shipment not found');
     }
 
-    // Fetch associated documents for door-to-door shipments
-    if (shipment.shipment_type_id === SHIPMENT_TYPE_IDS.DOOR_TO_DOOR) {
-      try {
-        const documents = await this.documentService.list(null, {
-          documentable_id: shipment.id,
-          documentable_type: DocumentableType.SHIPMENT,
-        });
-        shipment['documents'] = documents;
-      } catch (error) {
-        this.logger.error('Failed to fetch shipment documents:', error.stack);
-        shipment['documents'] = [];
-      }
+    // Fetch associated documents for all shipments (including chat-uploaded documents)
+    try {
+      const documents = await this.documentService.list(null, {
+        documentable_id: shipment.id,
+        documentable_type: DocumentableType.SHIPMENT,
+      });
+      shipment['documents'] = documents;
+    } catch (error) {
+      this.logger.error('Failed to fetch shipment documents:', error.stack);
+      shipment['documents'] = [];
     }
 
     return shipment;
