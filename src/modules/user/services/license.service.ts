@@ -7,6 +7,7 @@ import { User } from '../entities/user.entity';
 import { UpdateDriverLicenseDto } from '@modules/driver/dtos/update-driver-license.dto';
 import { DocumentTypeEnum } from '@app/shared/enums/document-type.enum';
 import { DocumentEntity } from '@modules/document/entities/document.entity';
+import { LicenseTypeEnum } from '@app/shared/enums/license-type.enum';
 
 @Injectable()
 export class LicenseService {
@@ -66,23 +67,20 @@ export class LicenseService {
     await this.licenseRepository.softDelete(id);
   }
 
-  private async cleanupLicenseDocuments(driverId: number): Promise<void> {
+  private async cleanupLicenseDocuments(
+    driverId: number,
+    documentableTypes: DocumentTypeEnum[],
+  ): Promise<void> {
     try {
-      // Base license document type patterns (without suffixes)
-      const licenseDocumentPatterns = [
-        DocumentTypeEnum.LICENSE_FRONT_IMAGE,
-        DocumentTypeEnum.LICENSE_BACK_IMAGE,
-        DocumentTypeEnum.CDL_LICENSE_FRONT_IMAGE,
-        DocumentTypeEnum.CDL_LICENSE_BACK_IMAGE,
-      ];
+      if (documentableTypes.length === 0) return;
 
       const query = this.documentRepository
         .createQueryBuilder('document')
-        .select('document.id') // ✅ Only select the id
+        .select('document.id')
         .where('document.documentable_id = :driverId', { driverId })
         .andWhere(
           new Brackets((qb: SelectQueryBuilder<DocumentEntity>) => {
-            licenseDocumentPatterns.forEach((type, index) => {
+            documentableTypes.forEach((type, index) => {
               const paramName = `type${index}`;
               qb.orWhere(`document.documentable_type LIKE :${paramName}`, {
                 [paramName]: `${type}%`,
@@ -96,17 +94,14 @@ export class LicenseService {
       // Extract just the ID values (since getRawMany returns objects)
       const ids = documentIds.map((row) => row.document_id ?? row.id);
 
+      if (ids.length === 0) return;
+
       await this.documentRepository.delete(ids);
     } catch (error) {
       console.error('Failed to cleanup license documents:', error);
     }
   }
 
-  /**
-   * Replace all licenses for a user
-   * This method deletes all existing licenses and creates new ones from the provided array
-   * Uses a "replace all" strategy instead of sync
-   */
   async syncUserLicenses(
     userId: number,
     licenses: UpdateDriverLicenseDto[],
@@ -118,9 +113,25 @@ export class LicenseService {
       await this.softDelete(existingLicense.id);
     }
 
+    const licenseTypes = licenses.map((license) => license.license_type);
+    const documentableTypes = licenseTypes.reduce((acc, licenseType) => {
+      if (licenseType === LicenseTypeEnum.CDL) {
+        acc.push(
+          DocumentTypeEnum.CDL_LICENSE_FRONT_IMAGE,
+          DocumentTypeEnum.CDL_LICENSE_BACK_IMAGE,
+        );
+      } else if (licenseType === LicenseTypeEnum.PERSONAL) {
+        acc.push(
+          DocumentTypeEnum.LICENSE_FRONT_IMAGE,
+          DocumentTypeEnum.LICENSE_BACK_IMAGE,
+        );
+      }
+      return acc;
+    }, [] as DocumentTypeEnum[]);
+
     // Step 2: Clean up license-related documents if driverId is provided
     if (driverId) {
-      await this.cleanupLicenseDocuments(driverId);
+      await this.cleanupLicenseDocuments(driverId, documentableTypes);
     }
 
     // Step 3: Get user object for creating new licenses
