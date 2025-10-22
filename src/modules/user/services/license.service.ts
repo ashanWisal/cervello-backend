@@ -1,13 +1,11 @@
 import { Injectable, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Brackets, Repository, SelectQueryBuilder } from 'typeorm';
+import { Repository } from 'typeorm';
 import { LicenseEntity } from '../entities/license.entity';
 import { CreateLicenseDto } from '../dto/create-license.dto';
 import { User } from '../entities/user.entity';
 import { UpdateDriverLicenseDto } from '@modules/driver/dtos/update-driver-license.dto';
-import { DocumentTypeEnum } from '@app/shared/enums/document-type.enum';
 import { DocumentEntity } from '@modules/document/entities/document.entity';
-import { LicenseTypeEnum } from '@app/shared/enums/license-type.enum';
 
 @Injectable()
 export class LicenseService {
@@ -69,29 +67,19 @@ export class LicenseService {
 
   private async cleanupLicenseDocuments(
     driverId: number,
-    documentableTypes: DocumentTypeEnum[],
+    newFiles: string[],
   ): Promise<void> {
     try {
-      if (documentableTypes.length === 0) return;
+      if (newFiles.length === 0) return;
 
       const query = this.documentRepository
         .createQueryBuilder('document')
         .select('document.id')
         .where('document.documentable_id = :driverId', { driverId })
-        .andWhere(
-          new Brackets((qb: SelectQueryBuilder<DocumentEntity>) => {
-            documentableTypes.forEach((type, index) => {
-              const paramName = `type${index}`;
-              qb.orWhere(`document.documentable_type LIKE :${paramName}`, {
-                [paramName]: `${type}%`,
-              });
-            });
-          }),
-        );
+        .andWhere('document.documentable_type IN (:...newFiles)', { newFiles });
 
       const documentIds = await query.getRawMany();
 
-      // Extract just the ID values (since getRawMany returns objects)
       const ids = documentIds.map((row) => row.document_id ?? row.id);
 
       if (ids.length === 0) return;
@@ -106,6 +94,7 @@ export class LicenseService {
     userId: number,
     licenses: UpdateDriverLicenseDto[],
     driverId?: number,
+    newFiles?: string[],
   ): Promise<LicenseEntity[]> {
     // Step 1: Delete all existing licenses for this user
     const existingLicenses = await this.findByUserId(userId);
@@ -113,25 +102,9 @@ export class LicenseService {
       await this.softDelete(existingLicense.id);
     }
 
-    const licenseTypes = licenses.map((license) => license.license_type);
-    const documentableTypes = licenseTypes.reduce((acc, licenseType) => {
-      if (licenseType === LicenseTypeEnum.CDL) {
-        acc.push(
-          DocumentTypeEnum.CDL_LICENSE_FRONT_IMAGE,
-          DocumentTypeEnum.CDL_LICENSE_BACK_IMAGE,
-        );
-      } else if (licenseType === LicenseTypeEnum.PERSONAL) {
-        acc.push(
-          DocumentTypeEnum.LICENSE_FRONT_IMAGE,
-          DocumentTypeEnum.LICENSE_BACK_IMAGE,
-        );
-      }
-      return acc;
-    }, [] as DocumentTypeEnum[]);
-
     // Step 2: Clean up license-related documents if driverId is provided
-    if (driverId) {
-      await this.cleanupLicenseDocuments(driverId, documentableTypes);
+    if (newFiles.length > 0 && driverId) {
+      await this.cleanupLicenseDocuments(driverId, newFiles);
     }
 
     // Step 3: Get user object for creating new licenses
