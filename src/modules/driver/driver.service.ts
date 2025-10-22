@@ -673,26 +673,6 @@ export class DriverService {
         ...driverUpdate
       } = updateDriverDto;
 
-      if (files?.length) {
-        try {
-          // Create document metadata for uploaded files
-          const documentsMeta = this.createUpdateDocumentMetadata(files);
-
-          // Upload and save documents
-          await this.documentService.uploadAndSaveDocuments(
-            files,
-            JSON.stringify(documentsMeta),
-            existingDriver.user,
-            driverId,
-            'DriverFiles',
-          );
-        } catch (error) {
-          console.error('Failed to upload documents during update:', error);
-          // Don't fail the entire update if document upload fails
-          // But log it for debugging
-        }
-      }
-
       if (userUpdate && Object.keys(userUpdate).length > 0) {
         await this.userService.update(existingDriver.user.id, userUpdate);
       }
@@ -705,6 +685,7 @@ export class DriverService {
         await this.licenseService.syncUserLicenses(
           existingDriver.user.id,
           licensesUpdate,
+          driverId,
         );
       }
 
@@ -721,6 +702,24 @@ export class DriverService {
 
       if (Object.keys(driverUpdate).length > 0) {
         await this.driverRepository.update(driverId, driverUpdate);
+      }
+
+      if (files?.length) {
+        try {
+          // Create document metadata for uploaded files
+          const documentsMeta = this.createUpdateDocumentMetadata(files);
+
+          // Upload and save documents
+          await this.documentService.uploadAndSaveDocuments(
+            files,
+            JSON.stringify(documentsMeta),
+            existingDriver.user,
+            driverId,
+            'DriverFiles',
+          );
+        } catch (error) {
+          console.error('Failed to upload documents during update:', error);
+        }
       }
 
       return;

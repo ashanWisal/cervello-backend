@@ -1,16 +1,20 @@
 import { Injectable, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { Brackets, Repository, SelectQueryBuilder } from 'typeorm';
 import { LicenseEntity } from '../entities/license.entity';
 import { CreateLicenseDto } from '../dto/create-license.dto';
 import { User } from '../entities/user.entity';
 import { UpdateDriverLicenseDto } from '@modules/driver/dtos/update-driver-license.dto';
+import { DocumentTypeEnum } from '@app/shared/enums/document-type.enum';
+import { DocumentEntity } from '@modules/document/entities/document.entity';
 
 @Injectable()
 export class LicenseService {
   constructor(
     @InjectRepository(LicenseEntity)
     private readonly licenseRepository: Repository<LicenseEntity>,
+    @InjectRepository(DocumentEntity)
+    private readonly documentRepository: Repository<DocumentEntity>,
   ) {}
 
   async create(
@@ -62,6 +66,42 @@ export class LicenseService {
     await this.licenseRepository.softDelete(id);
   }
 
+  private async cleanupLicenseDocuments(driverId: number): Promise<void> {
+    try {
+      // Base license document type patterns (without suffixes)
+      const licenseDocumentPatterns = [
+        DocumentTypeEnum.LICENSE_FRONT_IMAGE,
+        DocumentTypeEnum.LICENSE_BACK_IMAGE,
+        DocumentTypeEnum.CDL_LICENSE_FRONT_IMAGE,
+        DocumentTypeEnum.CDL_LICENSE_BACK_IMAGE,
+      ];
+
+      const query = this.documentRepository
+        .createQueryBuilder('document')
+        .select('document.id') // ✅ Only select the id
+        .where('document.documentable_id = :driverId', { driverId })
+        .andWhere(
+          new Brackets((qb: SelectQueryBuilder<DocumentEntity>) => {
+            licenseDocumentPatterns.forEach((type, index) => {
+              const paramName = `type${index}`;
+              qb.orWhere(`document.documentable_type LIKE :${paramName}`, {
+                [paramName]: `${type}%`,
+              });
+            });
+          }),
+        );
+
+      const documentIds = await query.getRawMany();
+
+      // Extract just the ID values (since getRawMany returns objects)
+      const ids = documentIds.map((row) => row.document_id ?? row.id);
+
+      await this.documentRepository.delete(ids);
+    } catch (error) {
+      console.error('Failed to cleanup license documents:', error);
+    }
+  }
+
   /**
    * Replace all licenses for a user
    * This method deletes all existing licenses and creates new ones from the provided array
@@ -70,6 +110,7 @@ export class LicenseService {
   async syncUserLicenses(
     userId: number,
     licenses: UpdateDriverLicenseDto[],
+    driverId?: number,
   ): Promise<LicenseEntity[]> {
     // Step 1: Delete all existing licenses for this user
     const existingLicenses = await this.findByUserId(userId);
@@ -77,7 +118,12 @@ export class LicenseService {
       await this.softDelete(existingLicense.id);
     }
 
-    // Step 2: Get user object for creating new licenses
+    // Step 2: Clean up license-related documents if driverId is provided
+    if (driverId) {
+      await this.cleanupLicenseDocuments(driverId);
+    }
+
+    // Step 3: Get user object for creating new licenses
     const user = await this.licenseRepository.manager.findOne(User, {
       where: { id: userId },
     });
@@ -86,7 +132,7 @@ export class LicenseService {
       throw new BadRequestException(`User with ID ${userId} not found`);
     }
 
-    // Step 3: Create all new licenses from the incoming array
+    // Step 4: Create all new licenses from the incoming array
     const savedLicenses: LicenseEntity[] = [];
     for (const licDto of licenses) {
       // Process license_expiry_date if present

@@ -17,6 +17,7 @@ import { LicenseService } from '../user/services/license.service';
 import { NotificationModule } from '../notification/notification.module';
 import { EmploymentExperience } from '../user/entities/employment-experience.entity';
 import { EmploymentExperienceService } from '../user/services/employment-experience.service';
+import { DocumentEntity } from '../document/entities/document.entity';
 
 @Module({
   imports: [
@@ -26,6 +27,7 @@ import { EmploymentExperienceService } from '../user/services/employment-experie
       JobApplicant,
       LicenseEntity,
       EmploymentExperience,
+      DocumentEntity,
     ]),
     UserModule,
     AuthModule,
