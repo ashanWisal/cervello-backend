@@ -4,6 +4,7 @@ import {
   NotFoundException,
   forwardRef,
   Inject,
+  Logger,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
@@ -19,9 +20,16 @@ import { Quotation } from './entities/quotation.entity';
 import { QuoteManagerService } from '../quote-manager/quote-manager.service';
 import { QuotationStatus } from './enums/quotation.status.enum';
 import { NegotiationStateEnum } from '../shipment/enums/negotiation-state.enum';
+import { NotificationService } from '../notification/notification.service';
+import {
+  NotificationType,
+  NotificationPriority,
+} from '../notification/entities/notification.entity';
 
 @Injectable()
 export class ChatService {
+  private readonly logger = new Logger(ChatService.name);
+
   constructor(
     @InjectRepository(ChatRoom) private chatRoomRepo: Repository<ChatRoom>,
     @InjectRepository(ChatRoomParticipant)
@@ -31,6 +39,7 @@ export class ChatService {
     private userService: UserService,
     @Inject(forwardRef(() => QuoteManagerService))
     private readonly quoteManagerService: QuoteManagerService,
+    private readonly notificationService: NotificationService,
   ) {}
 
   // chat.service.ts
@@ -244,6 +253,43 @@ export class ChatService {
 
       const message = this.messageRepo.create(messageData);
       const savedMessage = await this.messageRepo.save(message);
+
+      // Send notification to other participants about new message
+      try {
+        const otherParticipants = chatRoom.participants.filter(
+          (p) => p.user_id !== dto.userId,
+        );
+        for (const participant of otherParticipants) {
+          const notificationType =
+            user.role?.name === UserRoleEnum.CUSTOMER
+              ? NotificationType.CHAT_MESSAGE_FROM_CUSTOMER
+              : NotificationType.CHAT_MESSAGE_FROM_QUOTE_MANAGER;
+
+          await this.notificationService.createNotification({
+            type: notificationType,
+            message:
+              dto.type === ChatMessageTypeEnum.QUOTATION
+                ? `New quotation: $${dto.quotation_amount}`
+                : `New message: ${dto.message.substring(0, 50)}${dto.message.length > 50 ? '...' : ''}`,
+            recipient_id: participant.user_id,
+            sender_id: dto.userId,
+            priority:
+              dto.type === ChatMessageTypeEnum.QUOTATION
+                ? NotificationPriority.HIGH
+                : NotificationPriority.MEDIUM,
+            metadata: {
+              roomId: dto.roomId,
+              messageType: dto.type,
+              quotationAmount: dto.quotation_amount,
+            },
+            action_url: `/chat/room/${dto.roomId}`,
+          });
+        }
+      } catch (error) {
+        this.logger.warn(
+          `Failed to send chat message notification: ${error.message}`,
+        );
+      }
 
       // No need to update quotation back-reference as it's now OneToMany
 

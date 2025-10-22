@@ -20,6 +20,7 @@ import { DriverModule } from '../driver/driver.module';
 import { UserModule } from '../user/user.module';
 import { QuoteManagerModule } from '../quote-manager/quote-manager.module';
 import { DispatcherModule } from '../dispatcher/dispatcher.module';
+import { NotificationModule } from '../notification/notification.module';
 import { Package } from './entities/package.entity';
 import { ShipmentCategory } from './entities/shipment-category.entity';
 import { ShipmentType } from './entities/shipment-type.entity';
@@ -47,6 +48,7 @@ import { ShipmentInvoiceService } from './services/shipment-invoice.service';
     UserModule,
     forwardRef(() => QuoteManagerModule),
     DispatcherModule,
+    forwardRef(() => NotificationModule),
   ],
   providers: [
     ShipmentService,

@@ -15,6 +15,11 @@ import { CreateCustomerDto } from './dto/create-customer.dto';
 import { QuoteAcceptReject } from './dto/quote-accept-reject.dto';
 import { UpdateCustomerDto } from './dto/update.customer.dto';
 import { Customer } from './entities/customer.entity';
+import { TableAlias } from '@app/database/enums/table-alias.enum';
+import { DashboardQueryDto } from '../admin/dto';
+import { NotificationService } from '../notification/notification.service';
+import { NotificationHelper } from '../notification/notification.helper';
+import { NotificationType } from '../notification/entities/notification.entity';
 
 @Injectable()
 export class CustomerService {
@@ -24,6 +29,7 @@ export class CustomerService {
     private readonly authService: AuthService,
     private readonly shipmentService: ShipmentService,
     private readonly shipmentOrderService: ShipmentOrderService,
+    private readonly notificationService: NotificationService,
   ) {}
 
   private queryBuilder(): SelectQueryBuilder<Customer> {
@@ -117,5 +123,46 @@ export class CustomerService {
   }
   async getCustomerShipment(dto: ShipmentOrderFilterDto) {
     return await this.shipmentOrderService.findAll(dto);
+  }
+
+  // Notification Methods
+  async notifyQuoteRequestSubmitted(
+    customerId: number,
+    customerName: string,
+    quoteId: string,
+  ) {
+    const content = NotificationHelper.generateNotificationContent(
+      NotificationType.QUOTE_REQUEST_SUBMITTED,
+      { customerName, quoteId },
+    );
+
+    // Send notification to all quote managers
+    await this.notificationService.createRoleBasedNotification(
+      ['quote_manager'],
+      {
+        type: NotificationType.QUOTE_REQUEST_SUBMITTED,
+        sender_id: customerId,
+        ...content,
+        metadata: { quote_id: quoteId, customer_name: customerName },
+      },
+    );
+  }
+
+  async notifyQuoteApprovedByCustomer(customerId: number, quoteId: string) {
+    const content = NotificationHelper.generateNotificationContent(
+      NotificationType.QUOTE_APPROVED_BY_CUSTOMER,
+      { quoteId },
+    );
+
+    // Send notification to all quote managers
+    await this.notificationService.createRoleBasedNotification(
+      ['quote_manager'],
+      {
+        type: NotificationType.QUOTE_APPROVED_BY_CUSTOMER,
+        sender_id: customerId,
+        ...content,
+        metadata: { quote_id: quoteId },
+      },
+    );
   }
 }

@@ -14,6 +14,7 @@ import { ShipmentModule } from '../shipment/shipment.module';
 import { DocumentModule } from '../document/document.module';
 import { LicenseEntity } from '../user/entities/license.entity';
 import { LicenseService } from '../user/services/license.service';
+import { NotificationModule } from '../notification/notification.module';
 
 @Module({
   imports: [
@@ -23,6 +24,7 @@ import { LicenseService } from '../user/services/license.service';
     forwardRef(() => JobModule),
     forwardRef(() => ShipmentModule),
     DocumentModule,
+    NotificationModule,
   ],
   providers: [
     DriverService,

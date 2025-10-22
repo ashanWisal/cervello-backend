@@ -23,6 +23,8 @@ import { FindAllDriverFilterDto } from '../driver/dtos/find.driver.filter.dto';
 import { JobApplicantService } from '../job/services/job-applicant.service';
 import { DashboardQueryDto } from '../admin/dto';
 import { MailerUtil } from '@app/shared/helpers/mailer.util';
+import { NotificationService } from '../notification/notification.service';
+import { NotificationType } from '../notification/entities/notification.entity';
 
 @Injectable()
 export class HrService {
@@ -38,6 +40,7 @@ export class HrService {
     private readonly quoteManagerService: QuoteManagerService,
     private readonly jobapplicantService: JobApplicantService,
     private readonly mailerUtil: MailerUtil,
+    private readonly notificationService: NotificationService,
   ) {}
 
   private queryBuilder(): SelectQueryBuilder<HrEntity> {
@@ -128,6 +131,23 @@ export class HrService {
           emailError,
         );
         // Continue with success response even if email fails
+      }
+
+      // Create notification for new HR employee
+      try {
+        await this.notificationService.createRoleBasedNotification(['admin'], {
+          type: NotificationType.EMPLOYEE_HIRED,
+          message: `${createdUser.full_name} has been hired as HR`,
+          metadata: {
+            employeeName: createdUser.full_name,
+            role: 'HR',
+            employeeId: savedHr.id,
+          },
+        });
+      } catch (notificationError) {
+        this.logger.warn(
+          `Failed to create notification for new HR employee: ${notificationError.message}`,
+        );
       }
 
       return savedHr;

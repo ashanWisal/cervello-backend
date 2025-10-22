@@ -23,6 +23,8 @@ import { JobService } from '../job/services/job.service';
 import { HrService } from '../hr/hr.service';
 import { QuoteManagerService } from '../quote-manager/quote-manager.service';
 import { DispatcherService } from '../dispatcher/dispatcher.service';
+import { NotificationService } from '../notification/notification.service';
+import { NotificationType } from '../notification/entities/notification.entity';
 
 @Injectable()
 export class AdminService {
@@ -38,6 +40,7 @@ export class AdminService {
     private readonly hrService: HrService,
     private readonly quotemanagerService: QuoteManagerService,
     private readonly dispatcherService: DispatcherService,
+    private readonly notificationService: NotificationService,
   ) {}
 
   private queryBuilder(): SelectQueryBuilder<Admin> {
@@ -67,7 +70,28 @@ export class AdminService {
         user: createdUser,
       });
 
-      return await this.adminRepository.save(admin);
+      const savedAdmin = await this.adminRepository.save(admin);
+
+      // Create notification for new admin creation
+      try {
+        await this.notificationService.createRoleBasedNotification(
+          ['super_admin'],
+          {
+            type: NotificationType.NEW_ADMIN_CREATED,
+            message: `New admin user ${createdUser.full_name} has been created`,
+            metadata: {
+              adminName: createdUser.full_name,
+              adminId: savedAdmin.id,
+            },
+          },
+        );
+      } catch (notificationError) {
+        console.warn(
+          `Failed to create notification for new admin: ${notificationError.message}`,
+        );
+      }
+
+      return savedAdmin;
     } catch (error) {
       throw new InternalServerErrorException(
         'Failed to create Admin',
@@ -102,7 +126,26 @@ export class AdminService {
         ...dto,
         user: admin.user,
       });
-      return await this.adminRepository.save(updatedAdmin);
+      const savedAdmin = await this.adminRepository.save(updatedAdmin);
+
+      // Create notification for admin role update
+      try {
+        await this.notificationService.createNotification({
+          type: NotificationType.ADMIN_ROLE_UPDATED,
+          message: `Admin role permissions have been updated for ${admin.user.full_name}`,
+          recipient_id: admin.user.id,
+          metadata: {
+            adminName: admin.user.full_name,
+            adminId: admin.id,
+          },
+        });
+      } catch (notificationError) {
+        console.warn(
+          `Failed to create notification for admin update: ${notificationError.message}`,
+        );
+      }
+
+      return savedAdmin;
     } catch (error) {
       throw new InternalServerErrorException(
         'Failed to update Admin',
