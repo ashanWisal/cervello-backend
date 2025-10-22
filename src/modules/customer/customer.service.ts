@@ -15,8 +15,6 @@ import { CreateCustomerDto } from './dto/create-customer.dto';
 import { QuoteAcceptReject } from './dto/quote-accept-reject.dto';
 import { UpdateCustomerDto } from './dto/update.customer.dto';
 import { Customer } from './entities/customer.entity';
-import { TableAlias } from '@app/database/enums/table-alias.enum';
-import { DashboardQueryDto } from '../admin/dto';
 import { NotificationService } from '../notification/notification.service';
 import { NotificationHelper } from '../notification/notification.helper';
 import { NotificationType } from '../notification/entities/notification.entity';

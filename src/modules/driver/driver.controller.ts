@@ -276,7 +276,7 @@ export class DriverController {
 
   @Get('driver-details/:id')
   async findOne(@Param('id') id: number) {
-    return this.driverServie.findOne(+id);
+    return this.driverService.findOne(+id);
   }
 
   @Get('single-order-details/:id')
