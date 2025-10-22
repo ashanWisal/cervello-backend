@@ -4,6 +4,11 @@ import { GetUser } from '@app/shared/decorators/get-user.decorator';
 import { DeliveryStatusEnum } from '@app/shared/enums/delivery-status.enum';
 import { TableAlias } from '@database/enums/table-alias.enum';
 import { UserRoleEnum } from '@modules/user/enums/user-roles.enum';
+import { NotificationService } from '@app/modules/notification/notification.service';
+import {
+  NotificationType,
+  NotificationPriority,
+} from '@app/modules/notification/entities/notification.entity';
 import {
   BadRequestException,
   forwardRef,
@@ -52,6 +57,8 @@ export class ShipmentService {
     private readonly driverService: DriverService,
     @Inject(forwardRef(() => ShipmentEmailService))
     private readonly shipmentEmailService: ShipmentEmailService,
+    @Inject(forwardRef(() => NotificationService))
+    private readonly notificationService: NotificationService,
   ) {}
 
   private queryBuilder(): SelectQueryBuilder<Shipment> {
@@ -111,6 +118,32 @@ export class ShipmentService {
           );
           // Don't fail the entire shipment creation if document upload fails
         }
+      }
+
+      // Send in-app notification to quote managers about new quote request
+      try {
+        await this.notificationService.createRoleBasedNotification(
+          [UserRoleEnum.QUOTE_MANAGER],
+          {
+            type: NotificationType.QUOTE_REQUEST_SUBMITTED,
+            message: `A new quote request has been submitted for ${shipment.pickup_location} to ${shipment.drop_off_location}`,
+            metadata: {
+              shipmentId: shipment.id,
+              customerId: shipment.customer_id,
+              pickupLocation: shipment.pickup_location,
+              dropoffLocation: shipment.drop_off_location,
+              totalWeight: shipment.total_weight,
+            },
+          },
+        );
+      } catch (error) {
+        console.error('❌ Failed to create notification:', error.message);
+        console.error('❌ Error details:', error);
+        this.logger.error(
+          'Failed to create notification for new shipment:',
+          error.stack,
+        );
+        // Don't fail shipment creation if notification fails
       }
 
       // Send email notification to quote managers in the region
@@ -300,7 +333,33 @@ export class ShipmentService {
     shipment.negotiation_state = NegotiationStateEnum.PENDING;
     shipment.quotation_manager_id = quotation_manager_id;
 
-    return await this.shipmentRepository.save(shipment);
+    const updatedShipment = await this.shipmentRepository.save(shipment);
+
+    // Send notification to customer that quote is ready
+    if (shipment.customer_id) {
+      try {
+        // Get the customer's user ID
+        const customer = await this.customerService.findOne(
+          shipment.customer_id,
+        );
+        if (customer?.user?.id) {
+          await this.notificationService.createNotification({
+            recipient_id: customer.user.id,
+            type: NotificationType.QUOTE_STATUS_UPDATED,
+            message: `Your quote for shipment #${shipment.id} has been prepared. Amount: $${quote_amount}`,
+            metadata: {
+              shipmentId: shipment.id,
+              quoteAmount: quote_amount,
+              quotationManagerId: quotation_manager_id,
+            },
+          });
+        }
+      } catch (error) {
+        console.error('Failed to send quote notification:', error);
+      }
+    }
+
+    return updatedShipment;
   }
 
   async acceptOrReject(id: number, dto: QuoteAcceptReject) {
@@ -330,9 +389,15 @@ export class ShipmentService {
 
         await this.shipmentOrderService.createShipmentOrder(shipmentOrderDto);
       }
+
+      // 🆕 Notify quote manager about quote acceptance
+      await this.notifyQuoteManagerOnQuoteResponse(shipment, 'ACCEPTED');
     } else {
       shipment.negotiation_state = NegotiationStateEnum.REJECTED;
       shipment.negotiating_status = NegotiationEnum.NEGOTIATING;
+
+      // 🆕 Notify quote manager about quote rejection
+      await this.notifyQuoteManagerOnQuoteResponse(shipment, 'REJECTED');
     }
 
     return await this.shipmentRepository.save(shipment);
@@ -576,4 +641,71 @@ export class ShipmentService {
   //   const result = await query.getRawOne();
   //   return parseFloat(result?.total_revenue || '0');
   // }
+
+  /**
+   * Helper method to notify quote manager when customer accepts or rejects quote
+   */
+  private async notifyQuoteManagerOnQuoteResponse(
+    shipment: Shipment,
+    response: 'ACCEPTED' | 'REJECTED',
+  ): Promise<void> {
+    try {
+      // Get quote manager user ID
+      if (shipment.quotation_manager_id) {
+        // Find the quote manager by ID to get user information
+        const query = `
+          SELECT qm.id, u.id as user_id, u.full_name, u.email
+          FROM quote_managers qm 
+          JOIN users u ON qm.user_id = u.id 
+          WHERE qm.id = ? AND qm.deleted_at IS NULL
+        `;
+
+        const quoteManagerResult = await this.shipmentRepository.query(query, [
+          shipment.quotation_manager_id,
+        ]);
+
+        if (quoteManagerResult && quoteManagerResult.length > 0) {
+          const quoteManagerUserId = quoteManagerResult[0].user_id;
+
+          const notificationType =
+            response === 'ACCEPTED'
+              ? NotificationType.QUOTE_APPROVED_BY_CUSTOMER
+              : NotificationType.QUOTE_REJECTED_BY_CUSTOMER;
+
+          const message =
+            response === 'ACCEPTED'
+              ? `Great news! Customer has accepted your quote for shipment #${shipment.reference_number || shipment.id} ($${shipment.quote_amount}). Please assign dispatcher.`
+              : `Customer has rejected your quote for shipment #${shipment.reference_number || shipment.id} ($${shipment.quote_amount}). Consider renegotiation.`;
+
+          await this.notificationService.createNotification({
+            type: notificationType,
+            message,
+            recipient_id: quoteManagerUserId,
+            priority:
+              response === 'ACCEPTED'
+                ? NotificationPriority.HIGH
+                : NotificationPriority.MEDIUM,
+            metadata: {
+              shipmentId: shipment.id,
+              quoteAmount: shipment.quote_amount,
+              customerResponse: response,
+              referenceNumber: shipment.reference_number,
+              pickupLocation: shipment.pickup_location,
+              dropoffLocation: shipment.drop_off_location,
+            },
+            action_url:
+              response === 'ACCEPTED'
+                ? `/quote-manager/quotations/${shipment.id}/assign-dispatcher`
+                : `/quote-manager/quotations/${shipment.id}/chat`,
+          });
+        }
+      }
+    } catch (error) {
+      this.logger.error(
+        `Failed to notify quote manager about quote ${response.toLowerCase()}:`,
+        error.message,
+      );
+      // Don't throw error to avoid breaking the main flow
+    }
+  }
 }

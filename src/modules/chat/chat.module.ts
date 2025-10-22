@@ -15,6 +15,7 @@ import { QuoteManagerModule } from '../quote-manager/quote-manager.module';
 import { DocumentUploadController } from './controllers/document-upload.controller';
 import { DocumentModule } from '../document/document.module';
 import { DocumentUploadService } from './services/document-upload.service';
+import { NotificationModule } from '../notification/notification.module';
 
 @Module({
   imports: [
@@ -29,6 +30,7 @@ import { DocumentUploadService } from './services/document-upload.service';
     DocumentModule,
     forwardRef(() => ShipmentModule),
     forwardRef(() => QuoteManagerModule),
+    NotificationModule,
   ],
   controllers: [ChatController, DocumentUploadController],
   providers: [

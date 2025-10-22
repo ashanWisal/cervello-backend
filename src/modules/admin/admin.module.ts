@@ -20,6 +20,7 @@ import { Driver } from '../driver/entities/driver.entity';
 import { QuoteManager } from '../quote-manager/entities/quote-manager.entity';
 import { Dispatcher } from '../dispatcher/entities/dispatcher.entity';
 import { HrEntity } from '../hr/entities/hr.entity';
+import { NotificationModule } from '../notification/notification.module';
 
 @Module({
   imports: [
@@ -42,6 +43,7 @@ import { HrEntity } from '../hr/entities/hr.entity';
     JobModule,
     QuoteManagerModule,
     DispatcherModule,
+    NotificationModule,
   ],
   controllers: [AdminController],
   providers: [AdminService],

@@ -16,6 +16,8 @@ import { HrService } from '../hr/hr.service';
 import { UserService } from '../user/user.service';
 import { User } from '../user/entities/user.entity';
 import { FindEmployeesFilterDto } from './dto/find-employee-filter.dto';
+import { NotificationService } from '../notification/notification.service';
+import { NotificationType } from '../notification/entities/notification.entity';
 
 @Injectable()
 export class EmployeeService {
@@ -25,6 +27,7 @@ export class EmployeeService {
     private readonly userService: UserService,
     @Inject(forwardRef(() => HrService))
     private readonly hrService: HrService,
+    private readonly notificationService: NotificationService,
   ) {}
 
   async create(user_id: number, dto: CreateEmployeeDto) {
@@ -149,6 +152,28 @@ export class EmployeeService {
       }
 
       const res = await this.userService.deactivateUser(id, terminated_reason);
+
+      // Create notification for employee termination
+      try {
+        await this.notificationService.createRoleBasedNotification(
+          ['admin', 'hr'],
+          {
+            type: NotificationType.EMPLOYEE_TERMINATED,
+            message: `${targetUser.full_name} has been terminated`,
+            metadata: {
+              employeeName: targetUser.full_name,
+              employeeId: id,
+              terminationReason: terminated_reason,
+            },
+          },
+        );
+      } catch (notificationError) {
+        // Log but don't fail the termination
+        console.warn(
+          `Failed to create notification for employee termination: ${notificationError.message}`,
+        );
+      }
+
       return { message: 'Employee terminated successfully', data: res };
     } catch (error) {
       throw new InternalServerErrorException(

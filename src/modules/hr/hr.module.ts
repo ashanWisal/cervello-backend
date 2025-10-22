@@ -13,6 +13,7 @@ import { HrService } from './hr.service';
 import { Dispatcher } from '../dispatcher/entities/dispatcher.entity';
 import { QuoteManager } from '../quote-manager/entities/quote-manager.entity';
 import { MailerUtil } from '@app/shared/helpers/mailer.util';
+import { NotificationModule } from '../notification/notification.module';
 
 @Module({
   imports: [
@@ -24,6 +25,7 @@ import { MailerUtil } from '@app/shared/helpers/mailer.util';
     forwardRef(() => EmployeeModule),
     JobModule,
     DriverModule,
+    NotificationModule,
   ],
   controllers: [HrController],
   providers: [HrService, MailerUtil],
