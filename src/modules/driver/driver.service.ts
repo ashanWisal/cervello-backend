@@ -37,7 +37,6 @@ import { AssigneeStatusEnum } from '../shipment/enums/assginee-status.enum';
 import { DeliveryStatusEnum } from '@app/shared/enums/delivery-status.enum';
 import { UpdateDriverDto } from './dtos/update-driver.dto';
 import { UserService } from '../user/user.service';
-import { DocumentTypeEnum } from '@app/shared/enums/document-type.enum';
 
 @Injectable()
 export class DriverService {
@@ -683,22 +682,9 @@ export class DriverService {
         Array.isArray(licensesUpdate) &&
         licensesUpdate.length > 0
       ) {
-        const allowedPrefixes = Object.values(DocumentTypeEnum);
-
-        const newFiles = files
-          .filter((file) => {
-            const fieldName = file.fieldname;
-
-            const normalized = fieldName.replace(/_\d+$/, '');
-            return allowedPrefixes.includes(normalized as DocumentTypeEnum);
-          })
-          .map((file) => file.fieldname);
-
         await this.licenseService.syncUserLicenses(
           existingDriver.user.id,
           licensesUpdate,
-          driverId,
-          newFiles,
         );
       }
 
@@ -719,6 +705,18 @@ export class DriverService {
 
       if (files?.length) {
         try {
+          // Removing updated files to keep the documents clean
+          const newFiles = files
+            .filter((file) => {
+              const fieldName = file.fieldname;
+
+              const normalized = fieldName.replace(/_\d+$/, '');
+              return normalized;
+            })
+            .map((file) => file.fieldname);
+
+          await this.documentService.cleanupDocuments(driverId, newFiles);
+
           // Create document metadata for uploaded files
           const documentsMeta = this.createUpdateDocumentMetadata(files);
 

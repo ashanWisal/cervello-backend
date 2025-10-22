@@ -194,6 +194,24 @@ export class Driver {
   @Column({ type: 'text', nullable: true })
   equipment_experience?: string;
 
+  @Column({ type: 'varchar', nullable: true })
+  insurance_provider?: string;
+
+  @Column({ type: 'varchar', nullable: true })
+  fuel_tax_registration?: string;
+
+  @Column({ type: 'varchar', nullable: true })
+  authority_number?: string;
+
+  @Column({ type: 'varchar', nullable: true })
+  national_id?: string;
+
+  @Column({ type: 'varchar', nullable: true })
+  vehicle_roster?: string;
+
+  @Column({ type: 'varchar', nullable: true })
+  w9_form?: string;
+
   @CreateDateColumn({ name: 'created_at' })
   created_at: Date;
 

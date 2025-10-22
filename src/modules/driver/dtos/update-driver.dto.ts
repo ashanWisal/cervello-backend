@@ -658,4 +658,40 @@ export class UpdateDriverDto {
   @IsOptional()
   @IsBoolean()
   can_handle_endorsement_automatic?: boolean;
+
+  @ApiProperty({
+    description: 'Insurance provider name',
+    example: 'ABC Insurance Co.',
+    required: false,
+  })
+  @IsOptional()
+  @IsString()
+  insurance_provider?: string;
+
+  @ApiProperty({
+    description: 'Fuel tax registration number',
+    example: 'FTR123456',
+    required: false,
+  })
+  @IsOptional()
+  @IsString()
+  fuel_tax_registration?: string;
+
+  @ApiProperty({
+    description: 'Authority number',
+    example: 'AUTH789012',
+    required: false,
+  })
+  @IsOptional()
+  @IsString()
+  authority_number?: string;
+
+  @ApiProperty({
+    description: 'National ID number',
+    example: 'NID345678',
+    required: false,
+  })
+  @IsOptional()
+  @IsString()
+  national_id?: string;
 }

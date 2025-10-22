@@ -372,6 +372,10 @@ export class DriverController {
         },
         operating_authority_number: { type: 'string', example: 'OAN987654321' },
         company_name: { type: 'string', example: 'ABC Trucking Inc.' },
+        insurance_provider: { type: 'string', example: 'ABC Insurance Co.' },
+        fuel_tax_registration: { type: 'string', example: 'FTR123456' },
+        authority_number: { type: 'string', example: 'AUTH789012' },
+        national_id: { type: 'string', example: 'NID345678' },
 
         // String fields - Personal Information
         emergency_contact_name: { type: 'string', example: 'Jane Doe' },

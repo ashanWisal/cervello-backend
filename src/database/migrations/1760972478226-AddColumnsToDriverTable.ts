@@ -168,6 +168,60 @@ export class AddColumnsToDriverTable1760972478226
         isNullable: true,
       }),
     );
+
+    await queryRunner.addColumn(
+      'drivers',
+      new TableColumn({
+        name: 'insurance_provider',
+        type: 'varchar',
+        isNullable: true,
+      }),
+    );
+
+    await queryRunner.addColumn(
+      'drivers',
+      new TableColumn({
+        name: 'fuel_tax_registration',
+        type: 'varchar',
+        isNullable: true,
+      }),
+    );
+
+    await queryRunner.addColumn(
+      'drivers',
+      new TableColumn({
+        name: 'authority_number',
+        type: 'varchar',
+        isNullable: true,
+      }),
+    );
+
+    await queryRunner.addColumn(
+      'drivers',
+      new TableColumn({
+        name: 'national_id',
+        type: 'varchar',
+        isNullable: true,
+      }),
+    );
+
+    await queryRunner.addColumn(
+      'drivers',
+      new TableColumn({
+        name: 'w9_form',
+        type: 'varchar',
+        isNullable: true,
+      }),
+    );
+
+    await queryRunner.addColumn(
+      'drivers',
+      new TableColumn({
+        name: 'vehicle_roster',
+        type: 'varchar',
+        isNullable: true,
+      }),
+    );
   }
 
   public async down(queryRunner: QueryRunner): Promise<void> {
