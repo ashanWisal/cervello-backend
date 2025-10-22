@@ -628,78 +628,15 @@ export class DriverService {
 
   private createUpdateDocumentMetadata(files: Express.Multer.File[]): any[] {
     const documentMetadata: any[] = [];
-    const fileFieldMap: Record<string, { type: string; name: string }> = {
-      insurance_proof: {
-        type: 'insurance_proof',
-        name: 'Insurance Proof',
-      },
-      vehicle_registration: {
-        type: 'vehicle_registration',
-        name: 'Vehicle Registration',
-      },
-      maintenance_logs: {
-        type: 'maintenance_logs',
-        name: 'Maintenance Logs',
-      },
-      lease_agreement: {
-        type: 'lease_agreement',
-        name: 'Lease Agreement',
-      },
-      employment_eligibility_form: {
-        type: 'employment_eligibility_form',
-        name: 'Employment Eligibility Form',
-      },
-      payroll_form: {
-        type: 'payroll_form',
-        name: 'Payroll Form',
-      },
-      mvr_doc: {
-        type: 'mvr_document',
-        name: 'MVR Document',
-      },
-      drug_concent_doc: {
-        type: 'drug_consent_document',
-        name: 'Drug Consent Document',
-      },
-      medical_card: {
-        type: 'medical_card',
-        name: 'Medical Card',
-      },
-      cdl_front_image: {
-        type: 'cdl_front_image',
-        name: 'CDL Front Image',
-      },
-      cdl_back_image: {
-        type: 'cdl_back_image',
-        name: 'CDL Back Image',
-      },
-      cdl_license_front_image: {
-        type: 'cdl_license_front',
-        name: 'CDL License Front',
-      },
-      cdl_license_back_image: {
-        type: 'cdl_license_back',
-        name: 'CDL License Back',
-      },
-      license_front_image: {
-        type: 'license_front',
-        name: 'License Front',
-      },
-      license_back_image: {
-        type: 'license_back',
-        name: 'License Back',
-      },
-    };
 
     files.forEach((file) => {
       const fieldName = file.fieldname;
-      const mapping = fileFieldMap[fieldName];
 
-      if (mapping) {
+      if (fieldName) {
         documentMetadata.push({
           type: file?.mimetype,
           name: file?.originalname,
-          description: `${mapping.name} document`,
+          description: `${fieldName} document`,
           field: fieldName,
         });
       }
@@ -785,28 +722,6 @@ export class DriverService {
       if (Object.keys(driverUpdate).length > 0) {
         await this.driverRepository.update(driverId, driverUpdate);
       }
-
-      // const updatedDriver = await this.driverRepository.findOne({
-      //   where: { id: driverId },
-      //   relations: [
-      //     'user',
-      //     'user.licenses',
-      //     'user.documents',
-      //     'user.employment_experiences',
-      //   ],
-      // });
-
-      // if (!updatedDriver) {
-      //   throw new InternalServerErrorException(
-      //     'Failed to retrieve updated driver data',
-      //   );
-      // }
-
-      // if (updatedDriver?.user?.documents) {
-      //   await this.documentService.transformDocumentPaths(
-      //     updatedDriver.user.documents,
-      //   );
-      // }
 
       return;
     } catch (error) {

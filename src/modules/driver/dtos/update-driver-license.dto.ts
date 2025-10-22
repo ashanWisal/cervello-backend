@@ -11,7 +11,8 @@ import { LicenseTypeEnum } from '@app/shared/enums/license-type.enum';
 
 export class UpdateDriverLicenseDto {
   @ApiProperty({
-    description: 'License ID (for update operations)',
+    description:
+      'License ID (ignored - all licenses are replaced when updating)',
     example: 1,
     required: false,
   })

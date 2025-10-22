@@ -328,9 +328,9 @@ export class DriverController {
         licenses: {
           type: 'string',
           description:
-            'Licenses array as JSON string. Can include multiple licenses. Licenses not included will be removed. Each license can have an optional "id" field for updates.',
+            'Licenses array as JSON string. REPLACES all existing licenses - all old licenses will be deleted and new ones created from this array. You can include multiple licenses.',
           example:
-            '[{"id": 1, "license_number": "CDL123456", "license_expiry_date": "2026-12-31", "cdl_class_type": "Class A"}, {"license_number": "DL789012", "license_expiry_date": "2027-06-30"}]',
+            '[{"license_number": "CDL123456", "license_expiry_date": "2026-12-31", "cdl_class_type": "Class A", "license_state": "CA"}, {"license_number": "DL789012", "license_expiry_date": "2027-06-30", "license_state": "TX"}]',
         },
         employment_experiences: {
           type: 'string',
@@ -519,7 +519,7 @@ export class DriverController {
         value: {
           user: '{"first_name": "John", "last_name": "Doe", "phone_number": "+1234567890"}',
           licenses:
-            '[{"id": 1, "license_number": "CDL123456", "license_expiry_date": "2026-12-31", "cdl_class_type": "Class A"}, {"license_number": "DL789012", "license_expiry_date": "2027-06-30"}]',
+            '[{"license_number": "CDL123456", "license_expiry_date": "2026-12-31", "cdl_class_type": "Class A", "license_state": "CA"}, {"license_number": "DL789012", "license_expiry_date": "2027-06-30", "license_state": "TX"}]',
           highest_level_of_education: 'Bachelor',
           is_approved: true,
           can_handle_endorsement_hazardous_material: true,
@@ -527,12 +527,12 @@ export class DriverController {
         },
       },
       updateWithMultipleLicenses: {
-        summary: 'Update driver with multiple licenses',
+        summary: 'Replace all driver licenses',
         description:
-          'Example showing how to update/create multiple licenses for a driver. Include "id" field to update existing licenses, omit to create new ones.',
+          'Example showing how to replace all licenses for a driver. All existing licenses will be deleted and new ones created from the provided array. Note: id fields are ignored as all licenses are recreated.',
         value: {
           licenses:
-            '[{"id": 1, "license_number": "CDL123456", "license_expiry_date": "2026-12-31", "cdl_class_type": "Class A", "license_state": "CA"}, {"license_number": "DL789012", "license_expiry_date": "2027-06-30", "license_state": "TX"}]',
+            '[{"license_number": "CDL123456", "license_expiry_date": "2026-12-31", "cdl_class_type": "Class A", "license_state": "CA"}, {"license_number": "DL789012", "license_expiry_date": "2027-06-30", "license_state": "TX"}]',
           employment_experiences:
             '[{"id": 2, "employer": "ABC Transport", "position": "Truck Driver", "start_date": "2020-01-01", "end_date": "2023-12-31"}]',
         },
