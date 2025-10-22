@@ -211,4 +211,22 @@ export class CreateTruckDto {
     maxLength: 1000,
   })
   other?: string;
+
+  @IsBoolean()
+  @ApiProperty({ description: 'Indicates if the truck has a cargo straps' })
+  has_cargo_straps: boolean;
+
+  @IsBoolean()
+  @ApiProperty({ description: 'Indicates if the truck has a pallet jack' })
+  has_pallet_jack: boolean;
+
+  @IsBoolean()
+  @ApiProperty({ description: 'Indicates if the truck has a dolly' })
+  has_dolley: boolean;
+
+  @IsBoolean()
+  @ApiProperty({
+    description: 'Indicates if the truck has a furniture pads blankets',
+  })
+  has_furniture_pads_blankets: boolean;
 }

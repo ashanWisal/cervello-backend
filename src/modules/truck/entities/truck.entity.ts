@@ -120,6 +120,18 @@ export class Truck {
   @Column({ type: 'text', nullable: true })
   other: string;
 
+  @Column({ default: false })
+  has_cargo_straps: boolean;
+
+  @Column({ default: false })
+  has_pallet_jack: boolean;
+
+  @Column({ default: false })
+  has_dolley: boolean;
+
+  @Column({ default: false })
+  has_furniture_pads_blankets: boolean;
+
   @CreateDateColumn({ type: 'timestamp' })
   created_at: Date;
 
