@@ -1,3 +1,4 @@
+import { TableAlias } from '@app/database/enums/table-alias.enum';
 import {
   BadRequestException,
   Injectable,
@@ -5,14 +6,15 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, SelectQueryBuilder } from 'typeorm';
+import { DashboardQueryDto } from '../admin/dto';
 import { AuthService } from '../auth/auth.service';
 import { ShipmentOrderFilterDto } from '../shipment/dtos/shipment-order-filter.dto';
 import { ShipmentOrderService } from '../shipment/services/shipment-order.service';
 import { ShipmentService } from '../shipment/services/shipment.service';
 import { CreateCustomerDto } from './dto/create-customer.dto';
 import { QuoteAcceptReject } from './dto/quote-accept-reject.dto';
-import { Customer } from './entities/customer.entity';
 import { UpdateCustomerDto } from './dto/update.customer.dto';
+import { Customer } from './entities/customer.entity';
 import { TableAlias } from '@app/database/enums/table-alias.enum';
 import { DashboardQueryDto } from '../admin/dto';
 import { NotificationService } from '../notification/notification.service';
