@@ -746,4 +746,12 @@ export class ShipmentOrderService {
       );
     }
   }
+
+  async getTrackingInfo(trackingId: string): Promise<ShipmentOrder> {
+    return await this.queryBuilder(`${TableAlias.SHIPMENT_ORDER}`)
+      .where(`${TableAlias.SHIPMENT_ORDER}.tracking_id = :trackingId`, {
+        trackingId,
+      })
+      .getOne();
+  }
 }

@@ -90,6 +90,9 @@ export class ShipmentOrder {
   @Column({ nullable: true })
   mode_of_transport: string;
 
+  @Column({ nullable: true })
+  tracking_id: string;
+
   @Column({ type: 'text', nullable: true })
   notes: string;
 

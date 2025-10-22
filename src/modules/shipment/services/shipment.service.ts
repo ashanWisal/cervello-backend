@@ -35,6 +35,7 @@ import { ShipmentOrder } from '../entities/shipment-order.entity';
 import { DriverService } from '@app/modules/driver/driver.service';
 import { ShipmentEmailService } from './shipment-email.service';
 import { DashboardQueryDto } from '@app/modules/admin/dto';
+import { generateTrackingId } from '@app/shared/helpers/tracking-id.util';
 
 @Injectable()
 export class ShipmentService {
@@ -329,6 +330,7 @@ export class ShipmentService {
           shipment_id: shipment.id,
           delivery_status: DeliveryStatusEnum.PENDING,
           order_status: DeliveryStatusEnum.PENDING,
+          tracking_id: generateTrackingId(shipment.id),
         };
 
         await this.shipmentOrderService.createShipmentOrder(shipmentOrderDto);

@@ -107,4 +107,12 @@ export class CreateShipmentOrderDto {
   @IsOptional()
   @IsString()
   notes?: string;
+
+  @ApiProperty({
+    description: 'Unique tracking ID for the shipment order',
+    example: 'TRK-101-ABCDE',
+  })
+  @IsOptional()
+  @IsString()
+  tracking_id?: string;
 }

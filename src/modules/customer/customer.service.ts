@@ -15,6 +15,7 @@ import { Customer } from './entities/customer.entity';
 import { UpdateCustomerDto } from './dto/update.customer.dto';
 import { TableAlias } from '@app/database/enums/table-alias.enum';
 import { DashboardQueryDto } from '../admin/dto';
+import { ShipmentOrder } from '../shipment/entities/shipment-order.entity';
 
 @Injectable()
 export class CustomerService {
@@ -93,6 +94,10 @@ export class CustomerService {
       .leftJoinAndSelect(`user.role`, 'role')
       .where(`${TableAlias.CUSTOMER}.id = :id`, { id })
       .getOne();
+  }
+
+  async getTrackingInfo(trackingId: string): Promise<ShipmentOrder> {
+    return await this.shipmentOrderService.getTrackingInfo(trackingId);
   }
 
   async update(id: number, customer: UpdateCustomerDto): Promise<Customer> {
