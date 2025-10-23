@@ -197,6 +197,32 @@ export class DocumentService {
 
     return await this.documentRepository.save(document);
   }
+
+  // Upload and save a single file for chat documents
+  async uploadAndSaveChatDocument(
+    file: Express.Multer.File,
+    type: DocumentTypeEnum,
+    documentableId: number,
+    documentableType: string,
+    userId: number,
+    description?: string,
+  ): Promise<{ document: DocumentEntity; url: string }> {
+    // Upload file to S3
+    const documentUrl = await this.s3Service.uploadFile(file, 'chat-documents');
+
+    // Create document entity
+    const document = await this.createDocumentEntity(
+      type,
+      type, // Use document type as name
+      documentUrl,
+      documentableId,
+      documentableType,
+      userId,
+      description,
+    );
+
+    return { document, url: documentUrl };
+  }
   async cleanupDocuments(driverId: number, newFiles: string[]): Promise<void> {
     try {
       if (newFiles.length === 0) return;
