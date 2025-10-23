@@ -12,9 +12,9 @@ import { ShipmentModule } from '../shipment/shipment.module';
 import { Quotation } from './entities/quotation.entity';
 import { QuotationService } from './services/quotation.service';
 import { QuoteManagerModule } from '../quote-manager/quote-manager.module';
-import { DocumentUploadController } from './controllers/document-upload.controller';
+import { ChatDocumentController } from './controllers/chat-document.controller';
 import { DocumentModule } from '../document/document.module';
-import { DocumentUploadService } from './services/document-upload.service';
+import { ChatDocumentService } from './services/chat-document.service';
 import { NotificationModule } from '../notification/notification.module';
 
 @Module({
@@ -32,13 +32,8 @@ import { NotificationModule } from '../notification/notification.module';
     forwardRef(() => QuoteManagerModule),
     NotificationModule,
   ],
-  controllers: [ChatController, DocumentUploadController],
-  providers: [
-    ChatService,
-    ChatGateway,
-    QuotationService,
-    DocumentUploadService,
-  ],
+  controllers: [ChatController, ChatDocumentController],
+  providers: [ChatService, ChatGateway, QuotationService, ChatDocumentService],
   exports: [QuotationService], // Export for use in other modules
 })
 export class ChatModule {}

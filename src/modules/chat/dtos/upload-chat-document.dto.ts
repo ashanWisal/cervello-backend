@@ -1,6 +1,6 @@
 import { IsNotEmpty, IsNumber, IsString } from 'class-validator';
 
-export class UploadDocumentDto {
+export class UploadChatDocumentDto {
   @IsString()
   @IsNotEmpty()
   documentType: string;

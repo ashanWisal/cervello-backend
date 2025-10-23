@@ -11,12 +11,12 @@ import { FileInterceptor } from '@nestjs/platform-express';
 import { JwtAuthGuard } from '../../auth/gaurds/auth.gaurd';
 import { GetUser } from '@app/shared/decorators/get-user.decorator';
 import { User } from '@modules/user/entities/user.entity';
-import { DocumentUploadService } from '../services/document-upload.service';
+import { ChatDocumentService } from '../services/chat-document.service';
 
 @Controller('chat/documents')
 @UseGuards(JwtAuthGuard)
-export class DocumentUploadController {
-  constructor(private readonly documentUploadService: DocumentUploadService) {}
+export class ChatDocumentController {
+  constructor(private readonly documentUploadService: ChatDocumentService) {}
 
   @Post('upload')
   @UseInterceptors(FileInterceptor('file'))

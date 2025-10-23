@@ -11,7 +11,7 @@ import { ChatMessage } from '../entities/chat-message.entity';
 import { ChatMessageTypeEnum } from '../enums/chat.message.enum';
 
 @Injectable()
-export class DocumentUploadService {
+export class ChatDocumentService {
   constructor(
     private readonly chatService: ChatService,
     private readonly documentService: DocumentService,
@@ -45,16 +45,39 @@ export class DocumentUploadService {
     const docTypeEnum =
       ShipmentDocumentMetadataHelper.getDocumentTypeEnum(documentType);
 
-    // Upload and save document using DocumentService
-    const { url: documentUrl } =
-      await this.documentService.uploadAndSaveChatDocument(
-        file,
-        docTypeEnum,
-        shipmentId,
-        DocumentableType.SHIPMENT,
-        userId,
-        `${documentType} uploaded via chat`,
-      );
+    // Use existing uploadAndSaveDocuments method
+    const metadata = [
+      {
+        type: docTypeEnum,
+        name: file.originalname,
+        description: `${documentType} uploaded via chat`,
+      },
+    ];
+
+    // Create a User object for the existing method
+    const user = { id: userId } as any;
+
+    // Upload file and save document using existing method
+    await this.documentService.uploadAndSaveDocuments(
+      [file],
+      JSON.stringify(metadata),
+      user,
+      shipmentId,
+      DocumentableType.SHIPMENT,
+    );
+
+    // Get the document URL from the saved document
+    const documents = await this.documentService.list(userId, {
+      documentable_id: shipmentId,
+      documentable_type: DocumentableType.SHIPMENT,
+    });
+
+    // Find the most recent document with the same type and name
+    const document = documents.find(
+      (doc) => doc.type === docTypeEnum && doc.name === file.originalname,
+    );
+
+    const documentUrl = document?.path;
 
     // Send chat message
     const messageData = {
