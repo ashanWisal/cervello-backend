@@ -247,6 +247,14 @@ export class CreateDriverDto {
   mc_number?: string;
 
   @ApiProperty({
+    description: 'Emergency Contact Name - Optional for W2 drivers',
+    required: false,
+  })
+  @IsOptional()
+  @IsString()
+  emergency_contact_name?: string;
+
+  @ApiProperty({
     description: 'Emergency Contact Number - Required for W2 drivers',
     required: false,
   })
@@ -562,13 +570,13 @@ export class CreateDriverDto {
   @IsOptional()
   proof_of_vehicle_insurance?: Express.Multer.File;
 
-  @ApiProperty({
-    description: 'Maintenance Logs - Optional for Owner Operators',
-    required: false,
-  })
-  @ValidateIf((o) => o.driver_type === DriverTypeEnum.OWNER_OPERATOR)
-  @IsOptional()
-  maintenance_logs?: Express.Multer.File;
+  // @ApiProperty({
+  //   description: 'Maintenance Logs - Optional for Owner Operators',
+  //   required: false,
+  // })
+  // @ValidateIf((o) => o.driver_type === DriverTypeEnum.OWNER_OPERATOR)
+  // @IsOptional()
+  // maintenance_logs?: Express.Multer.File;
 
   @ApiProperty({
     description: 'IFTA Registration - Optional for Owner Operators',
@@ -665,7 +673,7 @@ export class CreateDriverDto {
     description: 'Lease Maintenance Logs - Required for Lease Own drivers',
     required: false,
   })
-  @ValidateIf((o) => o.driver_type === DriverTypeEnum.LEASE_OWN)
+  // @ValidateIf((o) => o.driver_type === DriverTypeEnum.LEASE_OWN)
   @IsOptional()
   lease_maintenance_logs?: Express.Multer.File;
 
@@ -745,4 +753,169 @@ export class CreateDriverDto {
   @IsOptional()
   @IsEnum(LicenseTypeEnum)
   license_type?: LicenseTypeEnum;
+
+  @ApiProperty({
+    description: 'Array of CDL endorsements',
+    type: [String],
+    required: false,
+    example: ['H', 'N', 'T'],
+  })
+  @IsOptional()
+  endorsements?: string[];
+
+  @ApiProperty({
+    description: 'CDL front image URL or path',
+    required: false,
+    example: 'uploads/cdl/front_12345.jpg',
+  })
+  @IsOptional()
+  @IsString()
+  cdl_front_image?: string;
+
+  @ApiProperty({
+    description: 'Business registration number',
+    required: false,
+    example: 'BRN123456789',
+  })
+  @IsOptional()
+  @IsString()
+  business_registration_number?: string;
+
+  @ApiProperty({
+    description: 'Operating authority number',
+    required: false,
+    example: 'OAN987654321',
+  })
+  @IsOptional()
+  @IsString()
+  operating_authority_number?: string;
+
+  @ApiProperty({
+    description: 'Insurance proof document URL or path',
+    required: false,
+    example: 'uploads/insurance/proof_12345.pdf',
+  })
+  @IsOptional()
+  @IsString()
+  insurance_proof?: string;
+
+  // @ApiProperty({
+  //   description: 'Vehicle registration document URL or path',
+  //   required: false,
+  //   example: 'uploads/vehicle/registration_12345.pdf',
+  // })
+  // @IsOptional()
+  // @IsString()
+  // vehicle_registration?: string;
+
+  // @ApiProperty({
+  //   description: 'Maintenance logs document URL or path',
+  //   required: false,
+  //   example: 'uploads/maintenance/logs_12345.pdf',
+  // })
+  // @IsOptional()
+  // @IsString()
+  // maintenance_logs?: string;
+
+  // @ApiProperty({
+  //   description: 'Lease agreement document URL or path',
+  //   required: false,
+  //   example: 'uploads/lease/agreement_12345.pdf',
+  // })
+  // @IsOptional()
+  // @IsString()
+  // lease_agreement?: string;
+
+  @ApiProperty({
+    description: 'Company name',
+    required: false,
+    example: 'ABC Trucking Inc.',
+  })
+  @IsOptional()
+  @IsString()
+  company_name?: string;
+
+  @ApiProperty({
+    description: 'Employment eligibility form document URL or path',
+    required: false,
+    example: 'uploads/employment/i9_form_12345.pdf',
+  })
+  @IsOptional()
+  @IsString()
+  employment_eligibility_form?: string;
+
+  @ApiProperty({
+    description: 'Payroll form document URL or path',
+    required: false,
+    example: 'uploads/payroll/w4_form_12345.pdf',
+  })
+  @IsOptional()
+  @IsString()
+  payroll_form?: string;
+
+  @ApiProperty({
+    description: 'MVR check status (0 or 1)',
+    required: false,
+    example: 1,
+  })
+  @IsOptional()
+  @Transform(({ value }) => (value ? parseInt(value) : value))
+  @IsInt()
+  mvr_check?: number;
+
+  @ApiProperty({
+    description: 'MVR document URL or path',
+    required: false,
+    example: 'uploads/mvr/document_12345.pdf',
+  })
+  @IsOptional()
+  @IsString()
+  mvr_doc?: string;
+
+  @ApiProperty({
+    description: 'Drug consent check status (0 or 1)',
+    required: false,
+    example: 1,
+  })
+  @IsOptional()
+  @Transform(({ value }) => (value ? parseInt(value) : value))
+  @IsInt()
+  drug_concent_check?: number;
+
+  @ApiProperty({
+    description: 'Drug consent document URL or path',
+    required: false,
+    example: 'uploads/drug_consent/document_12345.pdf',
+  })
+  @IsOptional()
+  @IsString()
+  drug_concent_doc?: string;
+
+  @ApiProperty({
+    description: 'Medical card document URL or path',
+    required: false,
+    example: 'uploads/medical/card_12345.pdf',
+  })
+  @IsOptional()
+  @IsString()
+  medical_card?: string;
+
+  @ApiProperty({
+    description: 'Medical card expiry date',
+    required: false,
+    example: '2025-12-31',
+  })
+  @IsOptional()
+  @IsString()
+  medical_card_expiry?: string;
+
+  @ApiProperty({
+    description: 'Equipment experience description',
+    required: false,
+    example:
+      '5 years of experience with flatbed trailers and refrigerated trucks',
+  })
+  @IsOptional()
+  @IsString()
+  equipment_experience?: string;
 }

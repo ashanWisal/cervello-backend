@@ -12,6 +12,8 @@ export enum DocumentTypeEnum {
   LICENSE_BACK_IMAGE = 'license_back_image',
   CDL_LICENSE_FRONT_IMAGE = 'cdl_license_front_image',
   CDL_LICENSE_BACK_IMAGE = 'cdl_license_back_image',
+  CDL_FRONT_IMAGE = 'cdl_front_image',
+  CDL_BACK_IMAGE = 'cdl_back_image',
 
   // Medical and employment documents
   DOT_MEDICAL_CARD = 'dot_medical_card',

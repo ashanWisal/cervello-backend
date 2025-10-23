@@ -22,7 +22,6 @@ export class AuthController {
   @Public()
   @Post('login')
   async login(@Body() loginDto: { email: string; password: string }) {
-    console.log('Login DTO:', loginDto);
     const { email, password } = loginDto;
     return this.authService.login(email, password);
   }

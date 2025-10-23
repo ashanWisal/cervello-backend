@@ -16,8 +16,8 @@ import {
 import { ShipmentOrderFilterDto } from '../shipment/dtos/shipment-order-filter.dto';
 import { CustomerService } from './customer.service';
 import { QuoteAcceptReject } from './dto/quote-accept-reject.dto';
-import { Customer } from './entities/customer.entity';
 import { UpdateCustomerDto } from './dto/update.customer.dto';
+import { Customer } from './entities/customer.entity';
 
 @Controller('customers')
 export class CustomerController {
