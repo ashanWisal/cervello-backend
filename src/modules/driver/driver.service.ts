@@ -25,16 +25,18 @@ import { Driver } from './entities/driver.entity';
 import { DriverAvailabiityEnum } from './Enums/driver-availability';
 import { DriverEntityTypeEnum } from './Enums/driver-entity-type.enum';
 import { DriverTypeEnum } from './Enums/driver-type.enum';
-// import { DriverMapperHelper } from './helpers/driver-mapper.helper';
-// import { DocumentMetadataHelper } from './helpers/document-metadata.helper';
 import { DocumentMetadataHelper } from '@app/shared/helpers/document-metadata.helper';
 import { DriverMapperHelper } from '@app/shared/helpers/driver-mapper.helper';
 import { ApplicationStatusEnum } from '../job/enums/application-status.enum';
 import { LicenseService } from '../user/services/license.service';
+import { EmploymentExperienceService } from '../user/services/employment-experience.service';
 import { AssignDriverTruckDto } from './dtos/assign-driver-truck.dto';
 import { OwnerOperatorStatsDto } from './dtos/owner-operator-stats.dto';
+import { RegisterDriverDto } from './dtos/register-driver.dto';
 import { AssigneeStatusEnum } from '../shipment/enums/assginee-status.enum';
 import { DeliveryStatusEnum } from '@app/shared/enums/delivery-status.enum';
+import { UpdateDriverDto } from './dtos/update-driver.dto';
+import { UserService } from '../user/user.service';
 
 @Injectable()
 export class DriverService {
@@ -50,6 +52,9 @@ export class DriverService {
     private readonly orderService: ShipmentOrderService,
     private readonly documentService: DocumentService,
     private readonly licenseService: LicenseService,
+    private readonly employmentExperienceService: EmploymentExperienceService,
+    @Inject(forwardRef(() => UserService))
+    private readonly userService: UserService,
   ) {}
 
   private queryBuilder(): SelectQueryBuilder<Driver> {
@@ -445,9 +450,315 @@ export class DriverService {
     }
   }
 
+  // Driver registration
+  async registerDriver(registerDriverDto: RegisterDriverDto): Promise<Driver> {
+    const { user, driver_type, additional_data } = registerDriverDto;
+
+    if (!user) {
+      throw new BadRequestException(
+        'User data is required for driver registration',
+      );
+    }
+
+    try {
+      const createdUser = await this.createUserForDriver(user);
+
+      const driverData = this.buildDriverData(
+        createdUser.id,
+        driver_type,
+        additional_data,
+      );
+
+      const createdDriver = await this.driverRepository.save(
+        driverData as Driver,
+      );
+
+      return createdDriver;
+    } catch (error) {
+      if (
+        error instanceof BadRequestException ||
+        error instanceof InternalServerErrorException
+      ) {
+        throw error;
+      }
+
+      throw new InternalServerErrorException(
+        'Failed to register driver',
+        error.message,
+      );
+    }
+  }
+
+  private async createUserForDriver(userData: any): Promise<User> {
+    try {
+      const userPayload = { ...userData, is_verified: true };
+      const createdUser = await this.authService.register(userPayload);
+
+      if (!createdUser) {
+        throw new InternalServerErrorException('Failed to create user account');
+      }
+
+      return createdUser;
+    } catch (error) {
+      throw new InternalServerErrorException(
+        'User account creation failed',
+        error.message,
+      );
+    }
+  }
+
+  private buildDriverData(
+    userId: number,
+    driverType: DriverTypeEnum,
+    additionalData?: any,
+  ): Partial<Driver> {
+    const baseData = this.buildBaseDriverData(userId, driverType);
+    const educationData = this.buildEducationAndRecordData(additionalData);
+    const endorsementData = this.buildEndorsementData(additionalData);
+    const typeSpecificData = this.buildDriverTypeSpecificData(
+      driverType,
+      additionalData,
+    );
+
+    return {
+      ...baseData,
+      ...educationData,
+      ...endorsementData,
+      ...typeSpecificData,
+    };
+  }
+
+  private buildBaseDriverData(
+    userId: number,
+    driverType: DriverTypeEnum,
+  ): Partial<Driver> {
+    return {
+      user_id: userId,
+      driver_type: driverType,
+      is_active: true,
+      is_approved: false,
+      is_partner: false,
+      is_company_employee: driverType === DriverTypeEnum.W2,
+      availability_status: DriverAvailabiityEnum.AVAILABLE,
+      entity_type: DriverEntityTypeEnum.INDIVIDUAL,
+      is_partner_with_cervello: false,
+      created_by_id: userId,
+    };
+  }
+
+  private buildEducationAndRecordData(additionalData?: any): Partial<Driver> {
+    return {
+      highest_level_of_education:
+        additionalData?.highest_level_of_education || 'Not specified',
+      type_of_max_motor_vehicle_record:
+        additionalData?.type_of_max_motor_vehicle_record || 'Clean',
+      no_of_years_max_motor_vehicle_record:
+        additionalData?.no_of_years_max_motor_vehicle_record || 0,
+      is_released_or_failed_drug_test:
+        additionalData?.is_released_or_failed_drug_test || false,
+      is_able_to_Work_in_USA: additionalData?.is_able_to_Work_in_USA ?? true,
+      is_able_to_Work_abroad: additionalData?.is_able_to_Work_abroad ?? false,
+    };
+  }
+
+  private buildEndorsementData(additionalData?: any): Partial<Driver> {
+    return {
+      can_handle_endorsement_hazardous_material:
+        additionalData?.can_handle_endorsement_hazardous_material ?? false,
+      can_handle_endorsement_tank_vehicles:
+        additionalData?.can_handle_endorsement_tank_vehicles ?? false,
+      can_handle_endorsement_passengers_vehicle:
+        additionalData?.can_handle_endorsement_passengers_vehicle ?? false,
+      can_handle_endorsement_school_bus:
+        additionalData?.can_handle_endorsement_school_bus ?? false,
+      can_handle_endorsement_double_type_trailers:
+        additionalData?.can_handle_endorsement_double_type_trailers ?? false,
+      can_handle_endorsement_tank_and_hazardous:
+        additionalData?.can_handle_endorsement_tank_and_hazardous ?? false,
+      can_handle_endorsement_mammal:
+        additionalData?.can_handle_endorsement_mammal ?? false,
+      can_handle_endorsement_automatic:
+        additionalData?.can_handle_endorsement_automatic ?? false,
+    };
+  }
+
+  private buildDriverTypeSpecificData(
+    driverType: DriverTypeEnum,
+    additionalData?: any,
+  ): Partial<Driver> {
+    if (driverType === DriverTypeEnum.OWNER_OPERATOR) {
+      return this.buildOwnerOperatorFields(additionalData);
+    }
+
+    if (driverType === DriverTypeEnum.W2) {
+      return this.buildW2DriverFields(additionalData);
+    }
+
+    return {};
+  }
+
+  private buildOwnerOperatorFields(additionalData?: any): Partial<Driver> {
+    return {
+      dot_number: additionalData?.dot_number || '',
+      ddb_number: additionalData?.ddb_number || '',
+      mc_authority_number: additionalData?.mc_authority_number || '',
+      scae: additionalData?.scae || '',
+      fedral_id: additionalData?.federal_id || '',
+      surety_company: additionalData?.surety_company || '',
+      police_number: additionalData?.police_number || '',
+      entity_type:
+        additionalData?.entity_type || DriverEntityTypeEnum.INDIVIDUAL,
+    };
+  }
+
+  private buildW2DriverFields(additionalData?: any): Partial<Driver> {
+    return {
+      mc_number: additionalData?.mc_number || '',
+      emergency_contact_number: additionalData?.emergency_contact_number || '',
+      emergency_contact_relation:
+        additionalData?.emergency_contact_relation || '',
+      is_company_employee: additionalData?.is_company_employee ?? true,
+    };
+  }
+
   async updateDriver(id: number, data: Partial<Driver>): Promise<Driver> {
     await this.driverRepository.update(id, data);
     return this.findOne(id);
+  }
+
+  private createUpdateDocumentMetadata(files: Express.Multer.File[]): any[] {
+    const documentMetadata: any[] = [];
+
+    files.forEach((file) => {
+      const fieldName = file.fieldname;
+
+      if (fieldName) {
+        documentMetadata.push({
+          type: file?.mimetype,
+          name: file?.originalname,
+          description: `${fieldName} document`,
+          field: fieldName,
+        });
+      }
+    });
+
+    return documentMetadata;
+  }
+
+  async updateDriverData(
+    driverId: number,
+    updateDriverDto: UpdateDriverDto,
+    files?: Express.Multer.File[],
+  ): Promise<Driver> {
+    const existingDriver = await this.driverRepository.findOne({
+      where: { id: driverId },
+      relations: ['user', 'user.licenses', 'user.employment_experiences'],
+    });
+
+    if (!existingDriver) {
+      throw new BadRequestException(`Driver with ID ${driverId} not found`);
+    }
+
+    if (!existingDriver.user) {
+      throw new InternalServerErrorException(
+        'Driver user relationship not found',
+      );
+    }
+
+    try {
+      const {
+        user: userUpdate,
+        licenses: licensesUpdate,
+        employment_experiences: employmentExperiencesUpdate,
+        ...driverUpdate
+      } = updateDriverDto;
+
+      if (userUpdate && Object.keys(userUpdate).length > 0) {
+        await this.userService.update(existingDriver.user.id, userUpdate);
+      }
+
+      if (
+        licensesUpdate &&
+        Array.isArray(licensesUpdate) &&
+        licensesUpdate.length > 0
+      ) {
+        await this.licenseService.syncUserLicenses(
+          existingDriver.user.id,
+          licensesUpdate,
+        );
+      }
+
+      if (
+        employmentExperiencesUpdate &&
+        Array.isArray(employmentExperiencesUpdate) &&
+        employmentExperiencesUpdate.length > 0
+      ) {
+        await this.employmentExperienceService.syncUserExperiences(
+          existingDriver.user.id,
+          employmentExperiencesUpdate,
+        );
+      }
+
+      if (Object.keys(driverUpdate).length > 0) {
+        await this.driverRepository.update(driverId, driverUpdate);
+      }
+
+      if (files?.length) {
+        try {
+          // Removing updated files to keep the documents clean
+          const newFiles = files
+            .filter((file) => {
+              const fieldName = file.fieldname;
+
+              const normalized = fieldName.replace(/_\d+$/, '');
+              return normalized;
+            })
+            .map((file) => file.fieldname);
+
+          await this.documentService.cleanupDocuments(driverId, newFiles);
+
+          // Create document metadata for uploaded files
+          const documentsMeta = this.createUpdateDocumentMetadata(files);
+
+          // Upload and save documents
+          await this.documentService.uploadAndSaveDocuments(
+            files,
+            JSON.stringify(documentsMeta),
+            existingDriver.user,
+            driverId,
+            'DriverFiles',
+          );
+        } catch (error) {
+          console.error('Failed to upload documents during update:', error);
+        }
+      }
+
+      return;
+    } catch (error) {
+      if (
+        error instanceof BadRequestException ||
+        error instanceof InternalServerErrorException
+      ) {
+        throw error;
+      }
+
+      throw new InternalServerErrorException(
+        'Failed to update driver data',
+        error.message,
+      );
+    }
+  }
+
+  async getDriverById(id: number): Promise<Driver | null> {
+    return await this.driverRepository.findOne({
+      where: { id },
+      relations: [
+        'user',
+        'user.licenses',
+        'user.documents',
+        'user.employment_experiences',
+      ],
+    });
   }
 
   async getOwnerOperatorStats(user: User): Promise<OwnerOperatorStatsDto> {

@@ -84,6 +84,9 @@ export class Driver {
   police_number: string;
 
   @Column({ type: 'varchar', nullable: true })
+  emergency_contact_name: string;
+
+  @Column({ type: 'varchar', nullable: true })
   emergency_contact_number: string;
 
   @Column({ type: 'varchar', nullable: true })
@@ -142,6 +145,72 @@ export class Driver {
 
   @Column({ type: 'boolean', default: false })
   can_handle_endorsement_automatic: boolean;
+
+  @Column({ type: 'varchar', nullable: true })
+  business_registration_number: string;
+
+  @Column({ type: 'varchar', nullable: true })
+  operating_authority_number: string;
+
+  @Column({ type: 'varchar', nullable: true })
+  insurance_proof: string;
+
+  @Column({ type: 'varchar', nullable: true })
+  vehicle_registration: string;
+
+  @Column({ type: 'varchar', nullable: true })
+  maintenance_logs: string;
+
+  @Column({ type: 'varchar', nullable: true })
+  lease_agreement: string;
+
+  @Column({ type: 'varchar', nullable: true })
+  company_name: string;
+
+  @Column({ type: 'varchar', nullable: true })
+  employment_eligibility_form: string;
+
+  @Column({ type: 'varchar', nullable: true })
+  payroll_form: string;
+
+  @Column({ type: 'tinyint', nullable: true })
+  mvr_check?: number;
+
+  @Column({ type: 'varchar', nullable: true })
+  mvr_doc?: string;
+
+  @Column({ type: 'tinyint', nullable: true })
+  drug_concent_check?: number;
+
+  @Column({ type: 'varchar', nullable: true })
+  drug_concent_doc?: string;
+
+  @Column({ type: 'varchar', nullable: true })
+  medical_card?: string;
+
+  @Column({ type: 'date', nullable: true })
+  medical_card_expiry?: Date;
+
+  @Column({ type: 'text', nullable: true })
+  equipment_experience?: string;
+
+  @Column({ type: 'varchar', nullable: true })
+  insurance_provider?: string;
+
+  @Column({ type: 'varchar', nullable: true })
+  fuel_tax_registration?: string;
+
+  @Column({ type: 'varchar', nullable: true })
+  authority_number?: string;
+
+  @Column({ type: 'varchar', nullable: true })
+  national_id?: string;
+
+  @Column({ type: 'varchar', nullable: true })
+  vehicle_roster?: string;
+
+  @Column({ type: 'varchar', nullable: true })
+  w9_form?: string;
 
   @CreateDateColumn({ name: 'created_at' })
   created_at: Date;

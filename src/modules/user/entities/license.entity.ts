@@ -61,6 +61,15 @@ export class LicenseEntity {
   @Column({ type: 'varchar', nullable: true })
   license_back_image: string;
 
+  @Column({ type: 'simple-array', nullable: true })
+  endorsements: string[];
+
+  @Column({ type: 'varchar', nullable: true })
+  cdl_front_image: string;
+
+  @Column({ type: 'varchar', nullable: true })
+  cdl_back_image: string;
+
   @CreateDateColumn({ type: 'timestamp' })
   created_at: Date;
 

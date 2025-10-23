@@ -10,6 +10,7 @@ import { MailerUtil } from '@shared/helpers/mailer.util';
 import { OtpEntity } from '../otp/entities/otp.entity';
 import { UserRoleEnum } from '../user/enums/user-roles.enum';
 import { ChangePasswordDto } from './dto/change-password.dto';
+import { DriverTypeEnum } from '../driver/Enums/driver-type.enum';
 
 @Injectable()
 export class AuthService {
@@ -159,6 +160,15 @@ export class AuthService {
         ),
       });
 
+      // If the logged in user is driver, then add an extra key to main object, to handle driver dashboard for completing profile
+      if (
+        Object.values(DriverTypeEnum).includes(payload?.role as DriverTypeEnum)
+      ) {
+        payload.showDriverDashboard = true;
+      } else {
+        payload.showDriverDashboard = false;
+      }
+
       return {
         user: payload,
         access_token: accessToken,
@@ -217,7 +227,7 @@ export class AuthService {
       if (existingUser) {
         throw new UnauthorizedException('User already exists');
       }
-      console.log('existingUser', existingUser);
+
       const newUser = await this.userService.register(createUserDto);
 
       // Check if the user role requires email verification
@@ -228,21 +238,19 @@ export class AuthService {
         UserRoleEnum.W2,
       ];
 
-      console.log('newUser', newUser);
-
       const shouldSendVerificationEmail =
         newUser.role.name && !skipVerificationRoles.includes(newUser.role.name);
-      console.log('shouldSendVerificationEmail', shouldSendVerificationEmail);
       if (shouldSendVerificationEmail) {
         const otpCode = await this.otpService.generateOtp(
           newUser,
           OtpTypeEnum.EMAIL_VERIFICATION,
         );
+
         await this.emailSender.sendMail(newUser.email, otpCode.otp_code);
       }
 
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
       const { password: _, ...result } = newUser;
-      console.log(_);
 
       return result;
     } catch (error) {

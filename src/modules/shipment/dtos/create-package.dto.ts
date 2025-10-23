@@ -95,7 +95,6 @@ export class CreatePackageDto {
   @Transform(({ value }) =>
     typeof value === 'string' ? parseFloat(value) : value,
   )
-
   @IsOptional()
   @IsString()
   @ApiProperty({
