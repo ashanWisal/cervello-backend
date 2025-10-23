@@ -2,4 +2,5 @@ export enum ChatMessageTypeEnum {
   TEXT = 'TEXT',
   DOCUMENT = 'DOCUMENT',
   QUOTATION = 'QUOTATION',
+  DOCUMENT_REQUEST = 'DOCUMENT_REQUEST',
 }

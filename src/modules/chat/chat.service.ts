@@ -43,10 +43,10 @@ export class ChatService {
   ) {}
 
   // Get chat room by ID
-  async getChatRoom(roomId: number): Promise<ChatRoom | null> {
+  async getRoomWithShipment(roomId: number) {
     return await this.chatRoomRepo.findOne({
       where: { id: roomId },
-      relations: ['shipment'],
+      select: ['id', 'shipment_id'],
     });
   }
 
