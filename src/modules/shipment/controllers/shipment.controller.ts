@@ -23,6 +23,7 @@ import { ShipmentService } from '../services/shipment.service';
 import {
   CustomerOnly,
   DriverOnly,
+  Public,
 } from '@shared/decorators/user-access.decorators';
 import { ShipmentOrder } from '../entities/shipment-order.entity';
 import { ShipmentOrderFilterDto } from '../dtos/shipment-order-filter.dto';
@@ -78,6 +79,7 @@ export class ShipmentController {
     return await this.shipmentService.findOne(+id);
   }
 
+  @Public()
   @Get('tracking/:tracking_id')
   async getTrackingInfo(
     @Param('tracking_id') trackingId: string,
