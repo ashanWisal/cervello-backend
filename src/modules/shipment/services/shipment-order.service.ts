@@ -27,7 +27,6 @@ import { UserRoleEnum } from '@app/modules/user/enums/user-roles.enum';
 import { DocumentService } from '@app/modules/document/services/document.service';
 import { DocumentableType } from '@app/modules/document/enums/documentable-type.enum';
 import { DocumentTypeEnum } from '@app/shared/enums/document-type.enum';
-import { SHIPMENT_TYPE_IDS } from '@app/shared/constants/shipment.constants';
 import { NotificationService } from '@app/modules/notification/notification.service';
 import {
   NotificationType,
@@ -164,9 +163,7 @@ export class ShipmentOrderService {
 
       // Fetch documents for Door-to-Door shipments
       for (const order of shipmentOrders) {
-        if (
-          order.shipment?.shipment_type_id === SHIPMENT_TYPE_IDS.DOOR_TO_DOOR
-        ) {
+        {
           try {
             const documents = await this.documentService.list(null, {
               documentable_id: order.shipment.id,
@@ -341,21 +338,16 @@ export class ShipmentOrderService {
       throw new NotFoundException(`Shipment Order with ID ${id} not found`);
     }
 
-    // Fetch associated documents for door-to-door shipments
-    if (
-      shipmentOrder.shipment?.shipment_type_id ===
-      SHIPMENT_TYPE_IDS.DOOR_TO_DOOR
-    ) {
-      try {
-        const documents = await this.documentService.list(null, {
-          documentable_id: shipmentOrder.shipment.id,
-          documentable_type: DocumentableType.SHIPMENT,
-        });
-        shipmentOrder.shipment['documents'] = documents;
-      } catch (error) {
-        this.logger.error('Failed to fetch shipment documents:', error.stack);
-        shipmentOrder.shipment['documents'] = [];
-      }
+    // Fetch associated documents for all shipments (including chat-uploaded documents)
+    try {
+      const documents = await this.documentService.list(null, {
+        documentable_id: shipmentOrder.shipment.id,
+        documentable_type: DocumentableType.SHIPMENT,
+      });
+      shipmentOrder.shipment['documents'] = documents;
+    } catch (error) {
+      this.logger.error('Failed to fetch shipment documents:', error.stack);
+      shipmentOrder.shipment['documents'] = [];
     }
 
     return shipmentOrder;
