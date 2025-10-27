@@ -70,4 +70,14 @@ export class ApplicantService {
     }
     return applicant;
   }
+
+  async findByUserId(user_id: number): Promise<Applicant | null> {
+    const applicant = await this.queryBuilder()
+      .where(`${TableAlias.APPLICANT}.user_id = :user_id`, { user_id })
+      .andWhere(`${TableAlias.APPLICANT}.deleted_at IS NULL`)
+      .leftJoinAndSelect(`${TableAlias.APPLICANT}.user`, 'user')
+      .getOne();
+
+    return applicant;
+  }
 }

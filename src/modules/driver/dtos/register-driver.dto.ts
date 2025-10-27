@@ -7,6 +7,7 @@ import {
   IsNotEmpty,
   ValidateNested,
   IsObject,
+  IsNumber,
 } from 'class-validator';
 import { Type, Transform } from 'class-transformer';
 
@@ -52,6 +53,15 @@ export class RegisterDriverDto {
   @IsEnum(DriverTypeEnum)
   @IsNotEmpty()
   driver_type: DriverTypeEnum;
+
+  @ApiProperty({
+    description: 'Job ID if driver is registering for a specific job',
+    type: Number,
+    required: false,
+  })
+  @IsOptional()
+  @IsNumber()
+  job_id?: number;
 
   @ApiProperty({
     description: 'Additional driver-specific data (optional)',

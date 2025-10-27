@@ -30,7 +30,7 @@ import { MailerUtil } from '@shared/helpers/mailer.util';
           expiresIn: configService.get<string>(
             'JWT_ACCESS_TOKEN_EXPIRATION',
             '1d',
-          ),
+          ) as unknown as number, // This is a workaround to fix the type error
         },
       }),
     }),

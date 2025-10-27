@@ -157,7 +157,7 @@ export class AuthService {
         expiresIn: this.configService.get<string>(
           'JWT_REFRESH_TOKEN_EXPIRATION',
           '7d',
-        ),
+        ) as unknown as number, // This is a workaround to fix the type error
       });
 
       // If the logged in user is driver, then add an extra key to main object, to handle driver dashboard for completing profile
@@ -196,14 +196,14 @@ export class AuthService {
         expiresIn: this.configService.get<string>(
           'JWT_ACCESS_TOKEN_EXPIRATION',
           '15m',
-        ),
+        ) as unknown as number, // This is a workaround to fix the type error
       });
       const newRefreshToken = this.jwtService.sign(newPayload, {
         secret: this.configService.get<string>('JWT_REFRESH_SECRET'),
         expiresIn: this.configService.get<string>(
           'JWT_REFRESH_TOKEN_EXPIRATION',
           '7d',
-        ),
+        ) as unknown as number, // This is a workaround to fix the type error
       });
 
       return {

@@ -8,6 +8,7 @@ import { JobController } from './job.controller';
 import { ApplicantService } from './services/applicant.service';
 import { JobApplicantService } from './services/job-applicant.service';
 import { JobService } from './services/job.service';
+import { JobApplicationService } from './services/job-application.service';
 import { DriverModule } from '../driver/driver.module';
 import { UserModule } from '../user/user.module';
 import { NotificationModule } from '../notification/notification.module';
@@ -20,8 +21,18 @@ import { NotificationModule } from '../notification/notification.module';
     UserModule,
     NotificationModule,
   ],
-  providers: [JobService, ApplicantService, JobApplicantService],
+  providers: [
+    JobService,
+    ApplicantService,
+    JobApplicantService,
+    JobApplicationService,
+  ],
   controllers: [JobController],
-  exports: [JobService, ApplicantService, JobApplicantService],
+  exports: [
+    JobService,
+    ApplicantService,
+    JobApplicantService,
+    JobApplicationService,
+  ],
 })
 export class JobModule {}
