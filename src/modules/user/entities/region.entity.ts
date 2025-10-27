@@ -11,6 +11,21 @@ export class RegionEntity {
   @Column({ unique: true })
   name: string;
 
+  @Column()
+  currency_name: string;
+
+  @Column()
+  currency_code: string;
+
+  @Column()
+  country_code: string;
+
+  @Column()
+  dial_code: string;
+
+  @Column()
+  currency_symbol: string;
+
   @OneToMany(() => User, (user) => user.region)
   users: User[];
 
