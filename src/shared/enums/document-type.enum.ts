@@ -37,6 +37,8 @@ export enum DocumentTypeEnum {
   CUSTOMS_DECLARATION = 'customs_declaration',
   INSURANCE_CERTIFICATE = 'insurance_certificate',
   EXPORT_LICENSE = 'export_license',
+  HAWB_BILL = 'HAWB_BILL',
+  MAWB_BILL = 'MAWB_BILL',
 
   // Other documents
   OTHER = 'other',

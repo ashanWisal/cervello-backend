@@ -17,6 +17,32 @@ export class ShipmentDocumentMetadataHelper {
     [DocumentTypeEnum.EXPORT_LICENSE]: ['export', 'license', 'el'],
   } as const;
 
+  // Centralized document type mapping
+  private static readonly FIELD_TO_ENUM_MAP: {
+    [key: string]: DocumentTypeEnum;
+  } = {
+    bill_of_lading: DocumentTypeEnum.BILL_OF_LADING,
+    commercial_invoice: DocumentTypeEnum.COMMERCIAL_INVOICE,
+    msds: DocumentTypeEnum.MSDS,
+    packaging_list: DocumentTypeEnum.PACKAGING_LIST,
+    certificate_of_origin: DocumentTypeEnum.CERTIFICATE_OF_ORIGIN,
+    customs_declaration: DocumentTypeEnum.CUSTOMS_DECLARATION,
+    insurance_certificate: DocumentTypeEnum.INSURANCE_CERTIFICATE,
+    export_license: DocumentTypeEnum.EXPORT_LICENSE,
+    hawb: DocumentTypeEnum.HAWB_BILL,
+    mawb: DocumentTypeEnum.MAWB_BILL,
+  };
+
+  /**
+   * Get document type enum from field name or document type string
+   */
+  static getDocumentTypeEnum(documentType: string): DocumentTypeEnum {
+    return (
+      this.FIELD_TO_ENUM_MAP[documentType.toLowerCase()] ||
+      DocumentTypeEnum.OTHER
+    );
+  }
+
   private static readonly DOCUMENT_DESCRIPTIONS = {
     [DocumentTypeEnum.BILL_OF_LADING]: 'Bill of Lading document for shipment',
     [DocumentTypeEnum.COMMERCIAL_INVOICE]: 'Commercial invoice for shipment',
@@ -50,19 +76,7 @@ export class ShipmentDocumentMetadataHelper {
 
       // If field name is provided, use it directly
       if (fieldName) {
-        // Map field names to DocumentTypeEnum
-        const fieldToEnumMap: { [key: string]: DocumentTypeEnum } = {
-          bill_of_lading: DocumentTypeEnum.BILL_OF_LADING,
-          commercial_invoice: DocumentTypeEnum.COMMERCIAL_INVOICE,
-          msds: DocumentTypeEnum.MSDS,
-          packaging_list: DocumentTypeEnum.PACKAGING_LIST,
-          certificate_of_origin: DocumentTypeEnum.CERTIFICATE_OF_ORIGIN,
-          customs_declaration: DocumentTypeEnum.CUSTOMS_DECLARATION,
-          insurance_certificate: DocumentTypeEnum.INSURANCE_CERTIFICATE,
-          export_license: DocumentTypeEnum.EXPORT_LICENSE,
-        };
-
-        documentType = fieldToEnumMap[fieldName] || DocumentTypeEnum.OTHER;
+        documentType = this.getDocumentTypeEnum(fieldName);
       } else {
         // Fallback to pattern matching if no field names provided
         const fileName = file.originalname.toLowerCase();

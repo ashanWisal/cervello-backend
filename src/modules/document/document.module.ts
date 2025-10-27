@@ -1,11 +1,11 @@
 import { S3Client } from '@aws-sdk/client-s3';
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
+import { TypeOrmModule } from '@nestjs/typeorm';
 import { DocumentController } from './controllers/document.controller';
+import { DocumentEntity } from './entities/document.entity';
 import { DocumentService } from './services/document.service';
 import { S3Service } from './services/s3.service';
-import { TypeOrmModule } from '@nestjs/typeorm';
-import { DocumentEntity } from './entities/document.entity';
 
 @Module({
   imports: [ConfigModule, TypeOrmModule.forFeature([DocumentEntity])],
