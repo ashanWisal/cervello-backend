@@ -21,12 +21,17 @@ import { Job } from './entities/job.entity';
 import { JobService } from './services/job.service';
 import { FindAllApplicantDto } from './dtos/find-all-applicant.dto';
 import { ApplicantHireDto } from './dtos/applicant-hire.dto';
-import { ApiTags } from '@nestjs/swagger';
+import { ApplyJobDto } from './dtos/apply-job.dto';
+import { JobApplicationService } from './services/job-application.service';
+import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
 
 @ApiTags('job')
 @Controller('job')
 export class JobController {
-  constructor(private readonly jobService: JobService) {}
+  constructor(
+    private readonly jobService: JobService,
+    private readonly jobApplicationService: JobApplicationService,
+  ) {}
 
   @Post()
   async create(
@@ -107,5 +112,28 @@ export class JobController {
       id,
       dto,
     );
+  }
+
+  @Post('apply')
+  @Public()
+  @ApiOperation({
+    summary: 'Apply for a job',
+    description:
+      'Public endpoint that allows users to apply for a job. Creates an applicant record and job application record.',
+  })
+  @ApiResponse({
+    status: 201,
+    description: 'Job application submitted successfully',
+  })
+  @ApiResponse({
+    status: 400,
+    description: 'Bad request - missing user_id or job_id',
+  })
+  @ApiResponse({
+    status: 404,
+    description: 'Job not found',
+  })
+  async applyForJob(@Body() dto: ApplyJobDto) {
+    return await this.jobApplicationService.applyForJob(dto);
   }
 }

@@ -452,7 +452,7 @@ export class DriverService {
 
   // Driver registration
   async registerDriver(registerDriverDto: RegisterDriverDto): Promise<Driver> {
-    const { user, driver_type, additional_data } = registerDriverDto;
+    const { user, driver_type, additional_data, job_id } = registerDriverDto;
 
     if (!user) {
       throw new BadRequestException(
@@ -462,6 +462,19 @@ export class DriverService {
 
     try {
       const createdUser = await this.createUserForDriver(user);
+
+      if (job_id) {
+        const createdApplicant = await this.applicantService.createApplicant({
+          user_id: createdUser.id,
+        });
+
+        await this.jobApplicantService.createJobApplicant({
+          applicant_id: createdApplicant.id,
+          job_id: job_id,
+          application_status: ApplicationStatusEnum.PENDING,
+          applied_at: new Date(),
+        });
+      }
 
       const driverData = this.buildDriverData(
         createdUser.id,
