@@ -90,4 +90,14 @@ export class ChatDocumentService {
 
     return await this.chatService.sendMessage(messageData);
   }
+
+  async getChatDocumentsForShipment(shipmentId: number): Promise<any[]> {
+    // Get chat documents for shipment using DocumentService
+    const documents = await this.documentService.list(null, {
+      documentable_id: shipmentId,
+      documentable_type: DocumentableType.SHIPMENT,
+    });
+
+    return documents;
+  }
 }

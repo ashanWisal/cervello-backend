@@ -44,10 +44,11 @@ export class ChatService {
 
   // Get chat room by ID
   async getRoomWithShipment(roomId: number) {
-    return await this.chatRoomRepo.findOne({
-      where: { id: roomId },
-      select: ['id', 'shipment_id'],
-    });
+    return await this.chatRoomRepo
+      .createQueryBuilder('room')
+      .select(['room', 'room.shipment_id'])
+      .where('room.id = :roomId', { roomId })
+      .getOne();
   }
 
   // chat.service.ts

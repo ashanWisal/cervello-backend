@@ -34,6 +34,6 @@ import { NotificationModule } from '../notification/notification.module';
   ],
   controllers: [ChatController, ChatDocumentController],
   providers: [ChatService, ChatGateway, QuotationService, ChatDocumentService],
-  exports: [QuotationService], // Export for use in other modules
+  exports: [QuotationService, ChatDocumentService], // Export for use in other modules
 })
 export class ChatModule {}
