@@ -37,6 +37,7 @@ import {
   ApiParam,
   ApiBody,
   ApiConsumes,
+  ApiQuery,
 } from '@nestjs/swagger';
 
 @ApiTags('drivers')
@@ -261,6 +262,27 @@ export class DriverController {
     @GetUser() user: User,
   ) {
     return this.driverService.findAll(filterDto, user);
+  }
+
+  @Get('all-drivers')
+  @ApiOperation({
+    summary: 'Get all drivers',
+    description:
+      'Retrieves all active and verified drivers. Optionally filter by driver_type (w2, owner-operator, lease-own). If driver_type is "all" or not provided, returns all drivers.',
+  })
+  @ApiQuery({
+    name: 'driver_type',
+    required: false,
+    description:
+      'Filter by driver type (w2, owner-operator, lease-own). Use "all" or omit to get all drivers.',
+    example: 'w2',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'List of drivers retrieved successfully',
+  })
+  async findAllDrivers(@Query('driver_type') driver_type?: string) {
+    return this.driverService.findAllDrivers(driver_type);
   }
 
   @Get('shipments')
