@@ -96,7 +96,6 @@ export class DriverService {
   }
 
   // Drivers
-
   async findAll(
     filterDto?: Partial<FindAllDriverFilterDto>,
     user?: User,
@@ -191,6 +190,25 @@ export class DriverService {
       .andWhere('user.is_verified = :isVerified', { isVerified: true })
       .andWhere('user.is_active = :isActive', { isActive: true })
       .getOne();
+  }
+
+  async findAllDrivers(driver_type?: string): Promise<Driver[]> {
+    const query = this.driverRepository
+      .createQueryBuilder(TableAlias.DRIVER)
+      .leftJoinAndSelect(`${TableAlias.DRIVER}.user`, 'user')
+      .leftJoinAndSelect(`user.licenses`, 'licenses')
+      .where(`user.deleted_at IS NULL`)
+      .andWhere('user.is_verified = :isVerified', { isVerified: true })
+      .andWhere('user.is_active = :isActive', { isActive: true });
+
+    // Add driver_type filter if provided and not "all"
+    if (driver_type && driver_type.toLowerCase() !== 'all') {
+      query.andWhere(`${TableAlias.DRIVER}.driver_type = :driver_type`, {
+        driver_type,
+      });
+    }
+
+    return await query.getMany();
   }
 
   //   async findOne(id: number): Promise<Driver | null> {
