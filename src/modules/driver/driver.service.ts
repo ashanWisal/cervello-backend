@@ -151,10 +151,26 @@ export class DriverService {
     }
 
     // Optional filters
+    // if (show_company_w2_and_all_partners) {
+    //   // Show W2 company employees OR all partner drivers (owner-operator/lease-own)
+    //   query.andWhere(
+    //     `(${TableAlias.DRIVER}.is_company_employee = :is_company_employee AND ${TableAlias.DRIVER}.driver_type = :w2_type) OR (${TableAlias.DRIVER}.driver_type IN (:owner_operator, :lease_own))`,
+    //     {
+    //       is_company_employee: true,
+    //       w2_type: DriverTypeEnum.W2,
+    //       owner_operator: DriverTypeEnum.OWNER_OPERATOR,
+    //       lease_own: DriverTypeEnum.LEASE_OWN,
+    //     },
+    //   );
+    // }
+
     if (show_company_w2_and_all_partners) {
-      // Show W2 company employees OR all partner drivers (owner-operator/lease-own)
       query.andWhere(
-        `(${TableAlias.DRIVER}.is_company_employee = :is_company_employee AND ${TableAlias.DRIVER}.driver_type = :w2_type) OR (${TableAlias.DRIVER}.driver_type IN (:owner_operator, :lease_own))`,
+        `(
+          (${TableAlias.DRIVER}.is_company_employee = :is_company_employee AND ${TableAlias.DRIVER}.driver_type = :w2_type)
+          OR 
+          (${TableAlias.DRIVER}.driver_type IN (:owner_operator, :lease_own))
+        )`,
         {
           is_company_employee: true,
           w2_type: DriverTypeEnum.W2,
