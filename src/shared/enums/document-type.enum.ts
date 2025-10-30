@@ -40,6 +40,10 @@ export enum DocumentTypeEnum {
   HAWB_BILL = 'HAWB_BILL',
   MAWB_BILL = 'MAWB_BILL',
 
+  // W2 documents
+  PACKAGING = 'packaging',
+  PROOF_OF_DELIVERY = 'proof_of_delivery',
+
   // Other documents
   OTHER = 'other',
 }

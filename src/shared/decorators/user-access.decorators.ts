@@ -40,3 +40,6 @@ export const OperationalRoles = () =>
     UserRoleEnum.DRIVER,
     UserRoleEnum.QUOTE_MANAGER,
   );
+
+export const CustomerAndW2 = () =>
+  RequireRoles(UserRoleEnum.CUSTOMER, UserRoleEnum.W2);
