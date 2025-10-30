@@ -20,6 +20,7 @@ export class DriverMapperHelper {
         driverData.no_of_years_max_motor_vehicle_record
           ? parseInt(driverData.no_of_years_max_motor_vehicle_record, 10)
           : null,
+      language_proficiency: driverData.language_proficiency || null,
 
       // Boolean fields with defaults
       is_released_or_failed_drug_test:
