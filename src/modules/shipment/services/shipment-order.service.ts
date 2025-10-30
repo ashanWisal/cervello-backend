@@ -13,6 +13,7 @@ import {
   InternalServerErrorException,
   NotFoundException,
   Logger,
+  BadRequestException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, SelectQueryBuilder } from 'typeorm';
@@ -970,7 +971,6 @@ export class ShipmentOrderService {
     return parseFloat(result?.total_revenue || '0');
   }
 
-  // for DriverOnly
   async updateDeliveryStatus(
     id: number,
     status: string,
@@ -986,45 +986,71 @@ export class ShipmentOrderService {
 
       // Validate the status
       const validStatuses = Object.values(DeliveryStatusEnum);
+
       if (!validStatuses.includes(status as DeliveryStatusEnum)) {
         throw new Error(
           `Invalid status: ${status}. Valid statuses are: ${validStatuses.join(', ')}`,
         );
       }
 
-      // Handle document uploads if files are provided
-      this.logger.log(`Files received: ${files ? files.length : 0} files`);
+      const previousStatus = shipmentOrder.delivery_status;
 
+      // Check if documents are required based on user role and status
+      const isW2User = user?.role?.name === UserRoleEnum.W2;
+      const requiresDocuments =
+        isW2User &&
+        (status === DeliveryStatusEnum.IN_TRANSIT ||
+          status === DeliveryStatusEnum.DELIVERED);
+
+      // Validate document requirements
+      if (requiresDocuments && (!files || files.length === 0)) {
+        throw new BadRequestException(
+          `Documents are required when updating status to ${status}`,
+        );
+      }
+
+      // Handle document uploads if files are provided
       if (files && files.length > 0) {
         this.logger.log(
           `Processing ${files.length} files for shipment order ${id}`,
         );
+        let documentType: DocumentTypeEnum;
+        let description: string;
+
+        switch (status) {
+          case DeliveryStatusEnum.IN_TRANSIT:
+            documentType = DocumentTypeEnum.PACKAGING;
+            description = `Packaging document uploaded when marking as in-transit`;
+            break;
+
+          case DeliveryStatusEnum.DELIVERED:
+            documentType = DocumentTypeEnum.PROOF_OF_DELIVERY;
+            description = `Proof of delivery document uploaded when marking as delivered`;
+            break;
+
+          default:
+            documentType = DocumentTypeEnum.OTHER;
+            description = `Document uploaded when marking as ${status}`;
+            break;
+        }
 
         try {
           const documentsMeta = files.map((file) => ({
-            type: DocumentTypeEnum.OTHER, // Use OTHER type for packaging documents
+            type: documentType,
             name: file.originalname,
-            description: `Packaging document uploaded when marking as ${status}`,
+            description: description,
             uploaded_at: new Date().toISOString(),
             shipment_order_id: id,
           }));
 
           const metaData = JSON.stringify(documentsMeta);
 
-          this.logger.log(
-            `Calling documentService.uploadAndSaveDocuments with shipment ID: ${shipmentOrder.shipment.id}`,
-          );
-
           await this.documentService.uploadAndSaveDocuments(
             files,
             metaData,
-            user, // Use the actual user who is uploading
+            user,
             shipmentOrder.shipment.id,
             DocumentableType.SHIPMENT,
-          );
-
-          this.logger.log(
-            `Successfully uploaded ${files.length} documents for shipment order ${id}`,
           );
         } catch (documentError) {
           this.logger.error(
@@ -1032,7 +1058,15 @@ export class ShipmentOrderService {
             documentError.stack,
           );
           this.logger.error(`Document error details: ${documentError.message}`);
-          // Continue with status update even if document upload fails
+
+          // If documents are required, throw error; otherwise continue
+          if (requiresDocuments) {
+            throw new InternalServerErrorException(
+              'Failed to upload required documents',
+              documentError.message,
+            );
+          }
+          // Continue with status update even if optional document upload fails
         }
       } else {
         this.logger.log(`No files provided for shipment order ${id}`);
@@ -1041,13 +1075,22 @@ export class ShipmentOrderService {
       // Update the delivery status
       shipmentOrder.delivery_status = status as DeliveryStatusEnum;
 
-      // If status is IN_TRANSIT, also update the order status
+      // Update order_status based on delivery_status
       if (status === DeliveryStatusEnum.IN_TRANSIT) {
         shipmentOrder.order_status = DeliveryStatusEnum.IN_TRANSIT;
+      } else if (status === DeliveryStatusEnum.COMPLETED) {
+        shipmentOrder.order_status = DeliveryStatusEnum.COMPLETED;
       }
 
       const updatedOrder =
         await this.shipmentOrderRepository.save(shipmentOrder);
+
+      // Create status change notifications
+      await this.createStatusChangeNotifications(
+        updatedOrder,
+        previousStatus,
+        status as DeliveryStatusEnum,
+      );
 
       this.logger.log(
         `Shipment order ${id} status updated to ${status}${files ? ` with ${files.length} documents` : ''}`,
@@ -1055,14 +1098,12 @@ export class ShipmentOrderService {
 
       return updatedOrder;
     } catch (error) {
-      if (error instanceof NotFoundException) {
+      if (
+        error instanceof NotFoundException ||
+        error instanceof BadRequestException
+      ) {
         throw error;
       }
-
-      this.logger.error(
-        `Failed to update delivery status for shipment order ${id}:`,
-        error.stack,
-      );
 
       throw new InternalServerErrorException(
         'Failed to update delivery status',
