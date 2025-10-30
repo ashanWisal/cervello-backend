@@ -76,9 +76,8 @@ export class HrService {
         user,
       );
       const driverCount = allDrivers.length;
-
-      const allApplicants = await this.jobapplicantService.findAll();
-      const applicantCount = allApplicants.length;
+      const applicantCount =
+        await this.jobapplicantService.countActiveApplicants();
 
       return {
         totalEmployees: employeeCount,

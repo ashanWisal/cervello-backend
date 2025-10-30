@@ -33,6 +33,15 @@ export class JobApplicantService {
     );
   }
 
+  async countActiveApplicants(): Promise<number> {
+    return await this.queryBuilder()
+      .where(
+        `${TableAlias.JOB_APPLICANTS}.application_status != :excludedStatus`,
+        { excludedStatus: ApplicationStatusEnum.HIRED },
+      )
+      .getCount();
+  }
+
   async createJobApplicant(dto: CreateJobApplicantDto): Promise<JobApplicant> {
     const job = await this.jobService.findOne(dto.job_id);
     const applicant = await this.applicantService.findOne(dto.applicant_id);
