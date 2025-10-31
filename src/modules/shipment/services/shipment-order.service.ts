@@ -104,7 +104,12 @@ export class ShipmentOrderService {
             query.andWhere('shipment_orders.driver_id IS NULL');
           } else if (driver_id === 'not_null') {
             this.logger.log('[findAll] Filtering for NOT NULL driver_id');
-            query.andWhere('shipment_orders.driver_id IS NOT NULL');
+            query.andWhere(
+              'shipment_orders.driver_id IS NOT NULL OR shipment_orders.assignee_status = :rejected',
+              {
+                rejected: AssigneeStatusEnum.REJECTED,
+              },
+            );
           } else {
             this.logger.log(
               `[findAll] Filtering for specific driver_id: ${driver_id}`,
@@ -119,7 +124,12 @@ export class ShipmentOrderService {
         if (assignee_id !== undefined) {
           if (assignee_id === null || assignee_id === 'null') {
             this.logger.log('[findAll] Filtering for NULL assignee_id');
-            query.andWhere('shipment_orders.assignee_id IS NULL');
+            query.andWhere(
+              'shipment_orders.assignee_id IS NULL OR shipment_orders.assignee_status = :rejected',
+              {
+                rejected: AssigneeStatusEnum.REJECTED,
+              },
+            );
           } else if (assignee_id === 'not_null') {
             this.logger.log('[findAll] Filtering for NOT NULL assignee_id');
             query.andWhere('shipment_orders.assignee_id IS NOT NULL');
@@ -371,6 +381,9 @@ export class ShipmentOrderService {
       const isW2DriverAssignment =
         dto.driver_id && dto.assigned_driver_type === DriverTypeEnum.W2;
 
+      if (dto.assignee_id || dto.driver_id) {
+        shipmentOrder.assignee_status = AssigneeStatusEnum.PENDING;
+      }
       const updated = Object.assign(shipmentOrder, dto);
 
       const updatedDriver = await this.shipmentOrderRepository.save(updated);
@@ -415,6 +428,9 @@ export class ShipmentOrderService {
         shipmentOrder.assignee_status = AssigneeStatusEnum.REJECTED;
         shipmentOrder.assignee_id = null;
         shipmentOrder.driver_id = null;
+        shipmentOrder.assigned_driver_type = null;
+        shipmentOrder.truck_id = null;
+        shipmentOrder.delivery_status = DeliveryStatusEnum.PENDING;
       } else {
         shipmentOrder.assignee_status = assignee_status;
       }
