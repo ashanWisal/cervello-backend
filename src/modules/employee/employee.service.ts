@@ -36,6 +36,12 @@ export class EmployeeService {
     }
 
     try {
+      const existingUser = await this.userService.findByEmail(dto.user.email);
+      if (existingUser) {
+        throw new BadRequestException(
+          `User with email ${dto.user.email} already exists`,
+        );
+      }
       let createdEmployee;
       dto.created_by = user_id;
       switch (dto.role) {
