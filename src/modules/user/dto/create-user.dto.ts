@@ -43,7 +43,7 @@ export class CreateUserDto {
   })
   @IsOptional()
   @IsString()
-  security_level: string;
+  security_level?: string;
 
   @ApiProperty({
     description: 'Job title or position of the user within the organization',
@@ -80,16 +80,24 @@ export class CreateUserDto {
     description: 'The date of birth of the user in ISO 8601 format.',
     example: '1990-01-01',
   })
+  @IsOptional()
   @IsDateString()
-  date_of_birth: string;
+  @Transform(({ value }) =>
+    value === '' || value === undefined ? null : value,
+  )
+  date_of_birth?: string | null;
 
   @ApiProperty({
     description:
       'The gender of the user. Possible values could be "male", "female", or "other".',
     example: 'male',
   })
+  @IsOptional()
   @IsString()
-  gender: string;
+  @Transform(({ value }) =>
+    value === '' || value === undefined ? null : value,
+  )
+  gender?: string | null;
 
   @ApiProperty({
     description: 'The social security number (SSN) of the user.',
