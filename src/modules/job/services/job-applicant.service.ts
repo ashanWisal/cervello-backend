@@ -251,6 +251,7 @@ export class JobApplicantService {
       .leftJoinAndSelect(`${TableAlias.JOB_APPLICANTS}.job`, 'job')
       .leftJoinAndSelect(`${TableAlias.JOB_APPLICANTS}.applicant`, 'applicant')
       .leftJoinAndSelect(`applicant.user`, 'user')
+      .leftJoinAndSelect(`user.documents`, 'documents')
       .leftJoinAndSelect(`user.licenses`, 'licenses')
       .leftJoinAndSelect(
         `user.employment_experiences`,
