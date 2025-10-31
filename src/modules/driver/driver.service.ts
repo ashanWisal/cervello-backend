@@ -606,7 +606,7 @@ export class DriverService {
   private buildEducationAndRecordData(additionalData?: any): Partial<Driver> {
     return {
       highest_level_of_education:
-        additionalData?.highest_level_of_education || 'Not specified',
+        additionalData?.highest_level_of_education || '',
       type_of_max_motor_vehicle_record:
         additionalData?.type_of_max_motor_vehicle_record || 'Clean',
       no_of_years_max_motor_vehicle_record:
