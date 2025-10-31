@@ -4,6 +4,7 @@ import {
   Inject,
   Injectable,
   InternalServerErrorException,
+  NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, SelectQueryBuilder } from 'typeorm';
@@ -24,6 +25,8 @@ export class JobService {
   constructor(
     @InjectRepository(Job)
     private readonly jobRepository: Repository<Job>,
+    @InjectRepository(JobApplicant)
+    private readonly jobApplicantRepository: Repository<JobApplicant>,
 
     @Inject(forwardRef(() => JobApplicantService))
     readonly jobApplicantService: JobApplicantService,
@@ -32,6 +35,12 @@ export class JobService {
 
   private queryBuilder(): SelectQueryBuilder<Job> {
     return this.jobRepository.createQueryBuilder(TableAlias.JOB);
+  }
+
+  private applicantQueryBuilder(): SelectQueryBuilder<JobApplicant> {
+    return this.jobApplicantRepository.createQueryBuilder(
+      TableAlias.JOB_APPLICANTS,
+    );
   }
 
   async create(dto: CreateJobDto, user_id: number): Promise<Job> {
@@ -133,7 +142,27 @@ export class JobService {
   }
 
   async findApplicant(applicantId: number): Promise<JobApplicant> {
-    return await this.jobApplicantService.findOne(applicantId);
+    const applicant = await this.applicantQueryBuilder()
+      .where(`${TableAlias.JOB_APPLICANTS}.id = :applicantId`, {
+        applicantId,
+      })
+      .leftJoinAndSelect(`${TableAlias.JOB_APPLICANTS}.job`, 'job')
+      .leftJoinAndSelect(`${TableAlias.JOB_APPLICANTS}.applicant`, 'applicant')
+      .leftJoinAndSelect(`applicant.user`, 'user')
+      .leftJoinAndSelect(`user.documents`, 'documents')
+      .leftJoinAndSelect(`user.licenses`, 'licenses')
+      .leftJoinAndSelect(
+        `user.employment_experiences`,
+        'employment_experiences',
+      )
+      .leftJoinAndSelect(`user.driver`, 'driver')
+      .getOne();
+
+    if (!applicant) {
+      throw new NotFoundException('Job applicant not found');
+    }
+
+    return applicant;
   }
 
   // Dashboard statistics method for AdminService
