@@ -342,6 +342,14 @@ export class UpdateDriverDto {
   highest_level_of_education?: string;
 
   @ApiProperty({
+    description: 'Language proficiency',
+    required: false,
+  })
+  @IsOptional()
+  @IsString()
+  language_proficiency?: string;
+
+  @ApiProperty({
     description: 'Type of max motor vehicle record',
     example: 'Clean',
     required: false,

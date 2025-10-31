@@ -74,6 +74,14 @@ export class CreateDriverDto {
   @IsNotEmpty()
   highest_level_of_education: string;
 
+  @ApiProperty({
+    description: 'Language proficiency',
+    required: false,
+  })
+  @IsOptional()
+  @IsString()
+  language_proficiency?: string;
+
   // Motor vehicle record fields
   @ApiProperty({
     description: 'Type of max motor vehicle record',

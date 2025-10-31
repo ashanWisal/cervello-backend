@@ -96,6 +96,9 @@ export class Driver {
   highest_level_of_education: string;
 
   @Column({ type: 'varchar', nullable: true })
+  language_proficiency: string;
+
+  @Column({ type: 'varchar', nullable: true })
   type_of_max_motor_vehicle_record: string;
 
   @Column({ type: 'int', nullable: true })
