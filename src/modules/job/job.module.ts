@@ -12,6 +12,7 @@ import { JobApplicationService } from './services/job-application.service';
 import { DriverModule } from '../driver/driver.module';
 import { UserModule } from '../user/user.module';
 import { NotificationModule } from '../notification/notification.module';
+import { MailerUtil } from '@app/shared/helpers/mailer.util';
 
 @Module({
   imports: [
@@ -26,6 +27,7 @@ import { NotificationModule } from '../notification/notification.module';
     ApplicantService,
     JobApplicantService,
     JobApplicationService,
+    MailerUtil,
   ],
   controllers: [JobController],
   exports: [

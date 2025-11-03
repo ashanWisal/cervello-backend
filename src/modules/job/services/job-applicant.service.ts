@@ -1,7 +1,7 @@
 import { TableAlias } from '@app/database/enums/table-alias.enum';
 import { DriverService } from '@app/modules/driver/driver.service';
 import { UserService } from '@app/modules/user/user.service';
-import { forwardRef, Inject, NotFoundException } from '@nestjs/common';
+import { forwardRef, Inject, NotFoundException, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, SelectQueryBuilder } from 'typeorm';
 import { ApplicantHireDto } from '../dtos/applicant-hire.dto';
@@ -14,8 +14,11 @@ import { JobService } from './job.service';
 import { JobApplicantStatisticsDto } from '../dtos/job-applicant-statistics.dto';
 import { NotificationService } from '../../notification/notification.service';
 import { NotificationType } from '../../notification/entities/notification.entity';
+import { MailerUtil } from '@app/shared/helpers/mailer.util';
 
 export class JobApplicantService {
+  private readonly logger = new Logger(JobApplicantService.name);
+
   constructor(
     @InjectRepository(JobApplicant)
     private readonly jobApplicantRepository: Repository<JobApplicant>,
@@ -25,6 +28,7 @@ export class JobApplicantService {
     @Inject(forwardRef(() => DriverService))
     private readonly driverService: DriverService,
     private readonly notificationService: NotificationService,
+    private readonly mailerUtil: MailerUtil,
   ) {}
 
   private queryBuilder(): SelectQueryBuilder<JobApplicant> {
@@ -122,7 +126,51 @@ export class JobApplicantService {
     if (application_status === ApplicationStatusEnum.SCHEDULED) {
       jobApplication.application_status = application_status;
       jobApplication.scheduled_at = scheduled_at;
-      // Mail the applicant for the interview
+
+      // Send interview invitation email
+      try {
+        // Get job details with relations
+        const job = await this.jobService.findOne(jodId);
+
+        // Get applicant with user relation
+        const applicantWithUser =
+          await this.applicantService.findOne(applicant_id);
+
+        if (!applicantWithUser?.user) {
+          throw new NotFoundException('User not found for this applicant');
+        }
+
+        if (!job) {
+          throw new NotFoundException('Job not found');
+        }
+
+        // Format scheduled_at to extract date and time
+        const scheduledDate =
+          scheduled_at instanceof Date ? scheduled_at : new Date(scheduled_at);
+
+        const interviewTime = scheduledDate.toLocaleTimeString('en-US', {
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: true,
+        });
+
+        // Send interview invitation email
+        await this.mailerUtil.sendInterviewInvitation(
+          applicantWithUser.user.email,
+          applicantWithUser.user.full_name || 'Candidate',
+          applicantWithUser.user.phone,
+          job.title,
+          job.description,
+          scheduledDate,
+          interviewTime,
+        );
+      } catch (emailError) {
+        this.logger.error(
+          `Failed to send interview invitation email to applicant ${applicant_id} for job ${jodId}:`,
+          emailError,
+        );
+        // Continue with saving the application status even if email fails
+      }
     } else {
       jobApplication.application_status = application_status;
     }
@@ -200,9 +248,28 @@ export class JobApplicantService {
     jobApplication.application_status = ApplicationStatusEnum.HIRED;
     await this.jobApplicantRepository.save(jobApplication);
 
+    // Get job details for email and notification
+    const job = await this.jobService.findOne(jobId);
+
+    // Send hiring confirmation email
+    try {
+      await this.mailerUtil.sendHiringEmail(
+        applicant.user.email,
+        applicant.user.full_name || 'Candidate',
+        job?.title,
+        new Date(),
+      );
+    } catch (emailError) {
+      // Log error but don't fail the operation
+      this.logger.error(
+        `Failed to send hiring email to applicant ${applicant_id} for job ${jobId}:`,
+        emailError,
+      );
+      // Continue with notification even if email fails
+    }
+
     // Create notification for successful hiring
     try {
-      const job = await this.jobService.findOne(jobId);
       await this.notificationService.createNotification({
         type: NotificationType.APPLICANT_HIRED,
         message: `Congratulations! You have been hired as ${job?.title || 'Driver'}`,
@@ -212,7 +279,7 @@ export class JobApplicantService {
         },
       });
     } catch (notificationError) {
-      console.warn(
+      this.logger.warn(
         `Failed to create notification for applicant hiring: ${notificationError.message}`,
       );
     }

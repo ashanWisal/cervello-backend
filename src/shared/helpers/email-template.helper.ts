@@ -204,6 +204,88 @@ export class EmailTemplateHelper {
           context,
         };
 
+      case 'interview-scheduling':
+        return {
+          title: 'Interview Invitation - Cervello Global',
+          subtitle: 'Interview Details',
+          message:
+            'We are pleased to invite you for an interview. Please find the essential details below.',
+          fields: [
+            'candidateName',
+            'candidateEmail',
+            'candidatePhone',
+            'jobTitle',
+            'jobDescription',
+            'interviewDate',
+            'interviewTime',
+            'companyName',
+            'hrContactEmail',
+            'hrContactPhone',
+          ],
+          color: '#667eea',
+          context,
+          customFields: context.notes
+            ? [
+                {
+                  label: 'Additional Notes',
+                  value: context.notes,
+                  type: 'text' as const,
+                },
+              ]
+            : [],
+        };
+
+      case 'applicant-hired':
+        return {
+          title: 'Congratulations! You Have Been Hired! 🎉',
+          subtitle: 'Hiring Confirmation',
+          message:
+            'We are thrilled to inform you that you have been selected for this position. Welcome to our team!',
+          fields: [
+            'candidateName',
+            'candidateEmail',
+            'candidatePhone',
+            'jobTitle',
+            'jobDescription',
+            'hireDate',
+          ],
+          color: '#28a745',
+          context,
+          customFields: [
+            {
+              label: 'Status',
+              value: 'Hired',
+              type: 'badge',
+              badgeClass: 'success',
+            },
+          ],
+        };
+
+      case 'driver-registration':
+        return {
+          title: 'Welcome to STRATUM-X - Driver Registration',
+          subtitle: 'Registration Confirmation',
+          message:
+            'Your driver account has been successfully created. Welcome to our platform!',
+          fields: [
+            'driverName',
+            'driverEmail',
+            'driverType',
+            'registrationDate',
+            'companyName',
+          ],
+          color: '#667eea',
+          context,
+          customFields: [
+            {
+              label: 'Status',
+              value: 'Registered',
+              type: 'badge',
+              badgeClass: 'success',
+            },
+          ],
+        };
+
       default:
         this.logger.warn(`Unknown email type: ${emailType}`);
         return {

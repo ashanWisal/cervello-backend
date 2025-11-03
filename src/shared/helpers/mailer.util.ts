@@ -307,4 +307,427 @@ export class MailerUtil {
       );
     }
   }
+
+  /**
+   * Send interview invitation email to candidate
+   */
+  async sendInterviewInvitation(
+    candidateEmail: string,
+    candidateName: string,
+    candidatePhone: string | undefined,
+    jobTitle: string,
+    jobDescription: string | undefined,
+    interviewDate: Date | string,
+    interviewTime: string | undefined,
+    interviewLocation?: string | undefined,
+    companyName?: string,
+  ): Promise<void> {
+    const company = companyName || 'Cervello Global';
+
+    this.configService.get<string>('NODE_MAILER_EMAIL');
+
+    // Format interview date
+    const interviewDateObj =
+      typeof interviewDate === 'string'
+        ? new Date(interviewDate)
+        : interviewDate;
+    const formattedDate = interviewDateObj.toLocaleDateString('en-US', {
+      weekday: 'long',
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+    });
+
+    // Format time if provided
+    let formattedTime = interviewTime || '';
+    if (!formattedTime && interviewDateObj instanceof Date) {
+      formattedTime = interviewDateObj.toLocaleTimeString('en-US', {
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: true,
+      });
+    }
+
+    // Format job description (truncate if too long)
+    const jobDesc =
+      jobDescription && jobDescription.length > 200
+        ? jobDescription.substring(0, 200) + '...'
+        : jobDescription || 'Not provided';
+
+    const mailOptions = {
+      from: this.configService.get<string>('NODE_MAILER_EMAIL'),
+      to: candidateEmail,
+      subject: `Interview Invitation - ${jobTitle} at ${company}`,
+      html: this.generateInterviewInvitationTemplate(
+        candidateName,
+        candidateEmail,
+        candidatePhone,
+        jobTitle,
+        jobDesc,
+        formattedDate,
+        formattedTime,
+        interviewLocation,
+      ),
+    };
+
+    try {
+      const info = await this.transporter.sendMail(mailOptions);
+      this.logger.log(
+        `Interview invitation email sent successfully: ${info.messageId} to ${candidateEmail}`,
+      );
+    } catch (error) {
+      this.logger.error('Failed to send interview invitation email:', error);
+      throw new InternalServerErrorException(
+        'Failed to send interview invitation email',
+      );
+    }
+  }
+
+  /**
+   * Generate professional interview invitation email template
+   */
+  private generateInterviewInvitationTemplate(
+    candidateName: string,
+    candidateEmail: string,
+    candidatePhone: string | undefined,
+    jobTitle: string,
+    jobDescription: string,
+    interviewDate: string,
+    interviewTime: string,
+    companyName: string,
+  ): string {
+    const phoneDisplay = candidatePhone || 'Not provided';
+
+    return `
+      <!DOCTYPE html>
+      <html lang="en">
+      <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Interview Invitation - ${companyName}</title>
+      </head>
+      <body style="font-family: Arial, sans-serif; background-color: #f4f4f4; color: #333; padding: 20px; margin: 0;">
+        <div style="max-width: 600px; margin: auto; background-color: white; border-radius: 10px; box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.1); overflow: hidden;">
+          
+          <!-- Header -->
+          <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 30px; text-align: center;">
+            <h1 style="margin: 0; font-size: 28px; font-weight: 300;">${companyName}</h1>
+            <p style="margin: 10px 0 0 0; font-size: 16px; opacity: 0.9;">Interview Invitation</p>
+          </div>
+
+          <!-- Content -->
+          <div style="padding: 30px;">
+            
+            <!-- Greeting -->
+            <div style="margin-bottom: 25px;">
+              <h2 style="color: #667eea; margin: 0 0 10px 0; font-size: 24px;">Dear ${candidateName},</h2>
+              <p style="font-size: 16px; line-height: 1.6; color: #555; margin: 0;">
+                We are pleased to invite you for an interview for the position of <strong>${jobTitle}</strong> at ${companyName}.
+                We were impressed with your application and would like to learn more about your qualifications and experience.
+              </p>
+            </div>
+
+            <!-- Candidate Information Section -->
+            <div style="background-color: #f8f9fa; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #667eea;">
+              <h3 style="color: #495057; margin-top: 0; margin-bottom: 15px; font-size: 18px;">Candidate Information</h3>
+              <div style="margin-bottom: 10px;">
+                <strong style="color: #495057;">Full Name:</strong>
+                <span style="color: #6c757d; margin-left: 10px;">${candidateName}</span>
+              </div>
+              <div style="margin-bottom: 10px;">
+                <strong style="color: #495057;">Email:</strong>
+                <span style="color: #6c757d; margin-left: 10px;">${candidateEmail}</span>
+              </div>
+              <div style="margin-bottom: 0;">
+                <strong style="color: #495057;">Phone:</strong>
+                <span style="color: #6c757d; margin-left: 10px;">${phoneDisplay}</span>
+              </div>
+            </div>
+
+            <!-- Interview Details Section -->
+            <div style="background-color: #e3f2fd; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #2196f3;">
+              <h3 style="color: #1976d2; margin-top: 0; margin-bottom: 15px; font-size: 18px;">Interview Details</h3>
+              
+              <div style="margin-bottom: 12px;">
+                <strong style="color: #1976d2;">Position:</strong>
+                <span style="color: #424242; margin-left: 10px; font-weight: 500;">${jobTitle}</span>
+              </div>
+              
+              <div style="margin-bottom: 12px;">
+                <strong style="color: #1976d2;">Date:</strong>
+                <span style="color: #424242; margin-left: 10px; font-weight: 500;">${interviewDate}</span>
+              </div>
+              
+              ${
+                interviewTime
+                  ? `
+              <div style="margin-bottom: 12px;">
+                <strong style="color: #1976d2;">Time:</strong>
+                <span style="color: #424242; margin-left: 10px; font-weight: 500;">${interviewTime}</span>
+              </div>
+              `
+                  : ''
+              }
+              
+       
+
+            <!-- Job Description Section -->
+            <div style="background-color: #f8f9fa; padding: 20px; border-radius: 8px; margin: 20px 0;">
+              <h3 style="color: #495057; margin-top: 0; margin-bottom: 15px; font-size: 18px;">Position Overview</h3>
+              <p style="color: #6c757d; margin: 0; font-size: 14px; line-height: 1.6;">${jobDescription}</p>
+            </div>
+
+            <!-- Closing -->
+            <div style="margin-top: 30px;">
+              <p style="font-size: 16px; line-height: 1.6; color: #555; margin: 0 0 10px 0;">
+                We look forward to meeting you and learning more about how you can contribute to our team.
+              </p>
+              <p style="font-size: 16px; line-height: 1.6; color: #555; margin: 0;">
+                Best regards,<br>
+                <strong style="color: #667eea;">HR Team</strong><br>
+                STRATUM-X
+              </p>
+            </div>
+
+          </div>
+
+          <!-- Footer -->
+          <div style="background-color: #f8f9fa; padding: 20px; text-align: center; border-top: 1px solid #e0e0e0;">
+            <p style="color: #6c757d; font-size: 12px; margin: 5px 0;">
+              This is an automated email. Please do not reply directly to this message.
+            </p>
+            <p style="color: #6c757d; font-size: 12px; margin: 5px 0;">
+              &copy; ${new Date().getFullYear()} ${companyName}. All rights reserved.
+            </p>
+          </div>
+
+        </div>
+      </body>
+      </html>
+    `;
+  }
+
+  /**
+   * Send hiring confirmation email to candidate
+   */
+  async sendHiringEmail(
+    candidateEmail: string,
+    candidateName: string,
+    jobTitle: string,
+    hireDate: Date | string,
+  ): Promise<void> {
+    // Format hire date
+    const hireDateObj =
+      typeof hireDate === 'string' ? new Date(hireDate) : hireDate;
+    const formattedHireDate = hireDateObj.toLocaleDateString('en-US', {
+      weekday: 'long',
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+    });
+
+    const mailOptions = {
+      from: this.configService.get<string>('NODE_MAILER_EMAIL'),
+      to: candidateEmail,
+      subject: `Congratulations! You've Been Hired - ${jobTitle} at STRATUM-X`,
+      html: this.generateHiringEmailTemplate(
+        candidateName,
+        jobTitle,
+        formattedHireDate,
+      ),
+    };
+
+    try {
+      const info = await this.transporter.sendMail(mailOptions);
+      this.logger.log(
+        `Hiring email sent successfully: ${info.messageId} to ${candidateEmail}`,
+      );
+    } catch (error) {
+      this.logger.error('Failed to send hiring email:', error);
+      throw new InternalServerErrorException('Failed to send hiring email');
+    }
+  }
+
+  /**
+   * Generate professional hiring confirmation email template
+   */
+  private generateHiringEmailTemplate(
+    candidateName: string,
+    jobTitle: string,
+    hireDate: string,
+  ): string {
+    return `
+      <!DOCTYPE html>
+      <html lang="en">
+      <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Congratulations! You've Been Hired - STRATUM-X</title>
+      </head>
+      <body style="font-family: Arial, sans-serif; background-color: #f4f4f4; color: #333; padding: 20px; margin: 0;">
+        <div style="max-width: 600px; margin: auto; background-color: white; border-radius: 10px; box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.1); overflow: hidden;">
+          
+          <!-- Header -->
+          <div style="background: linear-gradient(135deg, #28a745 0%, #20c997 100%); color: white; padding: 30px; text-align: center;">
+            <h1 style="margin: 0; font-size: 28px; font-weight: 300;">STRATUM-X</h1>
+            <p style="margin: 10px 0 0 0; font-size: 18px; opacity: 0.95;">🎉 Congratulations! 🎉</p>
+          </div>
+
+          <!-- Content -->
+          <div style="padding: 30px;">
+            
+            <!-- Greeting -->
+            <div style="margin-bottom: 20px;">
+              <h2 style="color: #28a745; margin: 0 0 15px 0; font-size: 24px;">Dear ${candidateName},</h2>
+              <p style="font-size: 16px; line-height: 1.6; color: #555; margin: 0;">
+                We are thrilled to inform you that you have been selected for the position of <strong style="color: #28a745;">${jobTitle}</strong> at STRATUM-X.
+              </p>
+            </div>
+
+            <!-- Hire Date -->
+            <div style="background-color: #f8f9fa; padding: 15px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #28a745;">
+              <p style="color: #555; margin: 0; font-size: 14px;">
+                <strong>Hire Date:</strong> ${hireDate}
+              </p>
+            </div>
+
+            <!-- Closing -->
+            <div style="margin-top: 30px;">
+              <p style="font-size: 16px; line-height: 1.6; color: #555; margin: 0;">
+                Welcome aboard!<br>
+                <strong style="color: #28a745;">HR Team</strong><br>
+                STRATUM-X
+              </p>
+            </div>
+
+          </div>
+
+          <!-- Footer -->
+          <div style="background-color: #f8f9fa; padding: 20px; text-align: center; border-top: 1px solid #e0e0e0;">
+            <p style="color: #6c757d; font-size: 12px; margin: 5px 0;">
+              &copy; ${new Date().getFullYear()} STRATUM-X. All rights reserved.
+            </p>
+          </div>
+
+        </div>
+      </body>
+      </html>
+    `;
+  }
+
+  /**
+   * Send driver registration confirmation email
+   */
+  async sendDriverRegistrationEmail(
+    driverName: string,
+    driverEmail: string,
+    driverType: string,
+    registrationDate: Date | string,
+  ): Promise<void> {
+    // Format registration date
+    const regDateObj =
+      typeof registrationDate === 'string'
+        ? new Date(registrationDate)
+        : registrationDate;
+    const formattedDate = regDateObj.toLocaleDateString('en-US', {
+      weekday: 'long',
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+    });
+
+    const mailOptions = {
+      from: this.configService.get<string>('NODE_MAILER_EMAIL'),
+      to: driverEmail,
+      subject: 'Welcome to STRATUM-X - Driver Registration Confirmation',
+      html: this.generateDriverRegistrationTemplate(
+        driverName,
+        driverEmail,
+        driverType,
+        formattedDate,
+      ),
+    };
+
+    try {
+      const info = await this.transporter.sendMail(mailOptions);
+      this.logger.log(
+        `Driver registration email sent successfully: ${info.messageId} to ${driverEmail}`,
+      );
+    } catch (error) {
+      this.logger.error('Failed to send driver registration email:', error);
+      throw new InternalServerErrorException(
+        'Failed to send driver registration email',
+      );
+    }
+  }
+
+  /**
+   * Generate professional driver registration email template
+   */
+  private generateDriverRegistrationTemplate(
+    driverName: string,
+    driverEmail: string,
+    driverType: string,
+    registrationDate: string,
+  ): string {
+    return `
+      <!DOCTYPE html>
+      <html lang="en">
+      <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Welcome to STRATUM-X - Driver Registration</title>
+      </head>
+      <body style="font-family: Arial, sans-serif; background-color: #f4f4f4; color: #333; padding: 20px; margin: 0;">
+        <div style="max-width: 600px; margin: auto; background-color: white; border-radius: 10px; box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.1); overflow: hidden;">
+          
+          <!-- Header -->
+          <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 30px; text-align: center;">
+            <h1 style="margin: 0; font-size: 28px; font-weight: 300;">STRATUM-X</h1>
+            <p style="margin: 10px 0 0 0; font-size: 18px; opacity: 0.95;">🚛 Welcome!</p>
+          </div>
+
+          <!-- Content -->
+          <div style="padding: 30px;">
+            
+            <!-- Greeting -->
+            <div style="margin-bottom: 20px;">
+              <h2 style="color: #667eea; margin: 0 0 15px 0; font-size: 24px;">Dear ${driverName},</h2>
+              <p style="font-size: 16px; line-height: 1.6; color: #555; margin: 0;">
+                Your <strong>${driverType}</strong> account has been successfully created and registered with STRATUM-X.
+              </p>
+            </div>
+
+            <!-- Driver Information -->
+            <div style="background-color: #f8f9fa; padding: 15px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #667eea;">
+              <p style="color: #555; margin: 0 0 10px 0; font-size: 14px;">
+                <strong>Email:</strong> ${driverEmail}
+              </p>
+              <p style="color: #555; margin: 0; font-size: 14px;">
+                <strong>Registration Date:</strong> ${registrationDate}
+              </p>
+            </div>
+
+            <!-- Closing -->
+            <div style="margin-top: 30px;">
+              <p style="font-size: 16px; line-height: 1.6; color: #555; margin: 0;">
+                Welcome aboard!<br>
+                <strong style="color: #667eea;">STRATUM-X Team</strong>
+              </p>
+            </div>
+
+          </div>
+
+          <!-- Footer -->
+          <div style="background-color: #f8f9fa; padding: 20px; text-align: center; border-top: 1px solid #e0e0e0;">
+            <p style="color: #6c757d; font-size: 12px; margin: 5px 0;">
+              &copy; ${new Date().getFullYear()} STRATUM-X. All rights reserved.
+            </p>
+          </div>
+
+        </div>
+      </body>
+      </html>
+    `;
+  }
 }

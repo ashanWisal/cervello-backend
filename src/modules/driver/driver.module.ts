@@ -18,6 +18,7 @@ import { NotificationModule } from '../notification/notification.module';
 import { EmploymentExperience } from '../user/entities/employment-experience.entity';
 import { EmploymentExperienceService } from '../user/services/employment-experience.service';
 import { DocumentEntity } from '../document/entities/document.entity';
+import { MailerUtil } from '@app/shared/helpers/mailer.util';
 
 @Module({
   imports: [
@@ -42,6 +43,7 @@ import { DocumentEntity } from '../document/entities/document.entity';
     JobApplicantService,
     LicenseService,
     EmploymentExperienceService,
+    MailerUtil,
   ],
   controllers: [DriverController],
   exports: [DriverService],
