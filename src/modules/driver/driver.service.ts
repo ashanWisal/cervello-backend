@@ -209,32 +209,35 @@ export class DriverService {
   }
 
   async findAllDrivers(driver_type?: string): Promise<Driver[]> {
-    const query = this.driverRepository
+    const qb = this.driverRepository
       .createQueryBuilder(TableAlias.DRIVER)
-      .leftJoinAndSelect(`${TableAlias.DRIVER}.user`, 'user')
-      .leftJoinAndSelect(`user.licenses`, 'licenses')
-      // Join applicants for this user
-      .leftJoin('applicants', 'a', 'a.user_id = user.id')
-      // Join hired job applications for this applicant
-      .leftJoin(
-        'job_applicants',
-        'ja',
-        'ja.applicant_id = a.id AND ja.application_status = :hiredStatus',
-        { hiredStatus: ApplicationStatusEnum.HIRED },
-      )
-      .where(`user.deleted_at IS NULL`)
-      .andWhere('user.is_verified = :isVerified', { isVerified: true })
-      .andWhere('user.is_active = :isActive', { isActive: true })
-      .andWhere('ja.id IS NULL');
+      .innerJoinAndSelect(`${TableAlias.DRIVER}.user`, 'u')
+      .leftJoinAndSelect(`u.licenses`, 'lic')
+      .where('u.deleted_at IS NULL')
+      .andWhere('u.is_verified = true')
+      .andWhere('u.is_active = true');
 
-    // Add driver_type filter if provided and not "all"
+    const sub = qb
+      .subQuery()
+      .select('1')
+      .from(TableAlias.APPLICANT, 'a')
+      .innerJoin(TableAlias.JOB_APPLICANTS, 'ja', 'ja.applicant_id = a.id')
+      .where('a.user_id = u.id')
+      .andWhere('a.deleted_at IS NULL')
+      .limit(1)
+      .getQuery();
+
+    qb.andWhere(`NOT EXISTS ${sub}`);
+
     if (driver_type && driver_type.toLowerCase() !== 'all') {
-      query.andWhere(`${TableAlias.DRIVER}.driver_type = :driver_type`, {
+      qb.andWhere(`${TableAlias.DRIVER}.driver_type = :driver_type`, {
         driver_type,
       });
     }
 
-    return await query.getMany();
+    qb.distinct(true);
+
+    return qb.getMany();
   }
 
   //   async findOne(id: number): Promise<Driver | null> {
