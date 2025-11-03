@@ -464,7 +464,7 @@ export class ShipmentOrderService {
       shipmentOrder.assigned_driver_type = user.role
         .name as unknown as DriverTypeEnum;
       shipmentOrder.assignee_id = user.id;
-      shipmentOrder.delivery_status = DeliveryStatusEnum.IN_TRANSIT;
+      shipmentOrder.delivery_status = DeliveryStatusEnum.DISPATCHED;
 
       const updatedOrder =
         await this.shipmentOrderRepository.save(shipmentOrder);
