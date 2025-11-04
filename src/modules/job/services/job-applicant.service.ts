@@ -271,7 +271,7 @@ export class JobApplicantService {
     withRelation?: string[],
   ): Promise<JobApplicant> {
     const qb = this.queryBuilder().where(
-      `${TableAlias.JOB_APPLICANTS}.id = :applicantId`,
+      `${TableAlias.JOB_APPLICANTS}.applicant_id = :applicantId`,
       {
         applicantId,
       },

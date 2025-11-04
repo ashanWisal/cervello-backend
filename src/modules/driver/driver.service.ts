@@ -190,30 +190,32 @@ export class DriverService {
       .getOne();
   }
 
-  async findAllDrivers(driver_type?: string): Promise<Driver[]> {
+  async findAllDrivers(
+    driver_type?: string,
+    includeApplicants: boolean = true,
+  ): Promise<Driver[]> {
     const qb = this.driverRepository
       .createQueryBuilder(TableAlias.DRIVER)
       .leftJoinAndSelect(`${TableAlias.DRIVER}.user`, 'user')
       .leftJoinAndSelect(`user.licenses`, 'licenses')
-      .leftJoin('applicants', 'a', 'a.user_id = user.id')
       .leftJoin(
-        'job_applicants',
-        'ja',
-        'ja.applicant_id = a.id AND ja.application_status = :hiredStatus',
-        { hiredStatus: ApplicationStatusEnum.HIRED },
+        TableAlias.APPLICANT,
+        'a',
+        'a.user_id = user.id AND a.deleted_at IS NULL',
       )
       .where(`user.deleted_at IS NULL`)
       .andWhere('user.is_verified = :isVerified', { isVerified: true })
-      .andWhere('user.is_active = :isActive', { isActive: true })
-      .andWhere('ja.id IS NULL');
+      .andWhere('user.is_active = :isActive', { isActive: true });
+
+    if (!includeApplicants) {
+      qb.andWhere('a.id IS NULL');
+    }
 
     if (driver_type && driver_type.toLowerCase() !== 'all') {
       qb.andWhere(`${TableAlias.DRIVER}.driver_type = :driver_type`, {
         driver_type,
       });
     }
-
-    qb.distinct(true);
 
     return qb.getMany();
   }

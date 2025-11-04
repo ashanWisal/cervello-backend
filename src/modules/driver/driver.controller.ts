@@ -253,8 +253,11 @@ export class DriverController {
     status: 200,
     description: 'List of drivers retrieved successfully',
   })
-  async findAllDrivers(@Query('driver_type') driver_type?: string) {
-    return this.driverService.findAllDrivers(driver_type);
+  async findAllDrivers(
+    @Query('driver_type') driver_type?: string,
+    @Query('include_applicants') include_applicants?: boolean,
+  ) {
+    return this.driverService.findAllDrivers(driver_type, include_applicants);
   }
 
   @Get('shipments')
