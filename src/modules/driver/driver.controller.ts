@@ -17,10 +17,7 @@ import {
   UploadedFiles,
   UseInterceptors,
 } from '@nestjs/common';
-import {
-  FilesInterceptor,
-  AnyFilesInterceptor,
-} from '@nestjs/platform-express';
+import { AnyFilesInterceptor } from '@nestjs/platform-express';
 import { User } from '../user/entities/user.entity';
 import { DriverService } from './driver.service';
 import { AcceptRejectInviteDto } from './dtos/accept-reject-invite.dto';
@@ -45,23 +42,6 @@ import {
 export class DriverController {
   constructor(private readonly driverService: DriverService) {}
 
-  // Only for drivers who will register themseleves from outside of the portal
-  @Post('add-driver-prev')
-  @Public()
-  @UseInterceptors(FilesInterceptor('files'))
-  async addDriver(
-    @Body() body: any,
-    @UploadedFiles() files: Express.Multer.File[],
-  ) {
-    try {
-      const result = await this.driverService.createDriver(body, files);
-      return result;
-    } catch (error) {
-      throw error;
-    }
-  }
-
-  // Streamlined driver registration endpoint
   @Post('add-driver')
   @Public()
   @ApiOperation({
@@ -229,7 +209,6 @@ export class DriverController {
     }
   }
 
-  // When driver is being created from the portal inside
   @Post()
   @CervelloPartners()
   async create(
@@ -238,13 +217,6 @@ export class DriverController {
   ) {
     return this.driverService.createOwnerOperatorDriver(user, body);
   }
-
-  // @Post('create-truck')
-  // @CervelloPartners()
-  // @AdminAndManagerWithHr()
-  // async createTruck(@Body() body: CreateDriverDto) {
-  //   return this.driverService.createDriver(body);
-  // }
 
   @Patch('accept-reject-invite/:shipment_order_id')
   @CervelloPartners()

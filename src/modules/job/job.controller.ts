@@ -61,7 +61,7 @@ export class JobController {
   @HROnly()
   @Get('all-applicant-statistics')
   async getAllJobsApplicantStatistics() {
-    return await this.jobService.getAllJobsApplicantStatistics();
+    return await this.jobApplicationService.getAllJobsApplicantStatistics();
   }
 
   @Get(':id')
@@ -71,8 +71,12 @@ export class JobController {
 
   @HROnly()
   @Get('applicants/:id')
-  async findApplicant(@Param('id') id: number) {
-    return await this.jobService.findApplicant(id);
+  async findApplicant(
+    @Param('id') id: number,
+    @Query('withRelation') withRelation?: string,
+  ) {
+    const relationsArray = withRelation ? withRelation.split(',') : [];
+    return await this.jobService.findApplicant(id, relationsArray);
   }
 
   @Put(':id')
