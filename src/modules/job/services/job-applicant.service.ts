@@ -265,4 +265,44 @@ export class JobApplicantService {
     }
     return jobApplicant;
   }
+
+  async getApplicant(
+    applicantId: number,
+    withRelation?: string[],
+  ): Promise<JobApplicant> {
+    const qb = this.queryBuilder().where(
+      `${TableAlias.JOB_APPLICANTS}.applicant_id = :applicantId`,
+      {
+        applicantId,
+      },
+    );
+
+    const allowedRelations: Record<string, string> = {
+      job: `${TableAlias.JOB_APPLICANTS}.job`,
+      applicant: `${TableAlias.JOB_APPLICANTS}.applicant`,
+      user: `applicant.user`,
+      'user.documents': `user.documents`,
+      'user.licenses': `user.licenses`,
+      'user.employment_experiences': `user.employment_experiences`,
+      'user.driver': `user.driver`,
+    };
+
+    if (Array.isArray(withRelation) && withRelation.length > 0) {
+      for (const relation of withRelation) {
+        const joinPath = allowedRelations[relation];
+        if (joinPath) {
+          const alias = relation.split('.').pop();
+          qb.leftJoinAndSelect(joinPath, alias);
+        }
+      }
+    }
+
+    const applicant = await qb.getOne();
+
+    if (!applicant) {
+      throw new NotFoundException('Job applicant not found');
+    }
+
+    return applicant;
+  }
 }
