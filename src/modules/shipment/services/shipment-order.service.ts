@@ -380,9 +380,15 @@ export class ShipmentOrderService {
 
       const isW2DriverAssignment =
         dto.driver_id && dto.assigned_driver_type === DriverTypeEnum.W2;
+      const isLeaseOwnDriverAssignment =
+        dto.assigned_driver_type === DriverTypeEnum.LEASE_OWN;
 
       if (dto.assignee_id || dto.driver_id) {
-        shipmentOrder.assignee_status = AssigneeStatusEnum.PENDING;
+        if (isLeaseOwnDriverAssignment) {
+          shipmentOrder.assignee_status = AssigneeStatusEnum.ACCEPTED;
+        } else {
+          shipmentOrder.assignee_status = AssigneeStatusEnum.PENDING;
+        }
       }
       const updated = Object.assign(shipmentOrder, dto);
 
@@ -1012,7 +1018,9 @@ export class ShipmentOrderService {
       const previousStatus = shipmentOrder.delivery_status;
 
       // Check if documents are required based on user role and status
-      const isW2User = user?.role?.name === UserRoleEnum.W2;
+      const isW2User =
+        user?.role?.name === UserRoleEnum.W2 ||
+        user?.role?.name === UserRoleEnum.LEASE_OWN;
       const requiresDocuments =
         isW2User &&
         (status === DeliveryStatusEnum.IN_TRANSIT ||

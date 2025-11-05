@@ -67,8 +67,11 @@ export class DispatcherController {
   }
 
   @Get('trucks')
-  async getTrucks(@Query() filterDto: TruckFilterDto) {
-    return await this.truckService.findTrucksByDispatcherOrigin(filterDto);
+  async getTrucks(@GetUser() user: User, @Query() filterDto: TruckFilterDto) {
+    return await this.truckService.findTrucksByDispatcherOrigin(
+      filterDto,
+      user,
+    );
   }
 
   @Get('shipment-orders')
