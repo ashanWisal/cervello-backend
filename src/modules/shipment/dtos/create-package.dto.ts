@@ -106,6 +106,18 @@ export class CreatePackageDto {
   @ApiProperty({ description: 'The depth of the package in centimeters' })
   volume: number;
 
+  @IsOptional()
+  @IsNumber()
+  @Type(() => Number)
+  @Transform(({ value }) =>
+    typeof value === 'string' ? parseFloat(value) : value,
+  )
+  @ApiProperty({
+    description: 'The estimated price for the package',
+    required: false,
+  })
+  estimated_price?: number;
+
   @IsBoolean()
   @ApiProperty({ description: 'Indicates if the package is a dangerous good' })
   is_dangerous_good: boolean;
