@@ -21,7 +21,7 @@ import { UpdateShipmentDto } from '../dtos/update-shipment.dto';
 import { Shipment } from '../entities/shipment.entity';
 import { ShipmentService } from '../services/shipment.service';
 import {
-  CustomerAndW2,
+  CustomerAndDriver,
   CustomerOnly,
   DriverOnly,
   Public,
@@ -102,7 +102,7 @@ export class ShipmentController {
   }
 
   @Put('orders/:id/status')
-  @CustomerAndW2()
+  @CustomerAndDriver()
   @UseInterceptors(FilesInterceptor('files'))
   async updateDeliveryStatus(
     @Param('id') id: string,
