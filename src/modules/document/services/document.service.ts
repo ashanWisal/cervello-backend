@@ -101,8 +101,7 @@ export class DocumentService {
         description: meta?.description,
         user,
         documentable_id: documentableId,
-        documentable_type:
-          documentableType === 'DriverFiles' ? meta.field : documentableType,
+        documentable_type: documentableType,
         path: s3Path,
       });
 
@@ -175,19 +174,63 @@ export class DocumentService {
     return path;
   }
 
-  async cleanupDocuments(driverId: number, newFiles: string[]): Promise<void> {
+  async queryDocuments(
+    selectColumns?: string[],
+    conditions: Record<string, any> = {},
+    returnRaw: boolean = true,
+  ): Promise<Partial<DocumentEntity>[]> {
+    const query = this.documentRepository.createQueryBuilder('document');
+    const hasSelectColumns = selectColumns?.length > 0;
+
+    if (hasSelectColumns) {
+      query.select(`document.${selectColumns[0]}`);
+      for (let i = 1; i < selectColumns.length; i++) {
+        query.addSelect(`document.${selectColumns[i]}`);
+      }
+    }
+
+    const conditionParts: string[] = [];
+    const params: Record<string, any> = {};
+    let paramIndex = 0;
+
+    for (const key in conditions) {
+      if (!Object.prototype.hasOwnProperty.call(conditions, key)) continue;
+
+      const value = conditions[key];
+      if (value === undefined || value === null) continue;
+
+      const paramKey = `p${paramIndex++}_${key.replace(/[.\-]/g, '_')}`;
+
+      if (Array.isArray(value)) {
+        if (value.length === 0) continue;
+        conditionParts.push(`document.${key} IN (:...${paramKey})`);
+        params[paramKey] = value;
+      } else {
+        conditionParts.push(`document.${key} = :${paramKey}`);
+        params[paramKey] = value;
+      }
+    }
+
+    if (conditionParts.length > 0) {
+      query.where(conditionParts.join(' AND '), params);
+    }
+
+    return hasSelectColumns || returnRaw ? query.getRawMany() : query.getMany();
+  }
+
+  async cleanupDocuments(
+    documentable_id: number,
+    filesDescriptions: string[],
+  ): Promise<void> {
     try {
-      if (newFiles.length === 0) return;
+      if (filesDescriptions.length === 0) return;
 
-      const query = this.documentRepository
-        .createQueryBuilder('document')
-        .select('document.id')
-        .where('document.documentable_id = :driverId', { driverId })
-        .andWhere('document.documentable_type IN (:...newFiles)', { newFiles });
+      const documentIds = await this.queryDocuments(['id'], {
+        documentable_id,
+        description: filesDescriptions,
+      });
 
-      const documentIds = await query.getRawMany();
-
-      const ids = documentIds.map((row) => row.document_id ?? row.id);
+      const ids = documentIds.map((row) => row.id);
 
       if (ids.length === 0) return;
 

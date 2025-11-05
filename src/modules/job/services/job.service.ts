@@ -4,7 +4,6 @@ import {
   Inject,
   Injectable,
   InternalServerErrorException,
-  NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, SelectQueryBuilder } from 'typeorm';
@@ -15,7 +14,6 @@ import { UpdateStatusDto } from '../dtos/update-status.dto';
 import { Job } from '../entities/job.entity';
 import { JobApplicantService } from './job-applicant.service';
 import { ApplicantService } from './applicant.service';
-import { JobApplicantStatisticsDto } from '../dtos/job-applicant-statistics.dto';
 import { JobApplicant } from '../entities/job-applicant.entity';
 import { UserRoleEnum } from '../../user/enums/user-roles.enum';
 import { DashboardQueryDto } from '@app/modules/admin/dto';
@@ -25,9 +23,6 @@ export class JobService {
   constructor(
     @InjectRepository(Job)
     private readonly jobRepository: Repository<Job>,
-    @InjectRepository(JobApplicant)
-    private readonly jobApplicantRepository: Repository<JobApplicant>,
-
     @Inject(forwardRef(() => JobApplicantService))
     readonly jobApplicantService: JobApplicantService,
     readonly applicantService: ApplicantService,
@@ -35,12 +30,6 @@ export class JobService {
 
   private queryBuilder(): SelectQueryBuilder<Job> {
     return this.jobRepository.createQueryBuilder(TableAlias.JOB);
-  }
-
-  private applicantQueryBuilder(): SelectQueryBuilder<JobApplicant> {
-    return this.jobApplicantRepository.createQueryBuilder(
-      TableAlias.JOB_APPLICANTS,
-    );
   }
 
   async create(dto: CreateJobDto, user_id: number): Promise<Job> {
@@ -137,35 +126,6 @@ export class JobService {
     }
   }
 
-  async getAllJobsApplicantStatistics(): Promise<JobApplicantStatisticsDto[]> {
-    return await this.jobApplicantService.getAllJobsApplicantStatistics();
-  }
-
-  async findApplicant(applicantId: number): Promise<JobApplicant> {
-    const applicant = await this.applicantQueryBuilder()
-      .where(`${TableAlias.JOB_APPLICANTS}.id = :applicantId`, {
-        applicantId,
-      })
-      .leftJoinAndSelect(`${TableAlias.JOB_APPLICANTS}.job`, 'job')
-      .leftJoinAndSelect(`${TableAlias.JOB_APPLICANTS}.applicant`, 'applicant')
-      .leftJoinAndSelect(`applicant.user`, 'user')
-      .leftJoinAndSelect(`user.documents`, 'documents')
-      .leftJoinAndSelect(`user.licenses`, 'licenses')
-      .leftJoinAndSelect(
-        `user.employment_experiences`,
-        'employment_experiences',
-      )
-      .leftJoinAndSelect(`user.driver`, 'driver')
-      .getOne();
-
-    if (!applicant) {
-      throw new NotFoundException('Job applicant not found');
-    }
-
-    return applicant;
-  }
-
-  // Dashboard statistics method for AdminService
   async getJobsCreatedByHRCount(dto: DashboardQueryDto): Promise<number> {
     let query = this.queryBuilder();
 
@@ -185,5 +145,15 @@ export class JobService {
     }
 
     return await query.getCount();
+  }
+
+  async findApplicant(
+    applicantId: number,
+    withRelation?: string[],
+  ): Promise<JobApplicant> {
+    return await this.jobApplicantService.getApplicant(
+      applicantId,
+      withRelation,
+    );
   }
 }

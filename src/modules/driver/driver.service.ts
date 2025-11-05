@@ -1,14 +1,19 @@
 import { TableAlias } from '@app/database/enums/table-alias.enum';
-import { LicenseTypeEnum } from '@app/shared/enums/license-type.enum';
 import {
   BadRequestException,
   forwardRef,
   Inject,
   Injectable,
   InternalServerErrorException,
+  NotFoundException,
 } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, SelectQueryBuilder } from 'typeorm';
+import { InjectDataSource, InjectRepository } from '@nestjs/typeorm';
+import {
+  DataSource,
+  EntityManager,
+  Repository,
+  SelectQueryBuilder,
+} from 'typeorm';
 import { AuthService } from '../auth/auth.service';
 import { DocumentService } from '../document/services/document.service';
 import { ApplicantService } from '../job/services/applicant.service';
@@ -17,7 +22,6 @@ import { ShipmentOrderService } from '../shipment/services/shipment-order.servic
 import { User } from '../user/entities/user.entity';
 import { UserRoleEnum } from '../user/enums/user-roles.enum';
 import { AcceptRejectInviteDto } from './dtos/accept-reject-invite.dto';
-import { CreateDriverDto } from './dtos/create.driver.dto';
 import { FindAllDriverFilterDto } from './dtos/find.driver.filter.dto';
 import { OrderAssignedFilters } from './dtos/order-assigned.dto';
 import { CreateOwnerOperatorDriverDto } from './dtos/owner-operator-driver.dto';
@@ -25,24 +29,23 @@ import { Driver } from './entities/driver.entity';
 import { DriverAvailabiityEnum } from './Enums/driver-availability';
 import { DriverEntityTypeEnum } from './Enums/driver-entity-type.enum';
 import { DriverTypeEnum } from './Enums/driver-type.enum';
-import { DocumentMetadataHelper } from '@app/shared/helpers/document-metadata.helper';
-import { DriverMapperHelper } from '@app/shared/helpers/driver-mapper.helper';
 import { ApplicationStatusEnum } from '../job/enums/application-status.enum';
-import { LicenseService } from '../user/services/license.service';
-import { EmploymentExperienceService } from '../user/services/employment-experience.service';
+import { LicenseEntity } from '../user/entities/license.entity';
+import { EmploymentExperience } from '../user/entities/employment-experience.entity';
 import { AssignDriverTruckDto } from './dtos/assign-driver-truck.dto';
 import { OwnerOperatorStatsDto } from './dtos/owner-operator-stats.dto';
 import { RegisterDriverDto } from './dtos/register-driver.dto';
 import { AssigneeStatusEnum } from '../shipment/enums/assginee-status.enum';
 import { DeliveryStatusEnum } from '@app/shared/enums/delivery-status.enum';
 import { UpdateDriverDto } from './dtos/update-driver.dto';
-import { UserService } from '../user/user.service';
 
 @Injectable()
 export class DriverService {
   constructor(
     @InjectRepository(Driver)
     private readonly driverRepository: Repository<Driver>,
+    @InjectDataSource()
+    private readonly dataSource: DataSource,
     private readonly authService: AuthService,
     @Inject(forwardRef(() => ApplicantService))
     private readonly applicantService: ApplicantService,
@@ -51,10 +54,6 @@ export class DriverService {
     @Inject(forwardRef(() => ShipmentOrderService))
     private readonly orderService: ShipmentOrderService,
     private readonly documentService: DocumentService,
-    private readonly licenseService: LicenseService,
-    private readonly employmentExperienceService: EmploymentExperienceService,
-    @Inject(forwardRef(() => UserService))
-    private readonly userService: UserService,
   ) {}
 
   private queryBuilder(): SelectQueryBuilder<Driver> {
@@ -85,19 +84,16 @@ export class DriverService {
     return await query.getMany();
   }
 
-  // All assigned shipments to this drivers
   async findAllShipments(filterDto?: Partial<OrderAssignedFilters>) {
     return this.orderService.findOrderForPartners(filterDto);
   }
 
-  // Get shipment orders for a specific driver
   async getDriverShipmentOrders(driverId: number) {
     return this.orderService.findOrderForPartners({ driver_id: driverId });
   }
 
-  // Drivers
   async findAll(
-    filterDto?: Partial<FindAllDriverFilterDto>,
+    filterDto: Partial<FindAllDriverFilterDto> = {},
     user?: User,
   ): Promise<Driver[]> {
     const {
@@ -150,20 +146,6 @@ export class DriverService {
       }
     }
 
-    // Optional filters
-    // if (show_company_w2_and_all_partners) {
-    //   // Show W2 company employees OR all partner drivers (owner-operator/lease-own)
-    //   query.andWhere(
-    //     `(${TableAlias.DRIVER}.is_company_employee = :is_company_employee AND ${TableAlias.DRIVER}.driver_type = :w2_type) OR (${TableAlias.DRIVER}.driver_type IN (:owner_operator, :lease_own))`,
-    //     {
-    //       is_company_employee: true,
-    //       w2_type: DriverTypeEnum.W2,
-    //       owner_operator: DriverTypeEnum.OWNER_OPERATOR,
-    //       lease_own: DriverTypeEnum.LEASE_OWN,
-    //     },
-    //   );
-    // }
-
     if (show_company_w2_and_all_partners) {
       query.andWhere(
         `(
@@ -208,26 +190,26 @@ export class DriverService {
       .getOne();
   }
 
-  async findAllDrivers(driver_type?: string): Promise<Driver[]> {
+  async findAllDrivers(
+    driver_type?: string,
+    includeApplicants: boolean = true,
+  ): Promise<Driver[]> {
     const qb = this.driverRepository
       .createQueryBuilder(TableAlias.DRIVER)
-      .innerJoinAndSelect(`${TableAlias.DRIVER}.user`, 'u')
-      .leftJoinAndSelect(`u.licenses`, 'lic')
-      .where('u.deleted_at IS NULL')
-      .andWhere('u.is_verified = true')
-      .andWhere('u.is_active = true');
+      .leftJoinAndSelect(`${TableAlias.DRIVER}.user`, 'user')
+      .leftJoinAndSelect(`user.licenses`, 'licenses')
+      .leftJoin(
+        TableAlias.APPLICANT,
+        'a',
+        'a.user_id = user.id AND a.deleted_at IS NULL',
+      )
+      .where(`user.deleted_at IS NULL`)
+      .andWhere('user.is_verified = :isVerified', { isVerified: true })
+      .andWhere('user.is_active = :isActive', { isActive: true });
 
-    const sub = qb
-      .subQuery()
-      .select('1')
-      .from(TableAlias.APPLICANT, 'a')
-      .innerJoin(TableAlias.JOB_APPLICANTS, 'ja', 'ja.applicant_id = a.id')
-      .where('a.user_id = u.id')
-      .andWhere('a.deleted_at IS NULL')
-      .limit(1)
-      .getQuery();
-
-    qb.andWhere(`NOT EXISTS ${sub}`);
+    if (!includeApplicants) {
+      qb.andWhere('a.id IS NULL');
+    }
 
     if (driver_type && driver_type.toLowerCase() !== 'all') {
       qb.andWhere(`${TableAlias.DRIVER}.driver_type = :driver_type`, {
@@ -235,26 +217,8 @@ export class DriverService {
       });
     }
 
-    qb.distinct(true);
-
     return qb.getMany();
   }
-
-  //   async findOne(id: number): Promise<Driver | null> {
-  //   return await this.driverRepository.findOne({
-  //     where: { id },
-  //     relations: [
-  //       'user',
-  //       'user.documents',
-  //       'user.licenses',
-  //       'user.role',
-  //       // Add any other relations you need here, e.g.:
-  //       // 'applicant',
-  //       // 'job_applicant',
-  //       // 'driver_truck',
-  //     ],
-  //   });
-  // }
 
   async findDriverByUserId(userId: number): Promise<Driver | null> {
     return await this.driverRepository
@@ -266,8 +230,7 @@ export class DriverService {
   }
 
   async getDriverByUserId(userId: number): Promise<Driver | null> {
-    return await this.driverRepository
-      .createQueryBuilder(TableAlias.DRIVER)
+    return await this.queryBuilder()
       .where(`${TableAlias.DRIVER}.user_id = :userId`, { userId })
       .getOne();
   }
@@ -337,167 +300,6 @@ export class DriverService {
     }
   }
 
-  async createDriver(
-    data: CreateDriverDto,
-    files: Express.Multer.File[],
-  ): Promise<Driver> {
-    if (!data.user) {
-      throw new BadRequestException('User data is required to create Driver');
-    }
-
-    let createdUser;
-    let createdApplicant;
-    let createdDriver: Driver;
-
-    if (!data.applicant) {
-      throw new BadRequestException(
-        'Applicant data is required to create Driver',
-      );
-    }
-
-    if (!data.job_applicant) {
-      throw new BadRequestException(
-        'Job Applicant data is required to create Driver',
-      );
-    }
-
-    try {
-      createdUser = await this.authService.register(data.user);
-      createdApplicant = await this.applicantService.createApplicant({
-        ...data.applicant,
-        user_id: createdUser.id,
-      });
-      const jobId = data.job_applicant?.job_id;
-      await this.jobApplicantService.createJobApplicant({
-        ...data.job_applicant,
-        applicant_id: createdApplicant.id,
-        job_id: jobId,
-        application_status: ApplicationStatusEnum.PENDING,
-        applied_at: new Date(),
-      });
-    } catch (error) {
-      throw new InternalServerErrorException(
-        'Failed to create User',
-        error.message,
-      );
-    }
-
-    try {
-      // Use helper to filter and map data
-      const driverData = DriverMapperHelper.filterFileFields(data);
-      const driverEntityData = DriverMapperHelper.mapToDriverEntity(driverData);
-
-      const driver = this.driverRepository.create({
-        ...driverEntityData,
-        user: createdUser,
-      });
-      createdDriver = await this.driverRepository.save(driver);
-    } catch (error) {
-      throw new InternalServerErrorException(
-        'Failed to create Driver',
-        error.message,
-      );
-    }
-
-    // Handle file uploads if files are provided
-    if (files?.length) {
-      try {
-        // Use helper to create document metadata
-        const documentsMeta = DocumentMetadataHelper.createDocumentMetadata(
-          data.driver_type,
-          files,
-        );
-
-        await this.documentService.uploadAndSaveDocuments(
-          files,
-          JSON.stringify(documentsMeta),
-          createdUser,
-          createdDriver.id,
-          'Driver',
-        );
-      } catch (error) {
-        console.error('Failed to upload documents:', error);
-        // Don't fail the entire driver creation if document upload fails
-      }
-    }
-
-    // Handle license creation if license data is provided
-    if (
-      data.license_number ||
-      data.license_expiry_date ||
-      data.license_country ||
-      data.license_state ||
-      data.cdl_class_type ||
-      data.cdl_experience
-    ) {
-      try {
-        await this.licenseService.create(
-          {
-            user_role: UserRoleEnum.DRIVER,
-            license_type: LicenseTypeEnum.CDL,
-            license_country: data.license_country,
-            license_state: data.license_state,
-            license_number: data.license_number,
-            cdl_class_type: data.cdl_class_type,
-            cdl_experience: data.cdl_experience,
-            license_expiry_date: data.license_expiry_date,
-            license_front_image: '',
-            license_back_image: '',
-          },
-          createdUser,
-        );
-      } catch (error) {
-        console.error('Failed to create license:', error);
-        // Don't fail the entire driver creation if license creation fails
-      }
-    }
-
-    // Return driver with user, documents, and licenses (excluding password)
-    try {
-      const finalDriver = await this.driverRepository.findOne({
-        where: { id: createdDriver.id },
-        relations: ['user', 'user.documents', 'user.licenses'],
-      });
-
-      // Ensure the driver was found
-      if (!finalDriver) {
-        throw new InternalServerErrorException(
-          'Driver not found after creation',
-        );
-      }
-
-      // Ensure the user exists
-      if (!finalDriver.user) {
-        throw new InternalServerErrorException(
-          'Driver user relationship not found',
-        );
-      }
-
-      // For newly created drivers, we only check if user is active and not deleted
-      // Verification can happen later in the process
-      if (!finalDriver.user.is_active || finalDriver.user.deleted_at) {
-        throw new InternalServerErrorException(
-          'Driver user is not active or has been deleted',
-        );
-      }
-
-      // Transform document paths to full S3 URLs
-      if (finalDriver?.user?.documents) {
-        await this.documentService.transformDocumentPaths(
-          finalDriver.user.documents,
-        );
-      }
-
-      return finalDriver;
-    } catch (error) {
-      throw new InternalServerErrorException(
-        'Failed to retrieve final driver data',
-        error.message,
-      );
-    }
-  }
-
-  // Driver registration
   async registerDriver(registerDriverDto: RegisterDriverDto): Promise<Driver> {
     const { user, driver_type, additional_data, job_id } = registerDriverDto;
 
@@ -535,13 +337,6 @@ export class DriverService {
 
       return createdDriver;
     } catch (error) {
-      if (
-        error instanceof BadRequestException ||
-        error instanceof InternalServerErrorException
-      ) {
-        throw error;
-      }
-
       throw new InternalServerErrorException(
         'Failed to register driver',
         error.message,
@@ -686,7 +481,7 @@ export class DriverService {
     return this.findOne(id);
   }
 
-  private createUpdateDocumentMetadata(files: Express.Multer.File[]): any[] {
+  private generateDocumentMetadata(files: Express.Multer.File[]): any[] {
     const documentMetadata: any[] = [];
 
     files.forEach((file) => {
@@ -696,8 +491,7 @@ export class DriverService {
         documentMetadata.push({
           type: file?.mimetype,
           name: file?.originalname,
-          description: `${fieldName} document`,
-          field: fieldName,
+          description: `${fieldName}`,
         });
       }
     });
@@ -709,22 +503,7 @@ export class DriverService {
     driverId: number,
     updateDriverDto: UpdateDriverDto,
     files?: Express.Multer.File[],
-  ): Promise<Driver> {
-    const existingDriver = await this.driverRepository.findOne({
-      where: { id: driverId },
-      relations: ['user', 'user.licenses', 'user.employment_experiences'],
-    });
-
-    if (!existingDriver) {
-      throw new BadRequestException(`Driver with ID ${driverId} not found`);
-    }
-
-    if (!existingDriver.user) {
-      throw new InternalServerErrorException(
-        'Driver user relationship not found',
-      );
-    }
-
+  ): Promise<{ success: boolean; message: string }> {
     try {
       const {
         user: userUpdate,
@@ -733,75 +512,30 @@ export class DriverService {
         ...driverUpdate
       } = updateDriverDto;
 
-      if (userUpdate && Object.keys(userUpdate).length > 0) {
-        await this.userService.update(existingDriver.user.id, userUpdate);
-      }
+      const driverInfo = await this.validateDriverExists(driverId);
+      const userId = driverInfo.userId;
 
-      if (
-        licensesUpdate &&
-        Array.isArray(licensesUpdate) &&
-        licensesUpdate.length > 0
-      ) {
-        await this.licenseService.syncUserLicenses(
-          existingDriver.user.id,
+      await this.dataSource.transaction(async (manager: EntityManager) => {
+        await this.updateUserAndRelations(
+          manager,
+          userId,
+          userUpdate,
           licensesUpdate,
-        );
-      }
-
-      if (
-        employmentExperiencesUpdate &&
-        Array.isArray(employmentExperiencesUpdate) &&
-        employmentExperiencesUpdate.length > 0
-      ) {
-        await this.employmentExperienceService.syncUserExperiences(
-          existingDriver.user.id,
           employmentExperiencesUpdate,
         );
-      }
 
-      if (Object.keys(driverUpdate).length > 0) {
-        await this.driverRepository.update(driverId, driverUpdate);
-      }
+        await this.updateDriverFields(manager, driverId, driverUpdate);
+      });
 
       if (files?.length) {
-        try {
-          // Removing updated files to keep the documents clean
-          const newFiles = files
-            .filter((file) => {
-              const fieldName = file.fieldname;
-
-              const normalized = fieldName.replace(/_\d+$/, '');
-              return normalized;
-            })
-            .map((file) => file.fieldname);
-
-          await this.documentService.cleanupDocuments(driverId, newFiles);
-
-          // Create document metadata for uploaded files
-          const documentsMeta = this.createUpdateDocumentMetadata(files);
-
-          // Upload and save documents
-          await this.documentService.uploadAndSaveDocuments(
-            files,
-            JSON.stringify(documentsMeta),
-            existingDriver.user,
-            driverId,
-            'DriverFiles',
-          );
-        } catch (error) {
-          console.error('Failed to upload documents during update:', error);
-        }
+        await this.handleDriverDocuments(driverId, files, driverInfo.user);
       }
 
-      return;
+      return {
+        success: true,
+        message: 'Driver data updated successfully',
+      };
     } catch (error) {
-      if (
-        error instanceof BadRequestException ||
-        error instanceof InternalServerErrorException
-      ) {
-        throw error;
-      }
-
       throw new InternalServerErrorException(
         'Failed to update driver data',
         error.message,
@@ -809,16 +543,177 @@ export class DriverService {
     }
   }
 
+  private async validateDriverExists(driverId: number): Promise<{
+    userId: number;
+    user: User;
+  }> {
+    const existingDriver = await this.queryBuilder()
+      .leftJoinAndSelect(`${TableAlias.DRIVER}.user`, 'user')
+      .where(`${TableAlias.DRIVER}.id = :driverId`, { driverId })
+      .getOne();
+
+    if (!existingDriver || !existingDriver.user) {
+      throw new NotFoundException(`Driver with ID ${driverId} not found`);
+    }
+
+    return {
+      userId: existingDriver.user.id,
+      user: existingDriver.user,
+    };
+  }
+
+  private async updateUserAndRelations(
+    manager: EntityManager,
+    userId: number,
+    userUpdate?: Partial<User>,
+    licensesUpdate?: any[],
+    employmentExperiencesUpdate?: any[],
+  ): Promise<void> {
+    if (userUpdate && Object.keys(userUpdate).length > 0) {
+      const userRepository = manager.getRepository(User);
+      await userRepository.update(userId, userUpdate);
+    }
+
+    if (licensesUpdate && licensesUpdate.length > 0) {
+      const licenseRepository = manager.getRepository(LicenseEntity);
+
+      await licenseRepository.delete({ user_id: userId });
+
+      const licensesData = licensesUpdate.map((licDto) => {
+        const processedLicenseData: any = { ...licDto };
+        delete processedLicenseData.id;
+
+        return {
+          ...processedLicenseData,
+          user_id: userId,
+        };
+      });
+
+      if (licensesData.length > 0) {
+        const licensesToCreate = licenseRepository.create(licensesData);
+        await licenseRepository.save(licensesToCreate);
+      }
+    }
+
+    if (employmentExperiencesUpdate && employmentExperiencesUpdate.length > 0) {
+      const experienceRepository = manager.getRepository(EmploymentExperience);
+
+      const existingExperiences = await manager
+        .getRepository(EmploymentExperience)
+        .find({ where: { user_id: userId } });
+
+      const existingIds = new Set(existingExperiences.map((exp) => exp.id));
+
+      const incomingIds = new Set(
+        employmentExperiencesUpdate
+          .filter((exp) => exp.id)
+          .map((exp) => exp.id),
+      );
+
+      const toDelete = Array.from(existingIds).filter(
+        (id) => !incomingIds.has(id),
+      );
+
+      if (toDelete.length > 0) {
+        await experienceRepository.delete(toDelete);
+      }
+
+      const toUpdate: Array<{
+        id: number;
+        data: Partial<EmploymentExperience>;
+      }> = [];
+      const toCreate: Partial<EmploymentExperience>[] = [];
+
+      for (const expDto of employmentExperiencesUpdate) {
+        if (expDto.id && existingIds.has(expDto.id)) {
+          toUpdate.push({
+            id: expDto.id,
+            data: {
+              ...expDto,
+              start_date: expDto.start_date
+                ? new Date(expDto.start_date)
+                : undefined,
+              end_date: expDto.end_date ? new Date(expDto.end_date) : undefined,
+            },
+          });
+        } else {
+          toCreate.push({
+            ...expDto,
+            user_id: userId,
+            start_date: expDto.start_date
+              ? new Date(expDto.start_date)
+              : undefined,
+            end_date: expDto.end_date ? new Date(expDto.end_date) : undefined,
+            is_present: expDto.is_present ?? false,
+            position: expDto.position || '',
+            employer: expDto.employer || '',
+            country: expDto.country || '',
+            city: expDto.city || '',
+          });
+        }
+      }
+
+      if (toUpdate.length > 0) {
+        await Promise.all(
+          toUpdate.map(({ id, data }) => experienceRepository.update(id, data)),
+        );
+      }
+
+      if (toCreate.length > 0) {
+        const experiencesToCreate = experienceRepository.create(toCreate);
+        await experienceRepository.save(experiencesToCreate);
+      }
+    }
+  }
+
+  private async updateDriverFields(
+    manager: EntityManager,
+    driverId: number,
+    driverUpdate: Partial<UpdateDriverDto>,
+  ): Promise<void> {
+    if (Object.keys(driverUpdate).length > 0) {
+      const driverRepository = manager.getRepository(Driver);
+      await driverRepository.update(
+        driverId,
+        driverUpdate as unknown as Partial<Driver>,
+      );
+    }
+  }
+
+  private async handleDriverDocuments(
+    driverId: number,
+    files: Express.Multer.File[],
+    user: User,
+  ): Promise<void> {
+    try {
+      const newFiles = files.map((file) => file.fieldname);
+      await this.documentService.cleanupDocuments(driverId, newFiles);
+
+      const documentsMeta = this.generateDocumentMetadata(files);
+      await this.documentService.uploadAndSaveDocuments(
+        files,
+        JSON.stringify(documentsMeta),
+        user,
+        driverId,
+        TableAlias.DRIVER,
+      );
+    } catch (error) {
+      console.error('Failed to upload documents during update:', error);
+    }
+  }
+
   async getDriverById(id: number): Promise<Driver | null> {
-    return await this.driverRepository.findOne({
-      where: { id },
-      relations: [
-        'user',
-        'user.licenses',
-        'user.documents',
+    return await this.queryBuilder()
+      .leftJoinAndSelect(`${TableAlias.DRIVER}.user`, 'user')
+      .leftJoinAndSelect('user.licenses', 'licenses')
+      .leftJoinAndSelect('user.documents', 'documents')
+      .leftJoinAndSelect(
         'user.employment_experiences',
-      ],
-    });
+        'employment_experiences',
+      )
+      .where(`${TableAlias.DRIVER}.id = :id`, { id })
+      .andWhere('user.deleted_at IS NULL')
+      .getOne();
   }
 
   async getOwnerOperatorStats(user: User): Promise<OwnerOperatorStatsDto> {

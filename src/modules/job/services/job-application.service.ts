@@ -9,6 +9,7 @@ import { ApplicantService } from './applicant.service';
 import { JobApplicantService } from './job-applicant.service';
 import { ApplicationStatusEnum } from '../enums/application-status.enum';
 import { JobApplicant } from '../entities/job-applicant.entity';
+import { JobApplicantStatisticsDto } from '../dtos/job-applicant-statistics.dto';
 
 @Injectable()
 export class JobApplicationService {
@@ -103,6 +104,10 @@ export class JobApplicationService {
         `Failed to apply for job: ${error.message}`,
       );
     }
+  }
+
+  async getAllJobsApplicantStatistics(): Promise<JobApplicantStatisticsDto[]> {
+    return await this.jobApplicantService.getAllJobsApplicantStatistics();
   }
 
   private async findApplicantByUserId(user_id: number): Promise<any | null> {
