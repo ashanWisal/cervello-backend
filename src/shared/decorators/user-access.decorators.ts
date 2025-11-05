@@ -11,7 +11,7 @@ export const AdminOnly = () =>
   RequireRoles(UserRoleEnum.SUPER_ADMIN, UserRoleEnum.ADMIN);
 export const CustomerOnly = () => RequireRoles(UserRoleEnum.CUSTOMER);
 export const DriverOnly = () =>
-  RequireRoles(UserRoleEnum.W2, UserRoleEnum.DRIVER);
+  RequireRoles(UserRoleEnum.W2, UserRoleEnum.DRIVER, UserRoleEnum.LEASE_OWN);
 export const DispatcherOnly = () => RequireRoles(UserRoleEnum.DISPATCHER);
 export const QuoteManagerOnly = () => RequireRoles(UserRoleEnum.QUOTE_MANAGER);
 export const HROnly = () => RequireRoles(UserRoleEnum.HR);
@@ -41,5 +41,5 @@ export const OperationalRoles = () =>
     UserRoleEnum.QUOTE_MANAGER,
   );
 
-export const CustomerAndW2 = () =>
-  RequireRoles(UserRoleEnum.CUSTOMER, UserRoleEnum.W2);
+export const CustomerAndDriver = () =>
+  RequireRoles(UserRoleEnum.CUSTOMER, UserRoleEnum.W2, UserRoleEnum.LEASE_OWN);
