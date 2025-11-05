@@ -192,6 +192,15 @@ export class CreateShipmentDto {
   loading_meters?: number;
 
   @IsOptional()
+  @IsNumber()
+  @Type(() => Number)
+  @ApiProperty({
+    description: 'The total estimated price for all packages in the shipment',
+    required: false,
+  })
+  total_estimated_price?: number;
+
+  @IsOptional()
   @ApiProperty({ description: 'The date and time of pickup', required: false })
   pickup_date?: Date;
 

@@ -20,6 +20,7 @@ import { AdminModule } from './modules/admin/admin.module';
 import { ChatModule } from './modules/chat/chat.module';
 import { EmployeeModule } from './modules/employee/employee.module';
 import { NotificationModule } from './modules/notification/notification.module';
+import { PricingConfiguratorModule } from './modules/pricing-configurator/pricing-configurator.module';
 
 @Module({
   imports: [
@@ -54,6 +55,7 @@ import { NotificationModule } from './modules/notification/notification.module';
     ChatModule,
     EmployeeModule,
     NotificationModule,
+    PricingConfiguratorModule,
   ],
   controllers: [AppController],
   providers: [AppService],

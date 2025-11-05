@@ -71,6 +71,9 @@ export class Shipment {
   @Column({ type: 'decimal', nullable: false })
   loading_meters: number;
 
+  @Column({ type: 'decimal', nullable: true })
+  total_estimated_price: number;
+
   @Column({ type: 'timestamp', nullable: true })
   pickup_date: Date;
 
