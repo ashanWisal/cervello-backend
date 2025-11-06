@@ -78,6 +78,12 @@ export class ShipmentOrderService {
         .leftJoinAndSelect('driver.user', 'driverUser')
         .leftJoinAndSelect('assignee.user', 'assigneeUser');
 
+      if (!!shipment_type_id) {
+        query.andWhere('shipment.shipment_type_id = :shipment_type_id', {
+          shipment_type_id,
+        });
+      }
+
       if (dispatcher_id === 'not_null') {
         query.andWhere('shipment_orders.dispatcher_id IS NOT NULL');
       } else if (dispatcher_id === null || dispatcher_id === 'null') {
@@ -130,6 +136,9 @@ export class ShipmentOrderService {
                 rejected: AssigneeStatusEnum.REJECTED,
               },
             );
+            query.andWhere('shipment.shipment_type_id = :shipment_type_id', {
+              shipment_type_id,
+            });
           } else if (assignee_id === 'not_null') {
             this.logger.log('[findAll] Filtering for NOT NULL assignee_id');
             query.andWhere('shipment_orders.assignee_id IS NOT NULL');
@@ -140,14 +149,11 @@ export class ShipmentOrderService {
             query.andWhere('shipment_orders.assignee_id = :assignee_id', {
               assignee_id,
             });
+            query.andWhere('shipment.shipment_type_id = :shipment_type_id', {
+              shipment_type_id,
+            });
           }
         }
-      }
-
-      if (!!shipment_type_id) {
-        query.andWhere('shipment.shipment_type_id = :shipment_type_id', {
-          shipment_type_id,
-        });
       }
 
       if (!!negotiating_status) {
@@ -433,9 +439,12 @@ export class ShipmentOrderService {
       if (assignee_status === AssigneeStatusEnum.REJECTED) {
         shipmentOrder.assignee_status = AssigneeStatusEnum.REJECTED;
         shipmentOrder.assignee_id = null;
+        shipmentOrder.assignee = null;
         shipmentOrder.driver_id = null;
+        shipmentOrder.driver = null;
         shipmentOrder.assigned_driver_type = null;
         shipmentOrder.truck_id = null;
+        shipmentOrder.truck = null;
         shipmentOrder.delivery_status = DeliveryStatusEnum.PENDING;
       } else {
         shipmentOrder.assignee_status = assignee_status;
