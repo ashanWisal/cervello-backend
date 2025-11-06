@@ -225,15 +225,21 @@ export class DocumentService {
     try {
       if (filesDescriptions.length === 0) return;
 
-      const documentIds = await this.queryDocuments(['id'], {
-        documentable_id,
-        description: filesDescriptions,
-      });
+      // Query documents directly using query builder to avoid raw result issues
+      const documents = await this.documentRepository
+        .createQueryBuilder('document')
+        .where('document.documentable_id = :documentable_id', {
+          documentable_id,
+        })
+        .andWhere('document.description IN (:...filesDescriptions)', {
+          filesDescriptions,
+        })
+        .getMany();
 
-      const ids = documentIds.map((row) => row.id);
+      if (documents.length === 0) return;
 
-      if (ids.length === 0) return;
-
+      // Delete database records only
+      const ids = documents.map((doc) => doc.id);
       await this.documentRepository.delete(ids);
     } catch (error) {
       console.error('Failed to cleanup documents:', error);
