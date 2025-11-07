@@ -5,6 +5,7 @@ import {
   Inject,
   Injectable,
   InternalServerErrorException,
+  Logger,
   NotFoundException,
 } from '@nestjs/common';
 import { InjectDataSource, InjectRepository } from '@nestjs/typeorm';
@@ -38,9 +39,11 @@ import { RegisterDriverDto } from './dtos/register-driver.dto';
 import { AssigneeStatusEnum } from '../shipment/enums/assginee-status.enum';
 import { DeliveryStatusEnum } from '@app/shared/enums/delivery-status.enum';
 import { UpdateDriverDto } from './dtos/update-driver.dto';
+import { MailerUtil } from '@app/shared/helpers/mailer.util';
 
 @Injectable()
 export class DriverService {
+  private readonly logger = new Logger(DriverService.name);
   constructor(
     @InjectRepository(Driver)
     private readonly driverRepository: Repository<Driver>,
@@ -54,6 +57,7 @@ export class DriverService {
     @Inject(forwardRef(() => ShipmentOrderService))
     private readonly orderService: ShipmentOrderService,
     private readonly documentService: DocumentService,
+    private readonly mailerUtil: MailerUtil,
   ) {}
 
   private queryBuilder(): SelectQueryBuilder<Driver> {
@@ -334,6 +338,24 @@ export class DriverService {
       const createdDriver = await this.driverRepository.save(
         driverData as Driver,
       );
+
+      // Send driver registration email
+      try {
+        if (createdUser?.email && createdUser?.full_name) {
+          await this.mailerUtil.sendDriverRegistrationEmail(
+            createdUser.full_name,
+            createdUser.email,
+            createdUser.role.name,
+            new Date(),
+          );
+        }
+      } catch (emailError) {
+        // Log error but don't fail the operation
+        this.logger.error(
+          `Failed to send driver registration email to ${createdUser?.email}:`,
+          emailError,
+        );
+      }
 
       return createdDriver;
     } catch (error) {
