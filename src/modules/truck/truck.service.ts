@@ -40,11 +40,25 @@ export class TruckService {
 
   async findTrucksByDispatcherOrigin(
     filterDto?: TruckFilterDto,
+    user?: User,
   ): Promise<Truck[]> {
     const { is_company_vehicle } = filterDto;
     const qb = this.queryBuilder()
-      .leftJoinAndSelect(`${TableAlias.TRUCK}.created_by_user`, 'user')
-      .where(`${TableAlias.TRUCK}.deleted_at IS NULL`);
+      .leftJoinAndSelect(
+        `${TableAlias.TRUCK}.created_by_user`,
+        'created_by_user',
+      )
+      .leftJoin('created_by_user.role', 'role')
+      .where(`${TableAlias.TRUCK}.deleted_at IS NULL`)
+      .andWhere(`role.name != :ownerOperator`, {
+        ownerOperator: UserRoleEnum.OWNER_OPERATOR,
+      });
+
+    if (user?.region_id) {
+      qb.andWhere('created_by_user.region_id = :regionId', {
+        regionId: user.region_id,
+      });
+    }
 
     if (!!is_company_vehicle) {
       qb.andWhere(
@@ -82,18 +96,20 @@ export class TruckService {
       assigned_driver_id,
     } = query;
 
-    const qb = this.queryBuilder().leftJoinAndSelect(
-      `${TableAlias.TRUCK}.created_by_user`,
-      'created_by_user',
-    );
+    const qb = this.queryBuilder()
+      .leftJoinAndSelect(
+        `${TableAlias.TRUCK}.created_by_user`,
+        'created_by_user',
+      )
+      .leftJoin('created_by_user.role', 'role');
 
     if (user) {
       if (
         user.role.toString() !== UserRoleEnum.LEASE_OWN &&
         user.role.toString() !== UserRoleEnum.OWNER_OPERATOR
       ) {
-        qb.andWhere(`created_by_user.role NOT IN (:...roles)`, {
-          roles: ['lease-on', 'owner-operator'],
+        qb.andWhere(`role.name NOT IN (:...roles)`, {
+          roles: [UserRoleEnum.LEASE_OWN, UserRoleEnum.OWNER_OPERATOR],
         });
       } else {
         qb.andWhere(`${TableAlias.TRUCK}.created_by = :userId`, {

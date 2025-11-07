@@ -78,6 +78,12 @@ export class ShipmentOrderService {
         .leftJoinAndSelect('driver.user', 'driverUser')
         .leftJoinAndSelect('assignee.user', 'assigneeUser');
 
+      if (!!shipment_type_id) {
+        query.andWhere('shipment.shipment_type_id = :shipment_type_id', {
+          shipment_type_id,
+        });
+      }
+
       if (dispatcher_id === 'not_null') {
         query.andWhere('shipment_orders.dispatcher_id IS NOT NULL');
       } else if (dispatcher_id === null || dispatcher_id === 'null') {
@@ -130,6 +136,9 @@ export class ShipmentOrderService {
                 rejected: AssigneeStatusEnum.REJECTED,
               },
             );
+            query.andWhere('shipment.shipment_type_id = :shipment_type_id', {
+              shipment_type_id,
+            });
           } else if (assignee_id === 'not_null') {
             this.logger.log('[findAll] Filtering for NOT NULL assignee_id');
             query.andWhere('shipment_orders.assignee_id IS NOT NULL');
@@ -140,14 +149,11 @@ export class ShipmentOrderService {
             query.andWhere('shipment_orders.assignee_id = :assignee_id', {
               assignee_id,
             });
+            query.andWhere('shipment.shipment_type_id = :shipment_type_id', {
+              shipment_type_id,
+            });
           }
         }
-      }
-
-      if (!!shipment_type_id) {
-        query.andWhere('shipment.shipment_type_id = :shipment_type_id', {
-          shipment_type_id,
-        });
       }
 
       if (!!negotiating_status) {
@@ -380,9 +386,15 @@ export class ShipmentOrderService {
 
       const isW2DriverAssignment =
         dto.driver_id && dto.assigned_driver_type === DriverTypeEnum.W2;
+      const isLeaseOwnDriverAssignment =
+        dto.assigned_driver_type === DriverTypeEnum.LEASE_OWN;
 
       if (dto.assignee_id || dto.driver_id) {
-        shipmentOrder.assignee_status = AssigneeStatusEnum.PENDING;
+        if (isLeaseOwnDriverAssignment) {
+          shipmentOrder.assignee_status = AssigneeStatusEnum.ACCEPTED;
+        } else {
+          shipmentOrder.assignee_status = AssigneeStatusEnum.PENDING;
+        }
       }
       const updated = Object.assign(shipmentOrder, dto);
 
@@ -427,9 +439,12 @@ export class ShipmentOrderService {
       if (assignee_status === AssigneeStatusEnum.REJECTED) {
         shipmentOrder.assignee_status = AssigneeStatusEnum.REJECTED;
         shipmentOrder.assignee_id = null;
+        shipmentOrder.assignee = null;
         shipmentOrder.driver_id = null;
+        shipmentOrder.driver = null;
         shipmentOrder.assigned_driver_type = null;
         shipmentOrder.truck_id = null;
+        shipmentOrder.truck = null;
         shipmentOrder.delivery_status = DeliveryStatusEnum.PENDING;
       } else {
         shipmentOrder.assignee_status = assignee_status;
@@ -464,7 +479,7 @@ export class ShipmentOrderService {
       shipmentOrder.assigned_driver_type = user.role
         .name as unknown as DriverTypeEnum;
       shipmentOrder.assignee_id = user.id;
-      shipmentOrder.delivery_status = DeliveryStatusEnum.IN_TRANSIT;
+      shipmentOrder.delivery_status = DeliveryStatusEnum.DISPATCHED;
 
       const updatedOrder =
         await this.shipmentOrderRepository.save(shipmentOrder);
@@ -1012,7 +1027,9 @@ export class ShipmentOrderService {
       const previousStatus = shipmentOrder.delivery_status;
 
       // Check if documents are required based on user role and status
-      const isW2User = user?.role?.name === UserRoleEnum.W2;
+      const isW2User =
+        user?.role?.name === UserRoleEnum.W2 ||
+        user?.role?.name === UserRoleEnum.LEASE_OWN;
       const requiresDocuments =
         isW2User &&
         (status === DeliveryStatusEnum.IN_TRANSIT ||

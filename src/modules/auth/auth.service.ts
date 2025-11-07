@@ -10,7 +10,6 @@ import { MailerUtil } from '@shared/helpers/mailer.util';
 import { OtpEntity } from '../otp/entities/otp.entity';
 import { UserRoleEnum } from '../user/enums/user-roles.enum';
 import { ChangePasswordDto } from './dto/change-password.dto';
-import { DriverTypeEnum } from '../driver/Enums/driver-type.enum';
 
 @Injectable()
 export class AuthService {
@@ -159,15 +158,6 @@ export class AuthService {
           '7d',
         ) as unknown as number, // This is a workaround to fix the type error
       });
-
-      // If the logged in user is driver, then add an extra key to main object, to handle driver dashboard for completing profile
-      if (
-        Object.values(DriverTypeEnum).includes(payload?.role as DriverTypeEnum)
-      ) {
-        payload.showDriverDashboard = true;
-      } else {
-        payload.showDriverDashboard = false;
-      }
 
       return {
         user: payload,

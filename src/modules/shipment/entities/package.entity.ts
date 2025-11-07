@@ -67,6 +67,9 @@ export class Package {
   @Column({ type: 'varchar', length: 10, default: 'm' })
   width_unit: string;
 
+  @Column({ type: 'decimal', precision: 10, scale: 2, nullable: true })
+  estimated_price: number;
+
   @Column()
   is_dangerous_good: boolean;
 
